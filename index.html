@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>JSFiddle r69u5etw</title>
+  <title>Render home page with Meetfeed app state</title>
 
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
@@ -124,18 +124,169 @@
 @media(max-width:760px){.explore-ad-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.explore-ad-card{min-height:170px;aspect-ratio:1/1}.explore-ad-copy{padding:11px}.explore-ad-copy b{font-size:15px}.explore-ad-copy small{font-size:11px}}
 @media(max-width:380px){.explore-ad-grid{grid-template-columns:1fr}.explore-ad-card{min-height:175px;aspect-ratio:16/9}}
 
-  </style>
+  
+/* Meetfeed home refresh: circular creator tools and immersive feed */
+.home-page{max-width:980px}.home-heading{display:flex;flex-direction:column;gap:5px;margin:5px 0 20px}.home-heading h1{font-size:28px;margin:0}.home-heading>span{font-size:13px}.home-create-panel{background:linear-gradient(145deg,#11111d,#0c0b16);border:1px solid var(--line);border-radius:22px;padding:18px 14px 16px;margin-bottom:18px}.home-create-title{font-weight:700;font-size:16px;margin:0 0 16px 5px}.home-create-tools{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:start}.home-create-tool{background:transparent;display:flex;flex-direction:column;align-items:center;gap:9px;min-width:0;padding:0 2px;color:#eee8fa}.home-tool-circle{width:clamp(48px,7vw,68px);height:clamp(48px,7vw,68px);border-radius:50%;border:2px solid #a342ed;background:linear-gradient(145deg,#171323,#0b0a14);display:grid;place-items:center;font-size:clamp(19px,3vw,25px);box-shadow:0 0 0 1px #ed329922,inset 0 0 18px #8d35d522;transition:transform .18s,border-color .18s}.home-create-tool:active .home-tool-circle{transform:scale(.94)}.home-create-tool small{font-size:clamp(9px,1.4vw,12px);white-space:nowrap;color:#d5cddd}.home-post-tool .home-tool-circle{background:var(--grad);border-color:#c34be8;color:#fff}.home-feed-tabs{display:flex;gap:28px;border-bottom:1px solid var(--line);margin:0 0 16px;padding:0 8px}.home-feed-tabs button{background:transparent;color:var(--muted);padding:12px 4px;border-bottom:2px solid transparent}.home-feed-tabs button.active{color:white;border-color:#ce42d9}.home-feed-list{display:grid;gap:16px}.home-empty{padding:34px 18px;text-align:center;border:1px solid var(--line);border-radius:18px;background:var(--panel)}.home-empty h2{margin:0 0 8px}.home-feed-card{overflow:hidden;border:1px solid var(--line);border-radius:20px;background:var(--panel)}.home-post-head{display:flex;align-items:center;gap:11px;padding:14px}.home-post-head>div{display:grid;gap:4px;flex:1;min-width:0}.home-post-head small{font-size:11px;color:var(--muted)}.home-post-copy{padding:0 15px 12px;line-height:1.5}.home-video-wrap{position:relative;background:#050509;max-height:78vh;overflow:hidden;display:grid;place-items:center}.home-feed-video{width:100%;max-height:78vh;aspect-ratio:9/16;object-fit:cover;background:#050509;display:block}.home-video-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:58px;height:58px;border-radius:50%;background:#08071188;border:1px solid #ffffff99;color:white;font-size:23px;display:grid;place-items:center}.home-feed-video:not([paused])+.home-video-play{opacity:.15}.home-feed-image{display:block;width:100%;max-height:650px;object-fit:contain;background:#080711}.home-media-placeholder{min-height:180px;display:grid;place-items:center;background:var(--panel2);color:var(--muted)}.home-post-actions{display:flex;justify-content:space-around;gap:8px;padding:12px 8px;border-top:1px solid var(--line)}.home-post-actions .action{font-size:14px}.home-comment-preview{padding:0 15px;color:var(--muted);font-size:12px}.home-comment-preview p{margin:5px 0}.home-comment-compose{display:flex;gap:8px;padding:10px 14px 14px}.home-comment-compose input{min-width:0;flex:1;background:#0b0b16;border:1px solid var(--line);color:white;border-radius:10px;padding:10px}.home-comment-compose .primary{padding:9px 13px}.inbox-heading{gap:12px}.inbox-empty-state{margin:auto;text-align:center;padding:45px 20px;color:#eee}.inbox-empty-icon{font-size:38px;color:#bd58ff;margin-bottom:12px}
+@media(max-width:650px){.home-create-panel{padding:15px 7px;border-radius:18px}.home-create-tools{gap:7px}.home-tool-circle{width:clamp(39px,11vw,54px);height:clamp(39px,11vw,54px);font-size:19px}.home-create-tool small{font-size:9px;letter-spacing:-.2px}.home-heading h1{font-size:25px}.home-video-wrap,.home-feed-video{max-height:72vh}.home-feed-card{border-radius:16px}}
+
+
+/* Meetfeed homepage: immersive swipe feed video, clean media, side actions and long-press menu */
+.home-feed-list{max-height:calc(100dvh - 315px);min-height:280px;overflow-y:auto;overscroll-behavior-y:contain;scroll-snap-type:y mandatory;scrollbar-width:none;}
+.home-feed-list::-webkit-scrollbar{display:none}
+.home-video-card{scroll-snap-align:start;scroll-snap-stop:always;}
+.home-video-wrap{position:relative;height:min(74dvh,760px);min-height:390px;max-height:none;background:#000;overflow:hidden;display:block;touch-action:pan-y;}
+.home-feed-video{display:block;width:100%;height:100%;max-height:none;aspect-ratio:auto;object-fit:contain;background:#000;}
+.home-video-play,.home-video-wrap:before,.home-video-wrap:after{display:none!important;content:none!important;}
+.home-video-caption{position:absolute;z-index:2;left:14px;right:78px;bottom:17px;color:#fff;font-size:14px;line-height:1.4;text-shadow:0 1px 4px #000;pointer-events:none;}
+.home-video-side-actions{position:absolute;z-index:4;right:9px;bottom:16px;display:flex;flex-direction:column;align-items:center;gap:13px;}
+.home-video-action{width:48px;min-height:48px;padding:3px;background:transparent;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-shadow:0 1px 4px #000;}
+.home-video-action span{font-size:29px;line-height:1.05}.home-video-action small{font-size:10px}.home-video-action.is-active{color:#ff5ca8}
+.home-video-comments{display:flex;gap:8px;padding:10px 12px;background:var(--panel);}
+.home-video-comments input{min-width:0;flex:1;background:#0b0b16;border:1px solid var(--line);color:white;border-radius:10px;padding:10px;}
+.home-video-long-menu{position:fixed;z-index:1000;left:50%;top:50%;transform:translate(-50%,-50%);width:min(300px,86vw);padding:9px;background:#171323;border:1px solid #7544a6;border-radius:18px;box-shadow:0 18px 70px #000c;display:grid;gap:5px;}
+.home-video-long-menu button{background:transparent;color:#f7f2ff;text-align:left;padding:13px 14px;border-radius:10px;}
+.home-video-long-menu button:active{background:#38234c}.home-video-long-menu .danger{color:#ff719d}
+@media(max-width:650px){.home-feed-list{max-height:calc(100dvh - 300px);min-height:300px;margin:0 -4px}.home-video-card{border-radius:12px}.home-video-wrap{height:calc(100dvh - 315px);min-height:390px;max-height:720px}.home-feed-video{object-fit:contain}.home-video-side-actions{right:5px;bottom:13px;gap:10px}.home-video-action{width:44px;min-height:44px}.home-video-caption{left:11px;right:62px;bottom:14px}}
+
+/* Full-screen homepage video viewer with vertical swipe navigation */
+body.mf-video-viewer-open{overflow:hidden!important}
+.mf-home-video-viewer{position:fixed;inset:0;z-index:10050;background:#000;color:#fff}
+.mf-home-video-track{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;scroll-snap-type:y mandatory;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.mf-home-video-track::-webkit-scrollbar{display:none}
+.mf-home-video-slide{position:relative;width:100%;height:100dvh;min-height:100%;scroll-snap-align:start;scroll-snap-stop:always;background:#000;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.mf-home-view-video{width:100%;height:100%;object-fit:contain;background:#000}
+.mf-home-video-gradient{position:absolute;inset:35% 0 0;background:linear-gradient(transparent,#0009);pointer-events:none}
+.mf-home-video-close{position:absolute;z-index:8;top:max(14px,env(safe-area-inset-top));left:14px;width:42px;height:42px;border-radius:50%;background:#111b;color:#fff;font-size:30px;line-height:1;border:1px solid #ffffff55}
+.mf-home-video-info{position:absolute;z-index:3;left:16px;right:82px;bottom:max(24px,env(safe-area-inset-bottom));text-shadow:0 1px 5px #000;font-size:14px}
+.mf-home-video-info p{margin:8px 0;line-height:1.4}.mf-home-video-info small{font-size:11px}
+.mf-home-video-controls{position:absolute;z-index:4;right:10px;bottom:max(24px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:15px;align-items:center}
+.mf-home-video-controls button{background:#1115;color:#fff;min-width:48px;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:27px;text-shadow:0 1px 5px #000}.mf-home-video-controls small{font-size:10px}
+.mf-home-video-play-toggle{position:absolute;z-index:4;top:50%;left:50%;transform:translate(-50%,-50%);width:58px;height:58px;border-radius:50%;background:#0006;color:#fff;font-size:25px;border:1px solid #ffffff66}
+@media(min-width:700px){.mf-home-video-slide{height:100vh}.mf-home-view-video{max-width:100%;max-height:100%}}
+
+
+/* Prevent the browser's native video long-press download popup on mobile. */
+.home-video-wrap,.home-video-wrap video{
+  -webkit-touch-callout:none;
+  -webkit-user-select:none;
+  user-select:none;
+}
+.home-video-wrap video{
+  -webkit-user-drag:none;
+  touch-action:pan-y;
+}
+.home-video-long-menu{
+  z-index:20000;
+  max-height:80dvh;
+  overflow-y:auto;
+}
+
+
+/* Hide the centre play/pause indicator while the video is playing. */
+.mf-home-video-play-toggle.is-hidden{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+.mf-home-video-play-toggle:not(.is-hidden){display:grid!important;place-items:center!important}
+
+/* Keep the action rail inside the phone screen and prevent clipped labels. */
+.mf-home-video-slide{box-sizing:border-box;width:100%;max-width:100vw}
+.mf-home-video-controls{right:max(8px,env(safe-area-inset-right));width:58px;box-sizing:border-box}
+.mf-home-video-controls button{width:100%;min-width:0;max-width:58px}
+.mf-home-video-controls small{white-space:nowrap;font-size:10px}
+
+
+/* Touch layer sits above the video itself: Android Chrome can no longer
+   invoke its native "Download video" menu by long-pressing the media element. */
+.home-video-touch-layer{
+  position:absolute;
+  z-index:3;
+  inset:0;
+  background:transparent;
+  touch-action:pan-y;
+  -webkit-touch-callout:none;
+  -webkit-user-select:none;
+  user-select:none;
+}
+.home-video-caption{z-index:4;pointer-events:none}
+.home-video-side-actions{z-index:5}
+.home-video-touch-layer:active{background:transparent}
+
+
+/* Critical Android fix: the video element must never be the touch target.
+   All taps/holds are received by the transparent Meetfeed layer above it. */
+.home-video-wrap video.home-feed-video{
+  pointer-events:none!important;
+  -webkit-touch-callout:none!important;
+  -webkit-user-select:none!important;
+  user-select:none!important;
+}
+.home-video-wrap .home-video-touch-layer{
+  position:absolute!important;
+  display:block!important;
+  z-index:20!important;
+  inset:0!important;
+  pointer-events:auto!important;
+  -webkit-touch-callout:none!important;
+  -webkit-user-select:none!important;
+  user-select:none!important;
+  touch-action:pan-y!important;
+}
+.home-video-wrap .home-video-side-actions{z-index:30!important;pointer-events:auto!important}
+.home-video-wrap .home-video-caption{z-index:21!important;pointer-events:none!important}
 
   
-</head>
-<body>
-  <!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#080711">
-  <title>Meetfeed</title>
+/* Meetfeed clean full-screen presentation updates */
+@media (max-width: 760px){
+  .inbox-page.chat-open{
+    position:fixed!important;inset:0!important;z-index:100!important;
+    width:100vw!important;height:100dvh!important;max-width:none!important;
+    margin:0!important;padding:0!important;background:#111512!important;
+    overflow:hidden!important;
+  }
+  .inbox-page.chat-open .inbox-heading,
+  .inbox-page.chat-open .chat-contacts{display:none!important}
+  .inbox-page.chat-open .chat-layout{
+    display:block!important;height:100%!important;margin:0!important;
+    padding:0!important;min-height:0!important;
+  }
+  .inbox-page.chat-open .chat-window{
+    display:flex!important;position:absolute!important;inset:0!important;
+    width:100%!important;height:100%!important;min-height:0!important;
+    max-height:none!important;border:0!important;border-radius:0!important;
+    background:#111512!important;box-shadow:none!important;
+  }
+  .inbox-page.chat-open .chat-top{
+    flex:0 0 auto!important;border-radius:0!important;
+    background:#111512!important;border-left:0!important;border-right:0!important;
+    border-top:0!important;padding-top:max(14px,env(safe-area-inset-top))!important;
+  }
+  .inbox-page.chat-open .messages{
+    flex:1 1 auto!important;min-height:0!important;max-height:none!important;
+    overflow-y:auto!important;border-radius:0!important;
+    background-color:#111512!important;background-image:none!important;
+  }
+  .inbox-page.chat-open .chat-compose{
+    flex:0 0 auto!important;border-radius:0!important;
+    padding-bottom:max(12px,env(safe-area-inset-bottom))!important;
+    background:#111512!important;
+  }
+  .inbox-page.chat-open .chat-back{display:inline-flex!important}
+  body:has(.inbox-page.chat-open){overflow:hidden!important}
+  .app:has(.inbox-page.chat-open) .topbar,
+  .app:has(.inbox-page.chat-open) .mobile-nav{display:none!important}
+  .app:has(.inbox-page.chat-open) .main{margin:0!important;padding:0!important}
+}
+/* Keep the home feed clean and plain, without decorative hero panels. */
+.home-page{background:transparent!important}
+.home-page .home-heading{margin-top:10px}
+.home-page .home-create-panel{
+  background:transparent!important;border:0!important;border-radius:0!important;
+  box-shadow:none!important;padding:12px 0!important;
+}
+.home-page .home-feed-card{
+  background:transparent!important;box-shadow:none!important;
+}
+.home-page .home-empty{background:transparent!important;box-shadow:none!important}
+
+  </style>
 
   
 </head>
@@ -158,7 +309,7 @@
         <button class="primary wide" data-go-auth="register">Create account</button>
         <button class="outline wide" data-go-auth="login">Already have an account? Login</button>
         <div class="or"><span>OR</span></div>
-        <button class="outline wide" id="welcomeEmail"><span class="google-mark">G</span> Continue with email</button>
+        <button class="outline wide" id="welcomeEmail"><span class="google-mark">G</span> Login with email</button>
         <p class="tiny muted">By continuing, you agree to our Terms of Service and Privacy Policy.</p>
       </div>
       <form id="loginPanel" class="auth-panel hidden">
@@ -166,7 +317,7 @@
         <label>Email</label><input id="loginEmail" type="email" placeholder="you@example.com" required>
         <label>Password</label><div class="password-wrap"><input id="loginPassword" type="password" placeholder="Password" required><button type="button" class="eye" data-toggle="loginPassword">◉</button></div>
         <button type="button" class="text-btn right" id="forgotPassword">Forgot password?</button>
-        <button class="primary wide">Login</button>
+        <button type="submit" class="primary wide">Login</button>
         <div class="or"><span>OR</span></div><button type="button" class="outline wide" data-go-auth="register">Create a new account</button>
       </form>
       <form id="registerPanel" class="auth-panel hidden">
@@ -181,7 +332,7 @@
           <div class="full"><label>Password *</label><div class="password-wrap"><input id="registerPassword" type="password" minlength="8" required placeholder="At least 8 characters"><button type="button" class="eye" data-toggle="registerPassword">◉</button></div></div>
         </div>
         <p class="tiny muted">Use at least 8 characters. Keep your password private.</p>
-        <button class="primary wide">Create account</button>
+        <button type="submit" class="primary wide">Create account</button>
         <p class="tiny muted center">Already have an account? <button type="button" class="text-btn" data-go-auth="login">Login</button></p>
       </form>
     </section>
@@ -196,7 +347,7 @@
         <button class="nav-item" data-page="reels">▣ <span>Reels</span></button>
         <button class="nav-item" data-page="create">＋ <span>Create</span></button>
         <button class="nav-item" data-page="live">◉ <span>Live</span></button>
-        <button class="nav-item" data-page="inbox">▤ <span>Inbox</span></button>
+        <button class="nav-item" data-page="inbox">▤ <span>Chat</span></button>
         <button class="nav-item" data-page="notifications">♧ <span>Notifications</span></button>
         <button class="nav-item" data-page="profile">◎ <span>Profile</span></button>
       </nav>
@@ -210,7 +361,7 @@
       <button data-page="home" class="active" aria-label="Home" title="Home">⌂<small>Home</small></button>
       <button data-page="explore" aria-label="Explore" title="Explore">⌕<small>Explore</small></button>
       <button class="create-nav" data-page="create" aria-label="Create post" title="Create post">＋</button>
-      <button data-page="inbox" aria-label="Inbox" title="Inbox">▤<small>Inbox</small></button>
+      <button data-page="inbox" aria-label="Chat" title="Chat">▤<small>Chat</small></button>
       <button data-page="profile" aria-label="Profile" title="Profile">◎<small>Profile</small></button>
       <button class="settings-nav" data-page="settings" aria-label="Settings" title="Settings">⚙</button>
     </nav>
@@ -220,17 +371,113 @@
   <input id="backgroundPicker" type="file" accept="image/*" hidden>
   <div id="toast" class="toast"></div>
 
-</body>
-</html>
 
-
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
   <script>
+    // Meetfeed Firebase connection (Firebase compat SDK to match the existing app code)
+    const firebaseConfig = {
+      apiKey: "AIzaSyBBle8z5SeTcZbx2DUME9h4rugsBdi8WY0",
+      authDomain: "meetfeed-1fde1.firebaseapp.com",
+      projectId: "meetfeed-1fde1",
+      storageBucket: "meetfeed-1fde1.firebasestorage.app",
+      messagingSenderId: "258750242427",
+      appId: "1:258750242427:web:940562a676659cef508cde",
+      measurementId: "G-LNK80C2XC3"
+    };
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    window.meetfeedAuth = firebase.auth();
+    window.meetfeedDb = firebase.firestore();
+  </script>
+  <script>
+
+    
     const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const state={user:null,page:"home",messages:[],posts:JSON.parse(localStorage.getItem("meetfeedPosts")||"[]"),notifications:[],friends:[],saved:[],stories:JSON.parse(localStorage.getItem("meetfeedStories")||localStorage.getItem("meetfeedStoriesMeta")||"[]"),pendingUploadType:"",recording:null,profileTab:"Posts",background:localStorage.getItem("meetfeedBackground")||"",exploreTab:"Trending",preferences:JSON.parse(localStorage.getItem("meetfeedPreferences")||"{}"),profilePhoto:localStorage.getItem("meetfeedProfilePhoto")||"",coverPhoto:localStorage.getItem("meetfeedCoverPhoto")||"",reelLiked:localStorage.getItem("meetfeedReelLiked")==="true",reelCollected:localStorage.getItem("meetfeedReelCollected")==="true",profileSection:"followers",following:JSON.parse(localStorage.getItem("meetfeedFollowing")||"[]"),followers:JSON.parse(localStorage.getItem("meetfeedFollowers")||"[]"),friendRequests:JSON.parse(localStorage.getItem("meetfeedFriendRequests")||"[]"),sentFriendRequests:JSON.parse(localStorage.getItem("meetfeedSentFriendRequests")||"[]"),activeInboxFilter:"All",chatSettingsOpen:false,chatBackgrounds:JSON.parse(localStorage.getItem("meetfeedChatBackgrounds")||"{}"),chatPreferences:JSON.parse(localStorage.getItem("meetfeedChatPreferences")||"{}"),callHistory:JSON.parse(localStorage.getItem("meetfeedCallHistory")||"[]"),likedPosts:JSON.parse(localStorage.getItem("meetfeedLikedPosts")||"[]"),viewedPosts:JSON.parse(localStorage.getItem("meetfeedViewedPosts")||"[]"),reelLikedIds:JSON.parse(localStorage.getItem("meetfeedReelLikedIds")||"[]"),savedReelIds:JSON.parse(localStorage.getItem("meetfeedSavedReelIds")||"[]")};
+// Authentication handlers are installed early using delegation so they still work
+// even if a later optional page widget fails to initialize.
+document.addEventListener("submit", async function(e) {
+  const form=e.target;
+  if (!form || (form.id!=="loginPanel" && form.id!=="registerPanel")) return;
+  e.preventDefault();
+  const submit=form.querySelector('button[type="submit"],button:not([type])');
+  if (submit) { submit.disabled=true; submit.dataset.originalText=submit.textContent; submit.textContent="Please wait..."; }
+  try {
+    if (!window.meetfeedAuth) throw new Error("Firebase Authentication did not load. Refresh the page and try again.");
+    // Give Firebase a clear timeout instead of leaving the button spinning forever.
+    const withLoginTimeout = (promise) => Promise.race([
+      promise,
+      new Promise((_, reject) => setTimeout(() => reject(new Error("Firebase is taking too long to respond. Check your internet connection, then try again.")), 20000))
+    ]);
+    if (form.id==="loginPanel") {
+      const email=document.getElementById("loginEmail").value.trim().toLowerCase();
+      const password=document.getElementById("loginPassword").value;
+      if (!email || !password) throw new Error("Enter your email address and password.");
+      const credential=await withLoginTimeout(window.meetfeedAuth.signInWithEmailAndPassword(email,password));
+      const saved=JSON.parse(localStorage.getItem("meetfeedProfile")||"{}");
+      const profile={...saved,email:credential.user.email,uid:credential.user.uid,firstName:saved.firstName||credential.user.displayName||"Creator"};
+      localStorage.setItem("meetfeedProfile",JSON.stringify(profile));
+      localStorage.removeItem("meetfeedUser");
+      saveUser(profile);
+      toast("Welcome back to Meetfeed!");
+    } else {
+      const profile={
+        firstName:document.getElementById("firstName").value.trim(),
+        middleName:document.getElementById("middleName").value.trim(),
+        phone:document.getElementById("phone").value.trim(),
+        dob:document.getElementById("dob").value,
+        gender:document.getElementById("gender").value,
+        email:document.getElementById("registerEmail").value.trim().toLowerCase()
+      };
+      const password=document.getElementById("registerPassword").value;
+      if(password.length<8) throw new Error("Choose a password with at least 8 characters.");
+      const credential=await withLoginTimeout(window.meetfeedAuth.createUserWithEmailAndPassword(profile.email,password));
+      profile.uid=credential.user.uid;
+      await credential.user.updateProfile({displayName:profile.firstName});
+      localStorage.setItem("meetfeedProfile",JSON.stringify(profile));
+      localStorage.removeItem("meetfeedUser");
+      saveUser(profile);
+      toast("Your Meetfeed account has been created.");
+    }
+  } catch(err) {
+    console.error("Meetfeed authentication error:",err);
+    const messages={
+      "auth/invalid-credential":"Email or password is incorrect.",
+      "auth/user-not-found":"No account was found for this email.",
+      "auth/wrong-password":"Email or password is incorrect.",
+      "auth/invalid-email":"Enter a valid email address.",
+      "auth/email-already-in-use":"This email already has a Meetfeed account. Please log in or use Forgot password.",
+      "auth/weak-password":"Choose a stronger password with at least 8 characters.",
+      "auth/too-many-requests":"Too many attempts. Please wait and try again.",
+      "auth/network-request-failed":"Network problem. Check your internet connection.",
+      "auth/operation-not-allowed":"Email/Password sign-in is not enabled in Firebase Authentication.",
+      "auth/unauthorized-domain":"This website domain is not authorized in Firebase. Add the exact website domain under Firebase Authentication > Settings > Authorized domains."
+    };
+    toast(messages[err.code]||err.message||"Could not complete login. Please try again.");
+  } finally {
+    if(submit){submit.disabled=false;submit.textContent=submit.dataset.originalText||"Continue";}
+  }
+});
+
+const state={user:null,page:"home",messages:[],posts:JSON.parse(localStorage.getItem("meetfeedPosts")||"[]"),notifications:[],friends:[],saved:[],stories:JSON.parse(localStorage.getItem("meetfeedStories")||localStorage.getItem("meetfeedStoriesMeta")||"[]"),pendingUploadType:"",recording:null,profileTab:"Posts",background:localStorage.getItem("meetfeedBackground")||"",exploreTab:"Trending",preferences:JSON.parse(localStorage.getItem("meetfeedPreferences")||"{}"),profilePhoto:localStorage.getItem("meetfeedProfilePhoto")||"",coverPhoto:localStorage.getItem("meetfeedCoverPhoto")||"",reelLiked:localStorage.getItem("meetfeedReelLiked")==="true",reelCollected:localStorage.getItem("meetfeedReelCollected")==="true",profileSection:"followers",following:JSON.parse(localStorage.getItem("meetfeedFollowing")||"[]"),followers:JSON.parse(localStorage.getItem("meetfeedFollowers")||"[]"),friendRequests:JSON.parse(localStorage.getItem("meetfeedFriendRequests")||"[]"),sentFriendRequests:JSON.parse(localStorage.getItem("meetfeedSentFriendRequests")||"[]"),activeInboxFilter:"All",chatConversations:JSON.parse(localStorage.getItem("meetfeedChatConversations")||"{}"),activeContact:"",chatSettingsOpen:false,chatBackgrounds:JSON.parse(localStorage.getItem("meetfeedChatBackgrounds")||"{}"),chatPreferences:JSON.parse(localStorage.getItem("meetfeedChatPreferences")||"{}"),callHistory:JSON.parse(localStorage.getItem("meetfeedCallHistory")||"[]"),likedPosts:JSON.parse(localStorage.getItem("meetfeedLikedPosts")||"[]"),viewedPosts:JSON.parse(localStorage.getItem("meetfeedViewedPosts")||"[]"),reelLikedIds:JSON.parse(localStorage.getItem("meetfeedReelLikedIds")||"[]"),savedReelIds:JSON.parse(localStorage.getItem("meetfeedSavedReelIds")||"[]")};
 const pages=["home","explore","reels","create","live","inbox","notifications","profile","chat","marketplace","calls","friends","friend-requests","followers","groups","saved","search","history","wallet","creator","ads","verification","help","report","edit-profile","settings","privacy","welcome","login","register"];
 function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2400)}
 function setAuth(which){$$(".auth-panel").forEach(x=>x.classList.add("hidden"));$("#"+which+"Panel").classList.remove("hidden");$$(".tab").forEach(t=>t.classList.toggle("active",t.dataset.auth===which.replace("Panel","")))}
-function showApp(){ $("#authView").classList.add("hidden");$("#appView").classList.remove("hidden");render(); }
+function showApp(){
+  $("#authView").classList.add("hidden");
+  $("#appView").classList.remove("hidden");
+  try {
+    render();
+  } catch (err) {
+    console.error("Meetfeed homepage render error:", err);
+    const content=$("#pageContent");
+    if (content) content.innerHTML='<section class="page home-page"><h1>Welcome to Meetfeed</h1><p class="muted">You are signed in. The homepage encountered a display error; refresh this page to try again.</p><button class="primary" onclick="location.reload()">Refresh Meetfeed</button></section>';
+    // Keep the existing navigation usable even if a page-specific renderer fails.
+    document.querySelectorAll("[data-page]").forEach(button=>{
+      button.onclick=()=>{ state.page=button.dataset.page; try{render();}catch(navError){console.error("Meetfeed page error:",navError);} };
+    });
+  }
+}
 function showAuth(){ $("#appView").classList.add("hidden");$("#authView").classList.remove("hidden");setAuth("welcome");}
 function saveUser(u){state.user=u;localStorage.setItem("meetfeedUser",JSON.stringify(u));showApp()}
 function userName(){return state.user?.firstName||"Creator"}
@@ -241,22 +488,189 @@ function renderReelCard(post,index){const id=getReelId(post),liked=state.reelLik
 function findReel(id){return state.posts.find(p=>getReelId(p)===id)}
 function saveReelLists(){localStorage.setItem("meetfeedReelLikedIds",JSON.stringify(state.reelLikedIds));localStorage.setItem("meetfeedSavedReelIds",JSON.stringify(state.savedReelIds))}
 async function shareReel(post){const text=`Watch ${post.author||"this creator"}'s video on Meetfeed`;try{if(navigator.share&&post.mediaUrl?.startsWith("data:")){const response=await fetch(post.mediaUrl);const blob=await response.blob();const file=new File([blob],post.media||"meetfeed-video.mp4",{type:blob.type||"video/mp4"});if(navigator.canShare?.({files:[file]})){await navigator.share({title:"Meetfeed video",text,files:[file]});return;}}if(navigator.share){await navigator.share({title:"Meetfeed video",text});return;}if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(text);toast("Video sharing text copied.");return;}toast("Sharing is not available in this browser.");}catch(error){if(error.name!=="AbortError")toast("Could not share this video on this device.");}}
+function openHomeVideoViewer(startPostId){
+ const videoPosts=state.posts.filter(p=>p.mediaType==="video"&&p.mediaUrl);
+ if(!videoPosts.length){toast("There are no videos to play yet.");return;}
+ const startIndex=Math.max(0,videoPosts.findIndex(p=>String(p.id)===String(startPostId)));
+ document.querySelector("#mfHomeVideoViewer")?.remove();
+ const viewer=document.createElement("div");viewer.id="mfHomeVideoViewer";viewer.className="mf-home-video-viewer";
+ viewer.innerHTML=`<button class="mf-home-video-close" aria-label="Close videos">×</button><div class="mf-home-video-track">${videoPosts.map((p,i)=>`<section class="mf-home-video-slide" data-home-slide="${i}"><video class="mf-home-view-video" src="${p.mediaUrl}" playsinline loop preload="metadata"></video><div class="mf-home-video-gradient"></div><div class="mf-home-video-info"><b>@${escapeHtml(p.author||"Meetfeed creator")}</b><p>${escapeHtml(p.text||p.media||"Enjoy this video on Meetfeed")}</p><small>◉ ${Number(p.views)||0} views</small></div><div class="mf-home-video-controls"><button data-view-like="${p.id}" aria-label="Like">♡<small>${Number(p.likes)||0}</small></button><button data-view-comment="${p.id}" aria-label="Comment">▢<small>Comment</small></button><button data-view-share="${p.id}" aria-label="Share">↗<small>Share</small></button><button data-view-save="${p.id}" aria-label="Save">♧<small>Save</small></button><button data-view-sound aria-label="Turn sound on">♫<small>Sound</small></button></div><button class="mf-home-video-play-toggle is-hidden" aria-label="Play video">▶</button></section>`).join("")}</div>`;
+ document.body.appendChild(viewer);document.body.classList.add("mf-video-viewer-open");
+ const track=viewer.querySelector(".mf-home-video-track"),slides=[...viewer.querySelectorAll(".mf-home-video-slide")];
+ const playVisible=()=>{const visible=slides.find(x=>{const r=x.getBoundingClientRect();return r.top>=-window.innerHeight*.35&&r.top<window.innerHeight*.35;});slides.forEach(slide=>{const v=slide.querySelector("video");if(slide===visible){const post=videoPosts[Number(slide.dataset.homeSlide)];if(post)recordPostView(post);v.muted=false;v.volume=1;v.play().catch(()=>{v.muted=true;v.play().catch(()=>{});});}else v.pause();});};
+ const close=()=>{slides.forEach(x=>x.querySelector("video")?.pause());viewer.remove();document.body.classList.remove("mf-video-viewer-open");};
+ viewer.querySelector(".mf-home-video-close").addEventListener("click",close);
+ viewer.addEventListener("keydown",e=>{if(e.key==="Escape")close();});
+ track.addEventListener("scroll",()=>{window.clearTimeout(track._mfScrollTimer);track._mfScrollTimer=window.setTimeout(playVisible,90);},{passive:true});
+ slides.forEach((slide,i)=>{
+  const video=slide.querySelector("video");
+  const playToggle=slide.querySelector(".mf-home-video-play-toggle");
+  const syncPlayToggle=()=>{
+   const paused=video.paused;
+   playToggle.classList.toggle("is-hidden",!paused);
+   playToggle.textContent=paused?"▶":"Ⅱ";
+   playToggle.setAttribute("aria-label",paused?"Play video":"Pause video");
+  };
+  playToggle.addEventListener("click",e=>{
+   e.stopPropagation();
+   if(video.paused)video.play().catch(()=>{});else video.pause();
+  });
+  video.addEventListener("play",syncPlayToggle);
+  video.addEventListener("playing",syncPlayToggle);
+  video.addEventListener("pause",syncPlayToggle);
+  video.addEventListener("ended",syncPlayToggle);
+  video.addEventListener("click",()=>{if(video.paused)video.play().catch(()=>{});else video.pause();});
+  syncPlayToggle();
+  slide.querySelector("[data-view-sound]").addEventListener("click",e=>{video.muted=!video.muted;if(!video.muted)video.play().catch(()=>{});e.currentTarget.querySelector("small").textContent=video.muted?"Sound":"Mute";});
+  slide.querySelector("[data-view-like]").addEventListener("click",()=>{const post=videoPosts[i];if(!post)return;const id=post.id;if(state.likedPosts.includes(id)){state.likedPosts=state.likedPosts.filter(x=>x!==id);post.likes=Math.max(0,(Number(post.likes)||0)-1);}else{state.likedPosts.push(id);post.likes=(Number(post.likes)||0)+1;}localStorage.setItem("meetfeedLikedPosts",JSON.stringify(state.likedPosts));persistPosts();const b=slide.querySelector("[data-view-like]");b.innerHTML=`${state.likedPosts.includes(id)?"♥":"♡"}<small>${Number(post.likes)||0}</small>`;});
+  slide.querySelector("[data-view-save]").addEventListener("click",()=>{const post=videoPosts[i],id=String(post.id);if(state.saved.some(x=>String(x)===id)){state.saved=state.saved.filter(x=>String(x)!==id);toast("Removed from Saved.");}else{state.saved.push(id);toast("Video saved.");}localStorage.setItem("meetfeedSavedPosts",JSON.stringify(state.saved));});
+  slide.querySelector("[data-view-share]").addEventListener("click",()=>shareReel(videoPosts[i]));
+  slide.querySelector("[data-view-comment]").addEventListener("click",()=>{const post=videoPosts[i];const comment=prompt("Write your comment:");if(comment&&comment.trim()){post.comments=post.comments||[];post.comments.push({author:userName(),text:comment.trim()});persistPosts();toast("Comment added.");}});
+ });
+ track.scrollTop=slides[startIndex].offsetTop;requestAnimationFrame(()=>{playVisible();track.scrollTop=slides[startIndex].offsetTop;});
+}
+function setupHomeVideoPlayback(){
+  const videos=[...document.querySelectorAll(".home-feed-video")];
+  if(!videos.length)return;
+
+  if("IntersectionObserver" in window){
+    const observer=new IntersectionObserver(entries=>{
+      entries.forEach(entry=>{
+        const video=entry.target;
+        const card=video.closest(".home-feed-card");
+        const index=[...document.querySelectorAll(".home-feed-card")].indexOf(card);
+        const post=state.posts[index];
+
+        if(document.querySelector("#mfHomeVideoViewer")){
+          video.pause();
+          video.muted=true;
+          return;
+        }
+
+        if(entry.isIntersecting&&entry.intersectionRatio>=.62){
+          videos.forEach(other=>{
+            if(other!==video){
+              other.pause();
+              other.muted=true;
+            }
+          });
+
+          if(post)recordPostView(post);
+
+          video.muted=true;
+          video.play().catch(()=>{});
+        }else{
+          video.pause();
+          video.muted=true;
+        }
+      });
+    },{threshold:[.25,.62,.85]});
+
+    videos.forEach(video=>observer.observe(video));
+  }else{
+    videos.forEach((video,index)=>{
+      video.muted=true;
+      if(index===0){
+        video.play().catch(()=>{});
+      }else{
+        video.pause();
+      }
+    });
+  }
+
+  videos.forEach(video=>{
+    const touchLayer=video.parentElement.querySelector(".home-video-touch-layer");
+
+    touchLayer?.addEventListener("click",()=>{
+      const card=video.closest(".home-feed-card");
+      const index=[...document.querySelectorAll(".home-feed-card")].indexOf(card);
+      const post=state.posts[index];
+      if(post)openHomeVideoViewer(post.id);
+    });
+
+    video.addEventListener("dblclick",e=>{
+      e.preventDefault();
+      const card=video.closest(".home-feed-card");
+      const like=card?.querySelector("[data-like]");
+      like?.click();
+    });
+  });
+
+  setupHomeVideoLongPress();
+}
+
+function setupHomeVideoLongPress(){
+ document.querySelectorAll(".home-video-wrap").forEach(wrap=>{
+  if(wrap.dataset.longPressReady==="true")return;
+  wrap.dataset.longPressReady="true";
+  const layer=wrap.querySelector(".home-video-touch-layer");
+  const video=wrap.querySelector("video");
+  if(!layer)return;
+  if(video){
+   video.style.pointerEvents="none";
+   video.controls=false;
+   video.setAttribute("controlsList","nodownload noplaybackrate");
+   video.setAttribute("disablePictureInPicture","");
+   video.setAttribute("draggable","false");
+   video.addEventListener("contextmenu",e=>{e.preventDefault();e.stopPropagation();},true);
+   video.addEventListener("dragstart",e=>e.preventDefault());
+  }
+  let timer=null,startX=0,startY=0,opened=false,pointerId=null;
+  const cancel=()=>{if(timer!==null){clearTimeout(timer);timer=null;}};
+  const openMenu=()=>{if(opened)return;opened=true;cancel();showHomeVideoMenu(wrap);};
+  layer.addEventListener("pointerdown",e=>{
+   if(e.pointerType==="mouse"&&e.button!==0)return;
+   cancel();opened=false;pointerId=e.pointerId;startX=e.clientX;startY=e.clientY;
+   timer=setTimeout(openMenu,500);
+  },{passive:true});
+  layer.addEventListener("pointermove",e=>{
+   if(pointerId!==null&&e.pointerId!==pointerId)return;
+   if(Math.abs(e.clientX-startX)>12||Math.abs(e.clientY-startY)>12)cancel();
+  },{passive:true});
+  ["pointerup","pointercancel","pointerleave","lostpointercapture"].forEach(type=>
+   layer.addEventListener(type,()=>{cancel();pointerId=null;},{passive:true})
+  );
+  layer.addEventListener("contextmenu",e=>{e.preventDefault();e.stopPropagation();openMenu();},true);
+  wrap.addEventListener("contextmenu",e=>{e.preventDefault();e.stopPropagation();openMenu();},true);
+  layer.addEventListener("dragstart",e=>e.preventDefault());
+ });
+}
+function showHomeVideoMenu(wrap){
+ const card=wrap.closest(".home-feed-card"),index=[...document.querySelectorAll(".home-feed-card")].indexOf(card),post=state.posts[index];if(!post)return;
+ document.querySelector("#homeVideoLongMenu")?.remove();
+ const own=!post.author||post.author===userName(),menu=document.createElement("div");menu.id="homeVideoLongMenu";menu.className="home-video-long-menu";
+ menu.innerHTML=`<button data-menu-action="save">♧ Save video</button><button data-menu-action="download">↓ Download video</button><button data-menu-action="share">↗ Share video</button><button data-menu-action="report">⚑ Report video</button>${own?'<button class="danger" data-menu-action="delete">⌫ Delete my video</button>':''}<button data-menu-action="close">Cancel</button>`;
+ document.body.appendChild(menu);
+ menu.addEventListener("click",async e=>{const b=e.target.closest("button[data-menu-action]");if(!b)return;const action=b.dataset.menuAction;menu.remove();
+  if(action==="save"){state.saved.push(String(post.id||index));localStorage.setItem("meetfeedSavedPosts",JSON.stringify(state.saved));toast("Video saved.");}
+  if(action==="download"){if(!post.mediaUrl){toast("Video file is unavailable.");return;}const a=document.createElement("a");a.href=post.mediaUrl;a.download=post.media||"meetfeed-video";a.rel="noopener";document.body.appendChild(a);a.click();a.remove();toast("Download started if your browser permits it.");}
+  if(action==="share"){shareReel(post);}
+  if(action==="report"){toast("Report option selected. Secure reporting will be connected to the backend.");}
+  if(action==="delete"&&own&&confirm("Delete this video from your device?")){state.posts.splice(index,1);persistPosts();render();toast("Your video was deleted.");}
+ });
+ const close=ev=>{if(!menu.contains(ev.target)){menu.remove();document.removeEventListener("pointerdown",close,true);}};setTimeout(()=>document.addEventListener("pointerdown",close,true),0);
+}
 function setupReelPlayback(){const videos=[...document.querySelectorAll(".reel-video")];if(!videos.length)return;if("IntersectionObserver" in window){const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{const v=entry.target,post=state.posts.find(p=>p.mediaUrl===v.getAttribute("src"));if(entry.isIntersecting&&entry.intersectionRatio>.65){if(post)recordPostView(post);v.play().catch(()=>{});}else{v.pause();}}),{threshold:[.25,.65,.9]});videos.forEach(v=>observer.observe(v));}else{videos.forEach(v=>{const post=state.posts.find(p=>p.mediaUrl===v.getAttribute("src"));if(post)recordPostView(post);v.play().catch(()=>{});});}}
 function saveConnections(){localStorage.setItem("meetfeedFollowing",JSON.stringify(state.following));localStorage.setItem("meetfeedFollowers",JSON.stringify(state.followers));localStorage.setItem("meetfeedFriendRequests",JSON.stringify(state.friendRequests));localStorage.setItem("meetfeedSentFriendRequests",JSON.stringify(state.sentFriendRequests))}
-const demoChats=[{name:"Sophie",preview:"Hey! How are you doing?",time:"9:41 AM",unread:"2",type:"Primary"},{name:"Alex",preview:"Sounds great! Let’s do it",time:"9:35 AM",unread:"1",type:"Primary"},{name:"Emily",preview:"Thanks for sharing! 💜",time:"9:16 AM",unread:"",type:"Requests"},{name:"Jordan",preview:"Check out this view! 😍",time:"8:50 AM",unread:"",type:"Primary"},{name:"Friends Squad",preview:"Sophie: See you there!",time:"8:25 AM",unread:"5",type:"Groups"},{name:"Sarah",preview:"That was awesome!",time:"Yesterday",unread:"",type:"Requests"},{name:"Ben",preview:"Let’s catch up soon",time:"Yesterday",unread:"",type:"Primary"},{name:"Meetfeed Team",preview:"Welcome to Meetfeed! 🎉",time:"Yesterday",unread:"",type:"Groups"}];
+const demoChats=[];
+function chatKey(name){return String(name||"").trim().toLowerCase();}
+function saveChatConversations(){try{localStorage.setItem("meetfeedChatConversations",JSON.stringify(state.chatConversations||{}));}catch(e){toast("Chat could not be saved on this device. Storage may be full.");}}
+function openConversation(name){const clean=String(name||"").trim();if(!clean)return;const key=chatKey(clean);state.chatConversations=state.chatConversations||{};if(!state.chatConversations[key])state.chatConversations[key]={name:clean,type:"Primary",messages:[],updatedAt:Date.now()};state.activeContact=state.chatConversations[key].name;state.messages=[...(state.chatConversations[key].messages||[])];state.chatConversations[key].updatedAt=Date.now();saveChatConversations();go("chat");}
+function persistActiveConversation(){const name=state.activeContact;if(!name)return;const key=chatKey(name);state.chatConversations=state.chatConversations||{};state.chatConversations[key]=state.chatConversations[key]||{name,type:"Primary",messages:[]};state.chatConversations[key].messages=[...(state.messages||[])];state.chatConversations[key].updatedAt=Date.now();saveChatConversations();}
 function go(page){state.page=page;render();$$("[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===page));}
 function pageHead(title,sub=""){return `<div class="page-head"><div><h1>${title}</h1>${sub?`<p class="muted">${sub}</p>`:""}</div></div>`}
 function avatar(letter="M"){return state.profilePhoto?`<img class="avatar" src="${state.profilePhoto}" alt="Profile photo">`:`<div class="avatar">${letter.toUpperCase()}</div>`}
 function postCard(p,i){const comments=p.comments||[];return `<article class="post"><div class="post-head">${avatar(userName()[0])}<div><b>${escapeHtml(p.author||userName())}</b><div class="muted">${p.time||"Just now"} · Public · ◉ ${Number(p.views)||0} views</div></div><button class="action" data-more="${i}">•••</button>${(!p.author||p.author===userName())?`<button class="action danger" data-delete-post="${i}" title="Delete your post">Delete</button>`:""}</div>${p.text?`<div class="post-copy">${escapeHtml(p.text)}</div>`:""}${p.mediaUrl?(p.mediaType==="video"?`<video class="post-media post-video-playable" controls playsinline preload="metadata" src="${p.mediaUrl}" aria-label="Play uploaded video"></video>`:`<img class="post-media post-media-tap" data-open-media="${i}" src="${p.mediaUrl}" alt="Post media">`):p.media?`<div class="post-media">${p.mediaType==="video"?"▶":"▧"}<small>${escapeHtml(p.media)}</small></div>`:`<div class="post-media">✦</div>`}<div class="post-actions"><button class="action ${state.likedPosts.includes(p.id)?"is-active":""}" data-like="${i}">${state.likedPosts.includes(p.id)?"♥ Liked":"♡ Like"} (${Number(p.likes)||0})</button><button class="action" data-comment="${i}">▢ Comment (${comments.length})</button><button class="action" data-share="${i}">↗ Share</button><button class="action" data-save="${i}">♧ Save</button></div><div class="comments-area" id="comments-${i}"><div>${comments.map(c=>`<div class="comment-item"><b>${escapeHtml(c.author)}:</b> ${escapeHtml(c.text)}</div>`).join("")}</div><div class="comment-compose"><input id="comment-input-${i}" placeholder="Write a comment..."><button class="primary" data-send-comment="${i}">Send</button></div></div></article>`}
+function homeFeedCard(p,i){const comments=p.comments||[],isVideo=p.mediaType==="video"&&p.mediaUrl,liked=state.likedPosts.includes(p.id),saved=state.saved.some(x=>String(x)===String(p.id||i));return `<article class="home-feed-card ${isVideo?"home-video-card":""}"><div class="home-post-head">${avatar((p.author||"M")[0])}<div><b>${escapeHtml(p.author||"Meetfeed creator")}</b><small>${escapeHtml(p.time||"Recently")} · Public · ◉ ${Number(p.views)||0} views</small></div>${!isVideo?`<button class="action" data-more="${i}">•••</button>`:""}</div>${p.text&&!isVideo?`<div class="home-post-copy">${escapeHtml(p.text)}</div>`:""}${p.mediaUrl?(isVideo?`<div class="home-video-wrap"><video class="home-feed-video" src="${p.mediaUrl}" playsinline loop autoplay preload="metadata"></video><div class="home-video-touch-layer" aria-label="Open video"></div><div class="home-video-caption">${escapeHtml(p.text||p.media||"")}</div><div class="home-video-side-actions"><button class="home-video-action ${liked?"is-active":""}" data-like="${i}" aria-label="Like"><span>${liked?"♥":"♡"}</span><small>${Number(p.likes)||0}</small></button><button class="home-video-action" data-comment="${i}" aria-label="Comment"><span>▢</span><small>${comments.length}</small></button><button class="home-video-action" data-share="${i}" aria-label="Share"><span>↗</span><small>Share</small></button><button class="home-video-action ${saved?"is-active":""}" data-save="${i}" aria-label="Save"><span>♧</span><small>Save</small></button><button class="home-video-action home-video-sound" data-home-sound="${i}" aria-label="Turn sound on"><span>♫</span><small>Sound</small></button></div></div>`:`<img class="home-feed-image" data-open-media="${i}" src="${p.mediaUrl}" alt="Post media">`):p.media?`<div class="home-media-placeholder">▧ ${escapeHtml(p.media)}</div>`:""}${!isVideo?`<div class="home-post-actions"><button class="action ${liked?"is-active":""}" data-like="${i}">${liked?"♥":"♡"} ${Number(p.likes)||0}</button><button class="action" data-comment="${i}">▢ ${comments.length}</button><button class="action" data-share="${i}">↗ Share</button><button class="action" data-save="${i}">♧ Save</button></div>`:`<div class="home-video-comments"><input id="comment-input-${i}" placeholder="Write a comment..."><button class="primary" data-send-comment="${i}">Send</button></div>`}${comments.length&&!isVideo?`<div class="home-comment-preview">${comments.slice(-2).map(c=>`<p><b>${escapeHtml(c.author||"User")}:</b> ${escapeHtml(c.text)}</p>`).join("")}</div>`:""}${!isVideo?`<div class="home-comment-compose"><input id="comment-input-${i}" placeholder="Write a comment..."><button class="primary" data-send-comment="${i}">Send</button></div>`:""}</article>`}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function render(){const c=$("#pageContent");let html="";
 switch(state.page){
-case"home":html=`<section class="page">${pageHead("Your feed","See what's happening in your community.")}<div class="stories"><button class="story" data-story="add"><div class="story-ring"><span>＋</span></div><small>Add story</small></button>${state.stories.map((st,i)=>`<button class="story" data-open-story="${i}"><div class="story-ring story-ring-media">${st.type==="video"?`<video src="${st.url}" muted playsinline></video>`:`<img src="${st.url}" alt="Story">`}</div><small>${escapeHtml(st.name||"Your story")}</small></button>`).join("")}</div><div class="feed-grid"><div>${state.posts.length?state.posts.map(postCard).join(""):`<div class="panel center"><h2>Your feed starts here</h2><p class="muted">Create a post, add a story or explore Meetfeed.</p><button class="primary" data-page="create">Create your first post</button></div>`}</div><aside class="feed-side"><div class="panel"><h2>Quick access</h2><div class="feature-grid">${[["▣","Reels","reels"],["♧","Friends","friends"],["♧","Groups","groups"],["◉","Go Live","live"]].map(f=>`<button class="feature" data-page="${f[2]}">${f[0]}<strong>${f[1]}</strong><small>Open section</small></button>`).join("")}</div></div></aside></div></section>`;break;
+case"home":{const homePosts=state.posts;html=`<section class="page home-page"><div class="home-heading"><h1>Your feed</h1><span class="muted">Discover what your community is sharing</span></div><div class="home-create-panel"><div class="home-create-title">Create</div><div class="home-create-tools"><button class="home-create-tool" data-home-action="photo"><span class="home-tool-circle">▧</span><small>Photo / Video</small></button><button class="home-create-tool" data-home-action="file"><span class="home-tool-circle">↗</span><small>Attach file</small></button><button class="home-create-tool" data-home-action="story"><span class="home-tool-circle">◌</span><small>Story</small></button><button class="home-create-tool" data-home-action="reel"><span class="home-tool-circle">▣</span><small>Reel</small></button><button class="home-create-tool" data-home-action="live"><span class="home-tool-circle">◉</span><small>Go live</small></button><button class="home-create-tool" data-home-action="stream"><span class="home-tool-circle">)))</span><small>Streaming</small></button><button class="home-create-tool home-post-tool" data-home-action="post"><span class="home-tool-circle">✎</span><small>Post</small></button></div></div><div class="home-feed-tabs"><button class="active" data-home-feed="For you">For you</button><button data-home-feed="Following">Following</button></div><div class="home-feed-list" id="homeFeedList">${homePosts.length?homePosts.map(homeFeedCard).join(""):`<div class="home-empty"><h2>Your feed is ready</h2><p class="muted">Posts and videos from creators will appear here as people join and share on Meetfeed.</p></div>`}</div></section>`;break;}
 case"explore":case"search":{const tab=state.exploreTab||"For You";const topics=[{name:"Technology",desc:"Discover gadgets, apps and new ideas.",img:"https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=800&q=80"},{name:"Music",desc:"Find new sounds, artists and performances.",img:"https://images.unsplash.com/photo-1516280440614-37939bbacd81?w=800&q=80"},{name:"Fashion",desc:"Explore outfits, style tips and trends.",img:"https://images.unsplash.com/photo-1483985988355-763728e1935b?w=800&q=80"},{name:"Sports",desc:"Follow games, athletes and sporting moments.",img:"https://images.unsplash.com/photo-1461896836934-8916a1a8d7f3?w=800&q=80"},{name:"Education",desc:"Learn useful skills and share knowledge.",img:"https://images.unsplash.com/photo-1509062522246-3755977927d7?w=800&q=80"},{name:"Comedy",desc:"Enjoy funny clips, jokes and skits.",img:"https://images.unsplash.com/photo-1527224857830-43a7acc85260?w=800&q=80"},{name:"Travel",desc:"See beautiful places and travel inspiration.",img:"https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=800&q=80"},{name:"Food",desc:"Discover recipes, meals and food creators.",img:"https://images.unsplash.com/photo-1498837167922-ddd27525d352?w=800&q=80"},{name:"Marketplace",desc:"Discover products, shops and services.",img:"https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=800&q=80"},{name:"Digital Marketing",desc:"Learn how to promote brands and grow online.",img:"https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=800&q=80"},{name:"Business",desc:"Explore business ideas, news and opportunities.",img:"https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=800&q=80"},{name:"Entrepreneurship",desc:"Get inspired by people building something new.",img:"https://images.unsplash.com/photo-1556761175-b413da4baf72?w=800&q=80"}];const peopleCards=[{name:"Creators to follow",desc:"Meet creators sharing fresh content.",img:"https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=800&q=80"},{name:"People you may know",desc:"Find people and build your community.",img:"https://images.unsplash.com/photo-1529156069898-49953e39b3ac?w=800&q=80"},{name:"Popular profiles",desc:"Discover profiles people are talking about.",img:"https://images.unsplash.com/photo-1521737711867-e3b97375f902?w=800&q=80"}];const trendingCards=[{name:"Trending posts",desc:"See conversations getting attention.",img:"https://images.unsplash.com/photo-1528605248644-14dd04022da1?w=800&q=80"},{name:"Popular conversations",desc:"Join topics people are discussing.",img:"https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=800&q=80"},{name:"Top hashtags",desc:"Explore popular topics and communities.",img:"https://images.unsplash.com/photo-1557683316-973673baf926?w=800&q=80"}];const cards=tab==="People"?peopleCards:tab==="Trending"?trendingCards:topics;const videoPosts=state.posts.map((p,i)=>({p,i})).filter(x=>x.p.mediaType==="video"&&x.p.mediaUrl);html=`<section class="page explore-page">${pageHead(state.page==="search"?"Search":"Explore / Discover","Discover interests, creators, videos and opportunities.")}<input class="searchbar" id="globalSearch" placeholder="Search people, posts, hashtags..."><div class="toolbar explore-tabs">${["For You","Trending","People","Videos"].map(x=>`<button class="${tab===x?"active":""}" data-explore-tab="${x}">${x}</button>`).join("")}</div>${tab==="Videos"?(videoPosts.length?`<div class="explore-video-grid">${videoPosts.map(({p,i})=>`<button class="explore-video-card" data-post="${i}"><video src="${p.mediaUrl}" muted playsinline preload="metadata"></video><span class="explore-video-play">▶</span><span class="explore-video-info"><b>${escapeHtml(p.text||p.media||"Meetfeed video")}</b><small>◉ ${Number(p.views)||0} views</small></span></button>`).join("")}</div>`:`<div class="panel center"><h2>No videos yet</h2><p class="muted">Videos you upload will appear here.</p><button class="primary" data-page="create">Upload a video</button></div>`):`<div class="explore-ad-grid">${cards.map((x,i)=>`<button class="explore-ad-card" ${x.name==="Marketplace"?'data-page="marketplace"':`data-explore-topic="${escapeHtml(x.name)}"`}><img src="${x.img}" alt="${escapeHtml(x.name)}" loading="lazy"><span class="explore-ad-shade"></span><span class="explore-ad-copy"><b>${escapeHtml(x.name)}</b><small>${escapeHtml(x.desc)}</small><em>${x.name==="Marketplace"?"Explore marketplace":"Discover more"} ↗</em></span></button>`).join("")}</div>`}${tab!=="Videos"?`<div class="panel market-promo"><h2>Meetfeed Marketplace</h2><p class="muted">Discover products, services and digital marketing opportunities from the community.</p><button class="primary" data-page="marketplace">Explore Marketplace</button></div>`:""}</section>`;break;}
 case"reels":{const reelPosts=state.posts.filter(p=>p.mediaType==="video"&&p.mediaUrl);html=`<section class="page reels-page">${pageHead("Reels","Swipe up to watch more videos.")}<div class="reels-toolbar"><button class="primary" id="pickMedia">＋ Upload a video</button><button class="outline" data-page="create">Create post</button></div>${reelPosts.length?`<div class="reels-feed" id="reelsFeed">${reelPosts.map(renderReelCard).join("")}</div>`:`<div class="video-box"><div><div class="big-icon">▶</div><h2>Your Reels feed is waiting</h2><p class="muted">Upload a video to start. Your videos will appear here with Like, Comment, Share and Save buttons.</p><button class="primary" id="pickMediaEmpty">Upload a video</button></div></div>`}<p class="muted tiny">Likes, comments and saves are stored on this device in this demo. Online sharing between users needs Firebase integration.</p></section>`;break;}
 case"create":html=`<section class="page">${pageHead("Create","Share a post, story or short video.")}<div class="panel"><textarea id="postText" class="composer-input" placeholder="What's happening?"></textarea><div class="toolbar"><button id="pickMedia">▧ Photo / Video</button><button id="pickFile">▤ Attach file</button><button id="createStory">◎ Story</button><button id="createReel">▣ Reel</button><button data-page="live">◉ Go live</button></div><div id="selectedFiles" class="muted tiny"></div><button class="primary" id="publishPost">Publish</button></div></section>`;break;
 case"live":html=`<section class="page">${pageHead("Live streaming","Start a live session or join a community stream.")}<div class="video-box"><div><div class="big-icon">◉</div><h2>Meetfeed Live</h2><p class="muted">Camera and streaming service connection is required for real broadcasts.</p><button class="primary" id="startLive">Start live preview</button></div></div><div class="toolbar"><button id="liveCamera">Enable camera</button><button id="liveMic">Enable microphone</button><button id="endLive" class="outline">End live</button></div></section>`;break;
-case"inbox":case"chat":{const currentChat=state.activeContact||"Alex";const chatBg=state.chatBackgrounds[currentChat]||"";html=`<section class="page inbox-page ${state.page==="chat"?"chat-open":""}"><div class="inbox-heading"><h1>${state.page==="inbox"?"Inbox":"Chat"}</h1></div><div class="chat-layout"><div class="panel chat-contacts"><input class="searchbar" id="messageSearch" placeholder="⌕ Search messages"><div class="toolbar inbox-tabs">${["All","Primary","Groups","Requests"].map(x=>`<button class="${state.activeInboxFilter===x?"active":""}" data-inbox-filter="${x}">${x}</button>`).join("")}</div>${demoChats.filter(x=>state.activeInboxFilter==="All"||x.type===state.activeInboxFilter).map((x,i)=>`<button class="contact-row" data-contact="${x.name}"><span class="contact-avatar avatar-tone-${i%4}">${x.name[0]}</span><span class="contact-copy"><b>${x.name}</b><small>${x.preview}</small></span><span class="contact-time">${x.time}${x.unread?`<i>${x.unread}</i>`:""}</span></button>`).join("")||`<p class="muted center">No conversations in ${state.activeInboxFilter} yet.</p>`}</div><div class="chat-window"><div class="chat-top"><button class="action chat-back" data-page="inbox">‹</button>${avatar("A")}<div><b id="chatContactName">${escapeHtml(currentChat)}</b><div class="muted tiny">● Online</div></div><span style="margin-left:auto"></span><button class="action" id="callHistoryOpen" title="Call history">◷</button><button class="action" id="voiceCall">☎</button><button class="action" id="videoCall">▣</button><button class="action" id="chatMore" title="Chat settings">⚙</button></div><div class="chat-settings ${state.chatSettingsOpen?"open":""}" id="chatSettings"><b>Chat settings · ${escapeHtml(currentChat)}</b><div class="toolbar"><button id="changeChatBackground">▧ Change background picture</button><button id="resetChatBackground">↺ Reset background</button></div><p class="muted tiny">Background is saved separately for each conversation on this device.</p><div class="chat-preference-grid">${[["mute","Mute this chat"],["notifications","Message notifications"],["readReceipts","Read receipts"],["typing","Typing indicators"]].map(([key,label])=>`<label class="chat-setting-toggle"><span>${label}</span><input type="checkbox" data-chat-pref="${key}" ${((state.chatPreferences||{})[currentChat]?.[key]!==false)?"checked":""}></label>`).join("")}</div><label class="chat-setting-label" for="disappearingMessages">Disappearing messages</label><select id="disappearingMessages" class="chat-setting-select"><option value="off" ${((state.chatPreferences||{})[currentChat]?.disappearing||"off")==="off"?"selected":""}>Off</option><option value="1 day" ${((state.chatPreferences||{})[currentChat]?.disappearing||"off")==="1 day"?"selected":""}>After 1 day</option><option value="7 days" ${((state.chatPreferences||{})[currentChat]?.disappearing||"off")==="7 days"?"selected":""}>After 7 days</option><option value="90 days" ${((state.chatPreferences||{})[currentChat]?.disappearing||"off")==="90 days"?"selected":""}>After 90 days</option></select><div class="toolbar chat-setting-actions"><button id="searchChatMessages">⌕ Search messages</button><button id="clearChatMessages">⌫ Clear chat</button><button id="blockChatContact">🚫 Block contact</button><button id="reportChatContact">⚑ Report contact</button><button id="chatCallPreferences">☎ Call preferences</button></div><p class="muted tiny">These preferences are saved on this device. Blocking, reporting and message expiry need a secure online service to work across accounts.</p></div><input type="file" id="chatBgPicker" accept="image/*" hidden><div class="messages" id="messages" style="${chatBg?`background-image:linear-gradient(#09091066,#09091066),url('${chatBg}');background-size:cover;background-position:center;`:""}">${(state.messages.length?state.messages:[{mine:false,text:"Hey! How are you doing?",time:"9:30 AM"},{mine:true,text:"Hi! I’m good, thanks 😊",time:"9:31 AM"},{mine:false,text:"What are you up to today?",time:"9:31 AM"},{mine:true,text:"Just working on some new projects and listening to music. You?",time:"9:33 AM"}]).map(m=>`<div class="bubble ${m.mine?"mine":""}">${escapeHtml(m.text)}${m.file?`<br><small>📎 ${escapeHtml(m.file)}</small>`:""}<small>${m.time||"Now"}</small></div>`).join("")}</div><div class="chat-compose"><button class="icon-btn" id="chatAttach">＋</button><input id="chatText" class="composer-input" style="min-height:0" placeholder="Type a message..."><button class="action" id="chatEmoji">☺</button><button class="action" id="chatPhoto">▧</button><button class="icon-btn" id="sendMessage">➤</button><button class="icon-btn" id="voiceNote">🎙</button></div></div></div></section>`;break;}
+case"inbox":case"chat":{const currentChat=state.activeContact||"";const chatBg=state.chatBackgrounds[currentChat]||"";html=`<section class="page inbox-page ${state.page==="chat"?"chat-open":""}"><div class="inbox-heading"><h1>${state.page==="inbox"?"Chat":"Chat"}</h1>${state.page==="inbox"?`<button class="primary" id="newChatStart">＋ New message</button>`:""}</div><div class="chat-layout"><div class="panel chat-contacts"><input class="searchbar" id="messageSearch" placeholder="⌕ Search messages"><div class="toolbar inbox-tabs">${["All","Primary","Groups","Requests"].map(x=>`<button class="${state.activeInboxFilter===x?"active":""}" data-inbox-filter="${x}">${x}</button>`).join("")}</div>${Object.values(state.chatConversations||{}).sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)).filter(x=>state.activeInboxFilter==="All"||x.type===state.activeInboxFilter).map((x,i)=>{const last=(x.messages||[]).slice(-1)[0];return `<button class="contact-row" data-contact="${escapeHtml(x.name)}"><span class="contact-avatar avatar-tone-${i%4}">${escapeHtml((x.name||"?")[0])}</span><span class="contact-copy"><b>${escapeHtml(x.name)}</b><small>${escapeHtml(last?.text||"No messages yet")}</small></span><span class="contact-time">${last?.time||""}</span></button>`}).join("")||`<p class="muted center">No conversations in ${state.activeInboxFilter} yet.</p>`}</div><div class="chat-window"><div class="chat-top"><button class="action chat-back" data-page="inbox">‹</button>${avatar("A")}<div><b id="chatContactName">${escapeHtml(currentChat)}</b><div class="muted tiny">● Online</div></div><span style="margin-left:auto"></span><button class="action" id="callHistoryOpen" title="Call history">◷</button><button class="action" id="voiceCall">☎</button><button class="action" id="videoCall">▣</button><button class="action" id="chatMore" title="Chat settings">⚙</button></div><div class="chat-settings ${state.chatSettingsOpen?"open":""}" id="chatSettings"><b>Chat settings · ${escapeHtml(currentChat)}</b><div class="toolbar"><button id="changeChatBackground">▧ Change background picture</button><button id="resetChatBackground">↺ Reset background</button></div><p class="muted tiny">Background is saved separately for each conversation on this device.</p><div class="chat-preference-grid">${[["mute","Mute this chat"],["notifications","Message notifications"],["readReceipts","Read receipts"],["typing","Typing indicators"]].map(([key,label])=>`<label class="chat-setting-toggle"><span>${label}</span><input type="checkbox" data-chat-pref="${key}" ${((state.chatPreferences||{})[currentChat]?.[key]!==false)?"checked":""}></label>`).join("")}</div><label class="chat-setting-label" for="disappearingMessages">Disappearing messages</label><select id="disappearingMessages" class="chat-setting-select"><option value="off" ${((state.chatPreferences||{})[currentChat]?.disappearing||"off")==="off"?"selected":""}>Off</option><option value="1 day" ${((state.chatPreferences||{})[currentChat]?.disappearing||"off")==="1 day"?"selected":""}>After 1 day</option><option value="7 days" ${((state.chatPreferences||{})[currentChat]?.disappearing||"off")==="7 days"?"selected":""}>After 7 days</option><option value="90 days" ${((state.chatPreferences||{})[currentChat]?.disappearing||"off")==="90 days"?"selected":""}>After 90 days</option></select><div class="toolbar chat-setting-actions"><button id="searchChatMessages">⌕ Search messages</button><button id="clearChatMessages">⌫ Clear chat</button><button id="blockChatContact">🚫 Block contact</button><button id="reportChatContact">⚑ Report contact</button><button id="chatCallPreferences">☎ Call preferences</button></div><p class="muted tiny">These preferences are saved on this device. Blocking, reporting and message expiry need a secure online service to work across accounts.</p></div><input type="file" id="chatBgPicker" accept="image/*" hidden><div class="messages" id="messages" style="${chatBg?`background-image:linear-gradient(#09091066,#09091066),url('${chatBg}');background-size:cover;background-position:center;`:""}">${(state.messages||[]).map(m=>`<div class="bubble ${m.mine?"mine":""}">${escapeHtml(m.text)}${m.file?`<br><small>📎 ${escapeHtml(m.file)}</small>`:""}<small>${m.time||"Now"}</small></div>`).join("")||`<div class="inbox-empty-state"><div class="inbox-empty-icon">✉</div><b>${currentChat?"Start your conversation":"Your messages will appear here"}</b><p class="muted">${currentChat?"Send the first message to begin.":"Your inbox is clean. Start a new chat when you are ready."}</p></div>`}</div><div class="chat-compose"><button class="icon-btn" id="chatAttach">＋</button><input id="chatText" class="composer-input" style="min-height:0" placeholder="Type a message..."><button class="action" id="chatEmoji">☺</button><button class="action" id="chatPhoto">▧</button><button class="icon-btn" id="sendMessage">➤</button><button class="icon-btn" id="voiceNote">🎙</button></div></div></div></section>`;break;}
 case"marketplace":html=`<section class="page">${pageHead("Marketplace","Discover products, services and digital marketing opportunities.")}<div class="market-hero"><div><span class="eyebrow">MEETFEED MARKETPLACE</span><h2>Discover. Promote. Grow.</h2><p>Explore products, creative services and digital marketing opportunities from the community.</p></div><div class="money-symbol">🛍️</div></div><div class="toolbar"><button class="active" data-market-filter="All">All</button><button data-market-filter="Products">Products</button><button data-market-filter="Digital Marketing">Digital Marketing</button><button data-market-filter="Services">Services</button></div><div class="market-grid"><article class="market-card"><div class="market-art">🛒</div><h3>Products</h3><p class="muted">Discover fashion, gadgets, beauty and more.</p><button class="outline" data-market-filter="Products">Browse products</button></article><article class="market-card"><div class="market-art">📈</div><h3>Digital Marketing</h3><p class="muted">Explore social media promotion, SEO and advertising services.</p><button class="outline" data-market-filter="Digital Marketing">Explore marketing</button></article><article class="market-card"><div class="market-art">🎨</div><h3>Creative Services</h3><p class="muted">Find design, photography, video editing and other services.</p><button class="outline" data-market-filter="Services">Find services</button></article></div><div class="panel"><h2>Start selling on Meetfeed</h2><p class="muted">Seller accounts, product uploads, payments and order management will need to be connected to a secure backend before real transactions.</p><button class="primary" id="sellerStart">Become a seller</button></div></section>`;break;
 case"calls":html=`<section class="page">${pageHead("Calls","Your voice and video call activity.")}<div class="toolbar call-tabs"><button class="active" data-call-filter="All">All</button><button data-call-filter="Missed">Missed</button><button data-call-filter="Outgoing">Outgoing</button><button data-call-filter="Incoming">Incoming</button></div><div class="panel">${state.callHistory.length?state.callHistory.map((x,i)=>`<div class="list-row"><div><b>${escapeHtml(x.name)}</b><div class="muted tiny">${escapeHtml(x.direction||"Call")} · ${escapeHtml(x.kind)} · ${escapeHtml(x.status)}</div></div><small class="muted">${escapeHtml(x.time)}</small></div>`).join(""):`<div class="center"><h2>No calls yet</h2><p class="muted">Your missed, incoming and outgoing calls will appear here.</p></div>`}</div><p class="muted tiny">Call history is a local demo log. Real voice/video calls require a calling and signalling service.</p></section>`;break;
 case"notifications":html=`<section class="page">${pageHead("Notifications","Updates about your activity.")}<div class="toolbar">${["All","Likes","Comments","Follows","Mentions"].map(x=>`<button data-filter="${x}">${x}</button>`).join("")}<button class="text-btn" id="markRead">Mark all as read</button></div>${["Your account is ready to connect.","Welcome to Meetfeed!","Your next post could reach new people."].map((x,i)=>`<div class="list-row">${avatar("M")}<span>${x}</span><small class="muted">${i+2}h ago</small></div>`).join("")}</section>`;break;
@@ -306,6 +720,12 @@ function savePreferences(){localStorage.setItem("meetfeedPreferences",JSON.strin
 function bindPreference(id,key){const el=$("#"+id);if(el)el.addEventListener("change",()=>{state.preferences[key]=el.type==="checkbox"?el.checked:el.value;savePreferences()})}
 function bindPage(){
 $$("[data-page]").forEach(b=>b.onclick=()=>go(b.dataset.page));
+$$ ("[data-home-action]").forEach(b=>b.onclick=()=>{const action=b.dataset.homeAction;if(action==="photo"){state.pendingUploadType="post";go("create");setTimeout(()=>$("#pickMedia")?.click(),0);}else if(action==="file"){go("create");setTimeout(()=>$("#pickFile")?.click(),0);}else if(action==="story"){state.pendingUploadType="story";$("#mediaPicker")?.click();}else if(action==="reel"){state.pendingUploadType="reel";$("#mediaPicker")?.click();}else if(action==="live"||action==="stream"){go("live");}else if(action==="post"){go("create");}});
+$("#newChatStart")?.addEventListener("click",()=>{const name=prompt("Enter the person's Meetfeed username or name:");if(!name||!name.trim())return;openConversation(name.trim());});
+$$ ("[data-home-feed]").forEach(b=>b.onclick=()=>{$$("[data-home-feed]").forEach(x=>x.classList.toggle("active",x===b));if(b.dataset.homeFeed==="Following")toast("Your Following feed will show posts from accounts you follow when Meetfeed accounts are connected.");});
+$$ ("[data-home-play]").forEach(b=>b.onclick=()=>{const v=b.closest(".home-feed-card")?.querySelector("video");if(!v)return;if(v.paused)v.play().catch(()=>{});else v.pause();});
+$$ ("[data-home-sound]").forEach(b=>b.onclick=()=>{const v=b.closest(".home-video-wrap")?.querySelector("video");if(!v)return;v.muted=!v.muted;if(!v.muted)v.play().catch(()=>{});b.classList.toggle("is-active",!v.muted);b.querySelector("small").textContent=v.muted?"Sound":"Muted";});
+setupHomeVideoPlayback();
 $$ ("[data-market-filter]").forEach(b=>b.onclick=()=>toast(`${b.dataset.marketFilter} category selected. Product listings and seller services will be connected when the marketplace backend is ready.`));
 $("#sellerStart")?.addEventListener("click",()=>toast("Seller onboarding will be enabled when marketplace accounts are connected."));
 $$ ("[data-call-filter]").forEach(b=>b.onclick=()=>{const f=b.dataset.callFilter;$$ ("[data-call-filter]").forEach(x=>x.classList.toggle("active",x===b));$$ (".list-row").forEach(row=>row.hidden=f!=="All"&&!row.textContent.toLowerCase().includes(f.toLowerCase()))});
@@ -322,7 +742,7 @@ $("#chatPoll")?.addEventListener("click",()=>{const q=prompt("Enter your poll qu
 $("#startLive")?.addEventListener("click",()=>toast("Live preview started. Real public streaming needs a streaming server."));
 $("#liveCamera")?.addEventListener("click",()=>getCamera());$("#liveMic")?.addEventListener("click",()=>toast("Microphone permission is requested when recording a voice note."));
 $("#endLive")?.addEventListener("click",()=>toast("Live preview ended."));
-$("#forgotPassword")?.addEventListener("click",()=>toast("Password reset needs an email service connected."));
+$("#forgotPassword")?.addEventListener("click",async()=>{const email=$("#loginEmail").value.trim().toLowerCase();if(!email){$("#loginEmail").focus();toast("Enter your account email first.");return;}try{if(window.firebase?.auth){await window.firebase.auth().sendPasswordResetEmail(email);toast("Password reset link sent. Check your inbox and spam folder.");}else if(window.meetfeedAuth?.sendPasswordResetEmail){await window.meetfeedAuth.sendPasswordResetEmail(email);toast("Password reset link sent. Check your inbox and spam folder.");}else{toast("Password reset is not connected yet. Firebase Email/Password setup is required.");}}catch(err){console.error(err);toast(err.code==="auth/user-not-found"?"No account was found for that email.":err.code==="auth/invalid-email"?"Enter a valid email address.":"Could not send reset email. Check the email and try again.");}});
 $("#welcomeEmail")?.addEventListener("click",()=>setAuth("login"));
 $("#markRead")?.addEventListener("click",()=>toast("All notifications marked as read."));
 $("#shareProfile")?.addEventListener("click",shareProfileLink);$("#shareProfile2")?.addEventListener("click",shareProfileLink);
@@ -362,18 +782,18 @@ $("#newHighlight")?.addEventListener("click",()=>{state.pendingUploadType="story
 $$("[data-open-story]").forEach(b=>b.onclick=()=>openMediaViewer(state.stories[Number(b.dataset.openStory)],"story"));
 $$ ("[data-profile-section]").forEach(b=>b.onclick=()=>{state.profileSection=b.dataset.profileSection;go("followers")});
 $("#monetizationApply")?.addEventListener("click",()=>toast("Creator eligibility check: verification and real program rules must be connected before enrollment."));
-$$ ("[data-contact]").forEach(b=>b.onclick=()=>{state.activeContact=b.dataset.contact;state.messages=[];go("chat")});
+$$ ("[data-contact]").forEach(b=>b.onclick=()=>openConversation(b.dataset.contact));
 $("#chatMore")?.addEventListener("click",()=>{state.chatSettingsOpen=!state.chatSettingsOpen;$("#chatSettings")?.classList.toggle("open",state.chatSettingsOpen)});
 $("#changeChatBackground")?.addEventListener("click",()=>$("#chatBgPicker")?.click());
-$("#resetChatBackground")?.addEventListener("click",()=>{delete state.chatBackgrounds[state.activeContact||"Alex"];localStorage.setItem("meetfeedChatBackgrounds",JSON.stringify(state.chatBackgrounds));render();toast("Chat background reset.")});
-$$("[data-chat-pref]").forEach(el=>el.addEventListener("change",()=>{const contact=state.activeContact||"Alex",key=el.dataset.chatPref;state.chatPreferences[contact]=state.chatPreferences[contact]||{};state.chatPreferences[contact][key]=el.checked;localStorage.setItem("meetfeedChatPreferences",JSON.stringify(state.chatPreferences));toast("Chat preference saved.")}));
-$("#disappearingMessages")?.addEventListener("change",e=>{const contact=state.activeContact||"Alex";state.chatPreferences[contact]=state.chatPreferences[contact]||{};state.chatPreferences[contact].disappearing=e.target.value;localStorage.setItem("meetfeedChatPreferences",JSON.stringify(state.chatPreferences));toast("Disappearing-message preference saved. Automatic deletion requires the online backend.")});
+$("#resetChatBackground")?.addEventListener("click",()=>{delete state.chatBackgrounds[state.activeContact||"New conversation"];localStorage.setItem("meetfeedChatBackgrounds",JSON.stringify(state.chatBackgrounds));render();toast("Chat background reset.")});
+$$("[data-chat-pref]").forEach(el=>el.addEventListener("change",()=>{const contact=state.activeContact||"New conversation",key=el.dataset.chatPref;state.chatPreferences[contact]=state.chatPreferences[contact]||{};state.chatPreferences[contact][key]=el.checked;localStorage.setItem("meetfeedChatPreferences",JSON.stringify(state.chatPreferences));toast("Chat preference saved.")}));
+$("#disappearingMessages")?.addEventListener("change",e=>{const contact=state.activeContact||"New conversation";state.chatPreferences[contact]=state.chatPreferences[contact]||{};state.chatPreferences[contact].disappearing=e.target.value;localStorage.setItem("meetfeedChatPreferences",JSON.stringify(state.chatPreferences));toast("Disappearing-message preference saved. Automatic deletion requires the online backend.")});
 $("#searchChatMessages")?.addEventListener("click",()=>{const term=prompt("Enter a word or phrase to find in this chat:");if(term===null)return;const found=state.messages.filter(m=>(m.text||"").toLowerCase().includes(term.toLowerCase()));toast(found.length?`${found.length} matching message(s) found in this session.`:"No matching messages found.")});
-$("#clearChatMessages")?.addEventListener("click",()=>{if(!confirm("Clear the messages currently shown in this chat?"))return;state.messages=[];render();toast("This chat view has been cleared.")});
+$("#clearChatMessages")?.addEventListener("click",()=>{if(!confirm("Clear the messages currently shown in this chat?"))return;state.messages=[];persistActiveConversation();render();toast("This chat has been cleared.")});
 $("#blockChatContact")?.addEventListener("click",()=>{if(confirm(`Block ${state.activeContact||"this contact"} on this device?`))toast("Block request saved for this demo. Account-level blocking needs the online backend.")});
 $("#reportChatContact")?.addEventListener("click",()=>{const reason=prompt("Why are you reporting this contact?");if(reason?.trim())toast("Report noted in this demo. Secure report submission needs the online backend.")});
 $("#chatCallPreferences")?.addEventListener("click",()=>toast("Call preferences: voice and video call buttons are available. Incoming-call permissions need the online calling service."));
-$("#chatBgPicker")?.addEventListener("change",e=>{const file=e.target.files?.[0];if(!file)return;if(!file.type.startsWith("image/")){toast("Choose an image file.");return;}const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>{const scale=Math.min(1,1200/Math.max(img.width,img.height));const canvas=document.createElement("canvas");canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);state.chatBackgrounds[state.activeContact||"Alex"]=canvas.toDataURL("image/jpeg",.72);try{localStorage.setItem("meetfeedChatBackgrounds",JSON.stringify(state.chatBackgrounds));render();toast("Chat background picture updated.")}catch(err){toast("Image is too large. Please choose a smaller picture.")}};img.onerror=()=>toast("Could not open that picture.");img.src=reader.result};reader.readAsDataURL(file)});
+$("#chatBgPicker")?.addEventListener("change",e=>{const file=e.target.files?.[0];if(!file)return;if(!file.type.startsWith("image/")){toast("Choose an image file.");return;}const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>{const scale=Math.min(1,1200/Math.max(img.width,img.height));const canvas=document.createElement("canvas");canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);state.chatBackgrounds[state.activeContact||"New conversation"]=canvas.toDataURL("image/jpeg",.72);try{localStorage.setItem("meetfeedChatBackgrounds",JSON.stringify(state.chatBackgrounds));render();toast("Chat background picture updated.")}catch(err){toast("Image is too large. Please choose a smaller picture.")}};img.onerror=()=>toast("Could not open that picture.");img.src=reader.result};reader.readAsDataURL(file)});
 $("#messageSearch")?.addEventListener("input",e=>{$$("[data-contact]").forEach(row=>row.hidden=!row.textContent.toLowerCase().includes(e.target.value.toLowerCase()))});
 $$("[data-inbox-filter]").forEach(b=>b.onclick=()=>{state.activeInboxFilter=b.dataset.inboxFilter;render()});
 $$("[data-share]").forEach(b=>b.onclick=()=>toast("Share options opened."));
@@ -384,8 +804,8 @@ $$("[data-more]").forEach(b=>b.onclick=()=>{const i=Number(b.dataset.more),post=
 
 function openMediaViewer(item,kind="post"){if(!item)return;if(kind==="post")recordPostView(item);const url=item.mediaUrl||item.url;if(!url){toast("This media is not available on this device.");return;}let modal=$("#mfMediaViewer");if(!modal){modal=document.createElement("div");modal.id="mfMediaViewer";modal.className="mf-media-viewer";document.body.appendChild(modal);}modal.innerHTML=`<button class="mf-viewer-close" aria-label="Close">×</button><div class="mf-viewer-content">${(item.mediaType||item.type)==="video"?`<video src="${url}" controls autoplay playsinline></video>`:`<img src="${url}" alt="Opened Meetfeed media">`}</div><div class="mf-viewer-caption">${escapeHtml(item.text||item.name||item.media||"")}</div>`;modal.classList.add("open");modal.querySelector(".mf-viewer-close").onclick=()=>{modal.querySelector("video")?.pause();modal.classList.remove("open");modal.innerHTML="";};modal.onclick=e=>{if(e.target===modal)modal.querySelector(".mf-viewer-close")?.click();};}
 function shareProfileLink(){if(navigator.share){navigator.share({title:"Meetfeed profile",url:location.href}).catch(()=>{});}else if(navigator.clipboard?.writeText){navigator.clipboard.writeText(location.href).then(()=>toast("Profile link copied.")).catch(()=>toast("Profile link: "+location.href));}else toast("Profile link: "+location.href)}
-function sendMessage(){const input=$("#chatText");if(!input?.value.trim())return;state.messages.push({mine:true,text:input.value.trim(),time:new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})});render();const box=$("#messages");box.scrollTop=box.scrollHeight;}
-function callNotice(kind){const name=state.activeContact||"Alex";state.callHistory.unshift({name,kind,direction:"Outgoing",status:"Call not connected (demo)",time:new Date().toLocaleString()});state.callHistory=state.callHistory.slice(0,50);localStorage.setItem("meetfeedCallHistory",JSON.stringify(state.callHistory));toast(`${kind} selected. Real calls need a calling service.`)}
+function sendMessage(){const input=$("#chatText");if(!input?.value.trim())return;if(!state.activeContact){toast("Start a chat before sending a message.");return;}state.messages.push({mine:true,text:input.value.trim(),time:new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})});persistActiveConversation();render();const box=$("#messages");if(box)box.scrollTop=box.scrollHeight;}
+function callNotice(kind){const name=state.activeContact||"New conversation";state.callHistory.unshift({name,kind,direction:"Outgoing",status:"Call not connected (demo)",time:new Date().toLocaleString()});state.callHistory=state.callHistory.slice(0,50);localStorage.setItem("meetfeedCallHistory",JSON.stringify(state.callHistory));toast(`${kind} selected. Real calls need a calling service.`)}
 function applyFontPreferences(save=true){const family=$("#fontFamilyChoice")?.value||state.preferences.fontFamily||"Arial, sans-serif",size=Number($("#fontSizeChoice")?.value||state.preferences.fontSize||100),weight=$("#fontWeightChoice")?.value||state.preferences.fontWeight||"400",italic=$("#fontItalicChoice")?.checked??!!state.preferences.fontItalic;state.preferences.fontFamily=family;state.preferences.fontSize=size;state.preferences.fontWeight=weight;state.preferences.fontItalic=italic;document.documentElement.style.setProperty("--mf-font-family",family);document.documentElement.style.setProperty("--mf-font-size",(16*size/100)+"px");document.documentElement.style.setProperty("--mf-font-weight",weight);document.documentElement.style.setProperty("--mf-font-style",italic?"italic":"normal");const preview=$("#fontPreview");if(preview){preview.style.fontFamily=family;preview.style.fontSize=(16*size/100)+"px";preview.style.fontWeight=weight;preview.style.fontStyle=italic?"italic":"normal"}if(save)localStorage.setItem("meetfeedPreferences",JSON.stringify(state.preferences));}
 
 async function getCamera(){try{const s=await navigator.mediaDevices.getUserMedia({video:true});s.getTracks().forEach(t=>t.stop());toast("Camera permission granted. Connect a live streaming service to broadcast.")}catch(e){toast("Camera permission was not granted.")}}
@@ -396,13 +816,14 @@ $("#filePicker").addEventListener("change",e=>{const f=[...e.target.files];if(st
 $$("[data-auth]").forEach(b=>b.onclick=()=>setAuth(b.dataset.auth));
 $$("[data-go-auth]").forEach(b=>b.onclick=()=>setAuth(b.dataset.goAuth));
 $$("[data-toggle]").forEach(b=>b.onclick=()=>{const x=$("#"+b.dataset.toggle);x.type=x.type==="password"?"text":"password"});
-$("#loginPanel").addEventListener("submit",e=>{e.preventDefault();const email=$("#loginEmail").value.trim().toLowerCase(),password=$("#loginPassword").value;const saved=JSON.parse(localStorage.getItem("meetfeedUser")||"null");if(!saved){toast("No account found on this device. Please create an account first.");return}if(saved.email.toLowerCase()!==email||saved.password!==password){toast("Email or password is incorrect.");return}saveUser(saved);toast("Welcome back to Meetfeed!")});
-$("#registerPanel").addEventListener("submit",e=>{e.preventDefault();const u={firstName:$("#firstName").value.trim(),middleName:$("#middleName").value.trim(),phone:$("#phone").value.trim(),dob:$("#dob").value,gender:$("#gender").value,email:$("#registerEmail").value.trim().toLowerCase(),password:$("#registerPassword").value};if(u.password.length<8){toast("Password must be at least 8 characters.");return}saveUser(u);toast("Account created on this device.")});
-$("#logoutBtn").onclick=()=>{state.user=null;showAuth()};
+
+$("#logoutBtn").onclick=async()=>{try{await window.meetfeedAuth.signOut()}catch(err){console.error("Meetfeed logout:",err)}state.user=null;localStorage.removeItem("meetfeedUser");showAuth()};
 if(state.preferences.lightMode){document.body.classList.add("light-mode")}applyFontPreferences(false);
 if(state.background){document.body.style.backgroundImage=`linear-gradient(#070711bb,#070711bb),url(${state.background})`;document.body.style.backgroundSize="cover";document.body.style.backgroundAttachment="fixed";}
-const existing=JSON.parse(localStorage.getItem("meetfeedUser")||"null");if(existing){state.user=existing;showApp()}else{setAuth("welcome")}
+window.meetfeedAuth.onAuthStateChanged(user=>{if(user){const saved=JSON.parse(localStorage.getItem("meetfeedProfile")||"{}");const profile={...saved,uid:user.uid,email:user.email||saved.email,firstName:saved.firstName||user.displayName||"Creator"};state.user=profile;showApp()}else{state.user=null;showAuth()}});
 
-  </script>
+  
+  
+</script>
 </body>
 </html>
