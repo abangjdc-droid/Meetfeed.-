@@ -723,7 +723,7 @@ $("#mfOnboardingNext")?.addEventListener("click",()=>{
 $("#mfOnboardingBack")?.addEventListener("click",()=>{if(mfOnboardingStep>0){mfOnboardingStep--;renderMfOnboarding();}});
 
 let mfFriendRequestUnsub=null;
-function startMeetfeedFriendRequestListener(){if(mfFriendRequestUnsub){mfFriendRequestUnsub();mfFriendRequestUnsub=null;}if(!state.user?.uid||!window.meetfeedDb)return;mfFriendRequestUnsub=window.meetfeedDb.collection("friendRequests").where("recipientUid","==",state.user.uid).where("status","==","pending").onSnapshot(snap=>{state.onlineFriendRequests=snap.docs.map(d=>({id:d.id,...d.data()}));if(state.page==="friend-requests")render();},err=>console.warn("Friend request listener:",err));}
+function startMeetfeedFriendRequestListener(){if(mfFriendRequestUnsub){mfFriendRequestUnsub();mfFriendRequestUnsub=null;}if(!state.user?.uid||!window.meetfeedDb)return;mfFriendRequestUnsub=window.meetfeedDb.collection("friendRequests").where("recipientUid","==",state.user.uid).onSnapshot(snap=>{state.onlineFriendRequests=snap.docs.map(d=>({id:d.id,...d.data()})).filter(r=>r.status==="pending");if(state.page==="friend-requests")render();},err=>console.warn("Friend request listener:",err));}
 function saveUser(u){state.user=u;localStorage.setItem("meetfeedUser",JSON.stringify(u));publishMeetfeedPublicProfile(u).catch(err=>console.warn("Public profile sync:",err));startMeetfeedFriendRequestListener();showApp()}
 function publicProfileFromUser(u){return {uid:u.uid,displayName:(u.firstName||u.displayName||"Meetfeed member").toString().slice(0,60),username:(u.username||u.firstName||"member").toString().toLowerCase().replace(/[^a-z0-9_]/g,"").slice(0,24),bio:(u.bio||"").toString().slice(0,160),photoURL:u.photoURL||u.profilePhoto||"",createdAt:u.createdAt||firebase.firestore.FieldValue.serverTimestamp(),discoverable:u.discoverable!==false,privateAccount:!!state.preferences.privateAccount,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};}
 async function publishMeetfeedPublicProfile(u){if(!u?.uid||!window.meetfeedDb)return;const ref=window.meetfeedDb.collection("publicProfiles").doc(u.uid);const safe=publicProfileFromUser(u);await ref.set(safe,{merge:true});}
@@ -736,24 +736,30 @@ async function sendMeetfeedFriendRequest(uid,name,button){
   const btn=button||$$('[data-discover-add]').find(x=>x.dataset.discoverAdd===uid);
   if(btn){btn.disabled=true;btn.textContent="Sending…";}
   try{
-    const id=currentUid+"_"+uid;
-    const ref=window.meetfeedDb.collection("friendRequests").doc(id);
-    const existing=await ref.get();
-    if(existing.exists){
-      const status=existing.data()?.status||"pending";
-      if(btn){btn.textContent=status==="pending"?"Request sent":status==="accepted"?"Friends":"Request already sent";}
-      toast(status==="accepted"?"You are already connected.":"A friend request already exists for this account.");
+    // Do not read a deterministic document before creating it: Firestore rules
+    // commonly deny get() on a missing request document. Use a create-only add.
+    const existing=await window.meetfeedDb.collection("friendRequests")
+      .where("senderUid","==",currentUid).limit(300).get();
+    const previous=existing.docs.find(doc=>doc.data()?.recipientUid===uid);
+    if(previous){
+      const status=previous.data()?.status||"pending";
+      if(btn){btn.textContent=status==="pending"?"Request sent":status==="accepted"?"Friends":"Add Friend";btn.disabled=status!=="rejected";}
+      if(status==="rejected"){
+        await window.meetfeedDb.collection("friendRequests").add({senderUid:currentUid,recipientUid:uid,senderName:String(userName()||"Meetfeed member").slice(0,60),status:"pending",createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+        if(btn){btn.textContent="Request sent";btn.disabled=true;}
+        toast("A new friend request has been sent to "+name+".");
+      } else toast(status==="accepted"?"You are already friends.":"A friend request is already pending.");
       return;
     }
-    await ref.set({senderUid:currentUid,recipientUid:uid,senderName:String(userName()||"Meetfeed member").slice(0,60),status:"pending",createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-    if(btn){btn.textContent="Request sent";btn.classList.add("is-active");}
+    await window.meetfeedDb.collection("friendRequests").add({senderUid:currentUid,recipientUid:uid,senderName:String(userName()||"Meetfeed member").slice(0,60),status:"pending",createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+    if(btn){btn.textContent="Request sent";btn.classList.add("is-active");btn.disabled=true;}
     toast("Friend request sent to "+name+".");
     await loadMeetfeedDiscoverPeople();
   }catch(err){
     console.error("Friend request send failed:",err);
     if(btn){btn.disabled=false;btn.textContent="＋ Add Friend";}
     const detail=err?.code?" ("+err.code+")":"";
-    toast("Friend request failed"+detail+". Please check your connection and Firestore rules.");
+    toast("Friend request failed"+detail+". Please check Firestore rules and try again.");
   }
 }
 function userName(){return state.user?.firstName||"Creator"}
@@ -938,7 +944,7 @@ function go(page){state.page=page;render();$$("[data-page]").forEach(b=>b.classL
 function pageHead(title,sub=""){return `<div class="page-head"><div><h1>${title}</h1>${sub?`<p class="muted">${sub}</p>`:""}</div></div>`}
 function avatar(letter="M"){return state.profilePhoto?`<img class="avatar" src="${state.profilePhoto}" alt="Profile photo">`:`<div class="avatar">${letter.toUpperCase()}</div>`}
 function postCard(p,i){const comments=p.comments||[];return `<article class="post"><div class="post-head">${avatar(userName()[0])}<div><b>${escapeHtml(p.author||userName())}</b><div class="muted">${p.time||"Just now"} · Public · ◉ ${Number(p.views)||0} views</div></div><button class="action" data-more="${i}">•••</button>${(!p.author||p.author===userName())?`<button class="action danger" data-delete-post="${i}" title="Delete your post">Delete</button>`:""}</div>${p.text?`<div class="post-copy">${escapeHtml(p.text)}</div>`:""}${p.mediaUrl?(p.mediaType==="video"?`<video class="post-media post-video-playable" controls playsinline preload="metadata" src="${p.mediaUrl}" aria-label="Play uploaded video"></video>`:`<img class="post-media post-media-tap" data-open-media="${i}" src="${p.mediaUrl}" alt="Post media">`):p.media?`<div class="post-media">${p.mediaType==="video"?"▶":"▧"}<small>${escapeHtml(p.media)}</small></div>`:`<div class="post-media">✦</div>`}<div class="post-actions"><button class="action ${state.likedPosts.includes(p.id)?"is-active":""}" data-like="${i}">${state.likedPosts.includes(p.id)?"♥ Liked":"♡ Like"} (${Number(p.likes)||0})</button><button class="action" data-comment="${i}">▢ Comment (${comments.length})</button><button class="action" data-share="${i}">↗ Share</button><button class="action" data-save="${i}">♧ Save</button></div><div class="comments-area" id="comments-${i}"><div>${comments.map(c=>`<div class="comment-item"><b>${escapeHtml(c.author)}:</b> ${escapeHtml(c.text)}</div>`).join("")}</div><div class="comment-compose"><input id="comment-input-${i}" placeholder="Write a comment..."><button class="primary" data-send-comment="${i}">Send</button></div></div></article>`}
-function homeFeedCard(p,i){const comments=p.comments||[],isVideo=p.mediaType==="video"&&p.mediaUrl,liked=state.likedPosts.includes(p.id),saved=state.saved.some(x=>String(x)===String(p.id||i));return `<article class="home-feed-card ${isVideo?"home-video-card":""}"><div class="home-post-head">${avatar((p.author||"M")[0])}<div><b>${escapeHtml(p.author||"Meetfeed creator")}</b><small>${escapeHtml(p.time||"Recently")} · ${meetfeedPostAudienceLabel(p)} · ◉ ${Number(p.views)||0} views</small></div>${p.authorUid&&p.authorUid!==meetfeedCurrentUid()?`<button class="outline mf-post-add-friend" data-post-add-friend="${escapeHtml(p.authorUid)}" data-post-add-name="${escapeHtml(p.author||"Meetfeed member")}">＋ Add Friend</button>`:""}${!isVideo?`<button class="action" data-more="${i}">•••</button>`:""}</div>${p.text&&!isVideo?`<div class="home-post-copy">${escapeHtml(p.text)}</div>`:""}${p.mediaUrl?(isVideo?`<div class="home-video-wrap"><video class="home-feed-video" src="${p.mediaUrl}" playsinline loop autoplay preload="metadata"></video><div class="home-video-touch-layer" aria-label="Open video"></div><div class="home-video-caption">${escapeHtml(p.text||p.media||"")}</div><div class="home-video-side-actions"><button class="home-video-action ${liked?"is-active":""}" data-like="${i}" aria-label="Like"><span>${liked?"♥":"♡"}</span><small>${Number(p.likes)||0}</small></button><button class="home-video-action" data-comment="${i}" aria-label="Comment"><span>▢</span><small>${comments.length}</small></button><button class="home-video-action" data-share="${i}" aria-label="Share"><span>↗</span><small>Share</small></button><button class="home-video-action ${saved?"is-active":""}" data-save="${i}" aria-label="Save"><span>♧</span><small>Save</small></button><button class="home-video-action home-video-sound" data-home-sound="${i}" aria-label="Turn sound on"><span>♫</span><small>Sound</small></button></div></div>`:`<img class="home-feed-image" data-open-media="${i}" src="${p.mediaUrl}" alt="Post media">`):p.media?`<div class="home-media-placeholder">▧ ${escapeHtml(p.media)}</div>`:""}${!isVideo?`<div class="home-post-actions"><button class="action ${liked?"is-active":""}" data-like="${i}">${liked?"♥":"♡"} ${Number(p.likes)||0}</button><button class="action" data-comment="${i}">▢ ${comments.length}</button><button class="action" data-share="${i}">↗ Share</button><button class="action" data-save="${i}">♧ Save</button></div>`:`<div class="home-video-comments"><input id="comment-input-${i}" placeholder="Write a comment..."><button class="primary" data-send-comment="${i}">Send</button></div>`}${comments.length&&!isVideo?`<div class="home-comment-preview">${comments.slice(-2).map(c=>`<p><b>${escapeHtml(c.author||"User")}:</b> ${escapeHtml(c.text)}</p>`).join("")}</div>`:""}${!isVideo?`<div class="home-comment-compose"><input id="comment-input-${i}" placeholder="Write a comment..."><button class="primary" data-send-comment="${i}">Send</button></div>`:""}</article>`}
+function homeFeedCard(p,i){const comments=p.comments||[],isVideo=p.mediaType==="video"&&p.mediaUrl,liked=state.likedPosts.includes(p.id),saved=state.saved.some(x=>String(x)===String(p.id||i));return `<article class="home-feed-card ${isVideo?"home-video-card":""}"><div class="home-post-head">${avatar((p.author||"M")[0])}<div><b>${escapeHtml(p.author||"Meetfeed creator")}</b><small>${escapeHtml(p.time||"Recently")} · ${meetfeedPostAudienceLabel(p)} · ◉ ${Number(p.views)||0} views</small></div>${p.authorUid&&p.authorUid!==meetfeedCurrentUid()?`<button class="outline mf-post-add-friend" data-post-add-friend="${escapeHtml(p.authorUid)}" data-post-add-name="${escapeHtml(p.author||"Meetfeed member")}">＋ Add Friend</button>`:""}${!isVideo?`<button class="action" data-more="${i}">•••</button>`:""}</div>${p.text&&!isVideo?`<div class="home-post-copy">${escapeHtml(p.text)}</div>`:""}${p.mediaUrl?(isVideo?`<div class="home-video-wrap"><video class="home-feed-video" src="${escapeHtml(p.mediaUrl)}" playsinline loop autoplay muted preload="metadata"></video><div class="home-video-touch-layer" aria-label="Open video"></div><div class="home-video-caption">${escapeHtml(p.text||p.media||"")}</div><div class="home-video-side-actions"><button class="home-video-action ${liked?"is-active":""}" data-like="${i}" aria-label="Like"><span>${liked?"♥":"♡"}</span><small>${Number(p.likes)||0}</small></button><button class="home-video-action" data-comment="${i}" aria-label="Comment"><span>▢</span><small>${comments.length}</small></button><button class="home-video-action" data-share="${i}" aria-label="Share"><span>↗</span><small>Share</small></button><button class="home-video-action ${saved?"is-active":""}" data-save="${i}" aria-label="Save"><span>♧</span><small>Save</small></button><button class="home-video-action home-video-sound" data-home-sound="${i}" aria-label="Turn sound on"><span>♫</span><small>Sound</small></button></div></div>`:`<img class="home-feed-image" data-open-media="${i}" src="${p.mediaUrl}" alt="Post media">`):p.media?`<div class="home-media-placeholder">▧ ${escapeHtml(p.media)}</div>`:""}${!isVideo?`<div class="home-post-actions"><button class="action ${liked?"is-active":""}" data-like="${i}">${liked?"♥":"♡"} ${Number(p.likes)||0}</button><button class="action" data-comment="${i}">▢ ${comments.length}</button><button class="action" data-share="${i}">↗ Share</button><button class="action" data-save="${i}">♧ Save</button></div>`:`<div class="home-video-comments"><input id="comment-input-${i}" placeholder="Write a comment..."><button class="primary" data-send-comment="${i}">Send</button></div>`}${comments.length&&!isVideo?`<div class="home-comment-preview">${comments.slice(-2).map(c=>`<p><b>${escapeHtml(c.author||"User")}:</b> ${escapeHtml(c.text)}</p>`).join("")}</div>`:""}${!isVideo?`<div class="home-comment-compose"><input id="comment-input-${i}" placeholder="Write a comment..."><button class="primary" data-send-comment="${i}">Send</button></div>`:""}</article>`}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function pruneExpiredStories(){const now=Date.now();const before=JSON.stringify(state.stories);state.stories=(Array.isArray(state.stories)?state.stories:[]).filter(st=>{if(!st||!(st.url||st.mediaUrl))return false;const rawExpiry=st.expiresAt;const expiry=rawExpiry?(typeof rawExpiry==="number"?rawExpiry:Date.parse(rawExpiry)):null;const rawCreated=st.createdAt;const created=typeof rawCreated==="number"?rawCreated:Date.parse(rawCreated||"");const cutoff=Number.isFinite(expiry)?expiry:(Number.isFinite(created)?created+24*60*60*1000:null);return cutoff===null||cutoff>now;});if(JSON.stringify(state.stories)!==before)persistStories();}
 function render(){pruneExpiredStories();const c=$("#pageContent");let html="";
@@ -975,7 +981,7 @@ case"help":html=`<section class="page">${pageHead("Help & Support")}<div class="
 case"report":html=`<section class="page">${pageHead("Report & Block","Help keep Meetfeed safe.")}<div class="panel"><label>What would you like to report?</label><select class="field" id="reportReason"><option>Spam</option><option>Harassment or bullying</option><option>Impersonation</option><option>Inappropriate content</option><option>Other</option></select><textarea class="composer-input" placeholder="Add details (optional)"></textarea><button class="primary" id="submitReport">Submit report</button></div></section>`;break;
 default:html=`<section class="page">${pageHead("Meetfeed")}<div class="panel">This section is ready to be connected.</div></section>`;
 }
-c.innerHTML=html;bindPage();if(state.page==="home"){loadMeetfeedDiscoverPeople();loadMeetfeedHomePosts();}}
+c.innerHTML=html;bindPage();if(state.page==="home"){loadMeetfeedDiscoverPeople();loadMeetfeedHomePosts();}else if(state.page==="reels"||state.page==="explore"){loadMeetfeedHomePosts();}}
 
 // Cloudinary unsigned uploads for Meetfeed media. Never put the API Secret in browser code.
 const CLOUDINARY_CLOUD_NAME="df0ucmib";
@@ -994,14 +1000,51 @@ async function uploadToCloudinary(file,onProgress){
 function persistPosts(){try{localStorage.setItem("meetfeedPosts",JSON.stringify(state.posts));}catch(e){toast("Post uploaded, but this browser could not save the post list. Please keep this tab open.");}}
 let meetfeedPendingPostFile=null;
 function meetfeedCurrentUid(){return window.meetfeedAuth?.currentUser?.uid||state.user?.uid||state.user?.id||"";}
-async function meetfeedAcceptedFriendUids(uid){if(!window.meetfeedDb||!uid)return[];const db=window.meetfeedDb,ids=new Set();for(const field of ["senderUid","recipientUid"]){try{const snap=await db.collection("friendRequests").where(field,"==",uid).where("status","==","accepted").limit(300).get();snap.forEach(doc=>{const d=doc.data()||{},other=d.senderUid===uid?d.recipientUid:d.senderUid;if(other&&other!==uid)ids.add(other);});}catch(err){console.warn("Meetfeed friend audience lookup:",err);}}return [...ids];}
+async function meetfeedAcceptedFriendUids(uid){
+  if(!window.meetfeedDb||!uid)return[];
+  const db=window.meetfeedDb,ids=new Set();
+  for(const field of ["senderUid","recipientUid"]){
+    try{
+      const snap=await db.collection("friendRequests").where(field,"==",uid).limit(300).get();
+      snap.forEach(doc=>{const d=doc.data()||{};if(d.status!=="accepted")return;const other=d.senderUid===uid?d.recipientUid:d.senderUid;if(other&&other!==uid)ids.add(other);});
+    }catch(err){console.warn("Meetfeed friend audience lookup:",err);}
+  }
+  return [...ids];
+}
 function meetfeedPostAudienceLabel(post){return post.audience==="private"?"Private":post.audience==="friends"?"Friends":"Public";}
-async function loadMeetfeedHomePosts(){const uid=meetfeedCurrentUid();if(!window.meetfeedDb||!uid)return;try{const db=window.meetfeedDb,found=new Map();const add=snap=>snap.forEach(doc=>{const d=doc.data()||{};found.set(doc.id,{...d,id:doc.id,authorUid:d.authorUid||d.uid||"",time:d.createdAt?.toDate?d.createdAt.toDate().toLocaleString():d.time||"Recently"});});
-const publicSnap=await db.collection("posts").where("audience","==","public").orderBy("createdAt","desc").limit(40).get();add(publicSnap);
-const friends=await meetfeedAcceptedFriendUids(uid);for(const friendUid of friends.slice(0,30)){try{const friendSnap=await db.collection("posts").where("authorUid","==",friendUid).where("audience","==","friends").orderBy("createdAt","desc").limit(15).get();add(friendSnap);}catch(e){console.warn("Friend post query:",friendUid,e);}}
-const ownSnap=await db.collection("posts").where("authorUid","==",uid).orderBy("createdAt","desc").limit(40).get();add(ownSnap);
-const remote=[...found.values()].filter(p=>p.audience==="public"||p.authorUid===uid||(p.audience==="friends"&&friends.includes(p.authorUid)));
-const local=(Array.isArray(state.posts)?state.posts:[]).filter(p=>p.authorUid===uid||(!p.authorUid&&p.audience==="public"));const merged=new Map();[...local,...remote].forEach(p=>merged.set(String(p.id),p));state.posts=[...merged.values()].sort((a,b)=>{const av=a.createdAt?.toMillis?a.createdAt.toMillis():Number(a.createdAt)||0,bv=b.createdAt?.toMillis?b.createdAt.toMillis():Number(b.createdAt)||0;return bv-av;});persistPosts();if(state.page==="home"){const host=$("#homeFeedList");if(host){host.innerHTML=state.posts.length?state.posts.map(homeFeedCard).join(""):`<div class="home-empty"><h2>Your feed is ready</h2><p class="muted">Public posts and videos from the Meetfeed community will appear here.</p></div>`;bindHomeFeedActions();}}}catch(err){console.error("Meetfeed home feed load:",err);}}
+async function loadMeetfeedHomePosts(){
+  const uid=meetfeedCurrentUid();
+  if(!window.meetfeedDb||!uid)return;
+  try{
+    const db=window.meetfeedDb,found=new Map();
+    const add=snap=>snap.forEach(doc=>{const d=doc.data()||{};found.set(doc.id,{...d,id:doc.id,authorUid:d.authorUid||d.uid||"",time:d.createdAt?.toDate?d.createdAt.toDate().toLocaleString():d.time||"Recently"});});
+    // Single-field queries avoid composite-index failures that previously stopped
+    // the entire Home feed from rendering.
+    const publicSnap=await db.collection("posts").where("audience","==","public").limit(100).get();
+    add(publicSnap);
+    const ownSnap=await db.collection("posts").where("authorUid","==",uid).limit(100).get();
+    add(ownSnap);
+    const friends=await meetfeedAcceptedFriendUids(uid);
+    for(const friendUid of friends.slice(0,30)){
+      try{
+        const friendSnap=await db.collection("posts").where("authorUid","==",friendUid).where("audience","==","friends").limit(20).get();
+        add(friendSnap);
+      }catch(e){console.warn("Friend post query (may need a Firestore index):",friendUid,e);}
+    }
+    const remote=[...found.values()].filter(p=>p.audience==="public"||p.authorUid===uid||(p.audience==="friends"&&friends.includes(p.authorUid)));
+    const local=(Array.isArray(state.posts)?state.posts:[]).filter(p=>p.authorUid===uid||(!p.authorUid&&p.audience==="public"));
+    const merged=new Map();[...local,...remote].forEach(p=>merged.set(String(p.id),p));
+    state.posts=[...merged.values()].sort((a,b)=>{
+      const stamp=x=>x?.createdAt?.toMillis?x.createdAt.toMillis():x?.createdAt?.toDate?x.createdAt.toDate().getTime():Number(x?.createdAt)||0;
+      return stamp(b)-stamp(a);
+    });
+    persistPosts();
+    if(state.page==="home"){
+      const host=$("#homeFeedList");
+      if(host){host.innerHTML=state.posts.length?state.posts.map(homeFeedCard).join(""):`<div class="home-empty"><h2>Your feed is ready</h2><p class="muted">Public posts and videos from the Meetfeed community will appear here.</p></div>`;bindHomeFeedActions();}
+    }
+  }catch(err){console.error("Meetfeed home feed load:",err);const host=$("#homeFeedList");if(host)host.innerHTML='<div class="home-empty"><h2>Could not load your feed</h2><p class="muted">Check your internet connection and Firestore post permissions, then refresh.</p></div>';}
+}
 function bindHomeFeedActions(){const host=$("#homeFeedList");if(!host)return;host.querySelectorAll("[data-like]").forEach(b=>b.onclick=()=>{const post=state.posts[Number(b.dataset.like)];if(!post)return;const id=post.id||("post-"+Date.now());const liked=state.likedPosts.includes(id);state.likedPosts=liked?state.likedPosts.filter(x=>x!==id):[...state.likedPosts,id];post.likes=Math.max(0,(Number(post.likes)||0)+(liked?-1:1));localStorage.setItem("meetfeedLikedPosts",JSON.stringify(state.likedPosts));persistPosts();render();});host.querySelectorAll("[data-comment]").forEach(b=>b.onclick=()=>$("#comment-input-"+b.dataset.comment)?.focus());host.querySelectorAll("[data-send-comment]").forEach(b=>b.onclick=()=>{const i=Number(b.dataset.sendComment),input=$("#comment-input-"+i),value=input?.value.trim();if(!value)return;const post=state.posts[i];post.comments=post.comments||[];post.comments.push({author:userName(),text:value});persistPosts();render();});host.querySelectorAll("[data-share]").forEach(b=>b.onclick=()=>toast("Share options opened."));host.querySelectorAll("[data-save]").forEach(b=>b.onclick=()=>{state.saved=state.saved||[];state.saved.push(state.posts[Number(b.dataset.save)]?.id);toast("Post saved.");});host.querySelectorAll("[data-open-media]").forEach(b=>b.onclick=()=>openMediaViewer(state.posts[Number(b.dataset.openMedia)],"post"));host.querySelectorAll("[data-post-add-friend]").forEach(b=>b.onclick=()=>sendMeetfeedFriendRequest(b.dataset.postAddFriend,b.dataset.postAddName||"this person",b));}
 
 
