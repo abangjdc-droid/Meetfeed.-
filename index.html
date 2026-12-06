@@ -441,6 +441,25 @@ body.mf-video-viewer-open{overflow:hidden!important}
 .mf-post-author-name{font-weight:750}.mf-post-author-name:hover{text-decoration:underline;color:#c18cff}
 .mf-public-profile-head{display:flex;align-items:center;gap:14px;padding:18px;background:#11111d;border-radius:18px}.mf-public-profile-head .avatar{width:72px;height:72px;border-radius:50%}
 .mf-profile-actions{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0}
+
+/* V23 fix: let the whole Home page scroll so the Create/New post area stays reachable. */
+.home-page{overflow:visible!important;min-height:0!important}
+.home-feed-list{max-height:none!important;min-height:0!important;overflow:visible!important;overscroll-behavior:auto!important;scroll-snap-type:none!important}
+.home-video-card{scroll-snap-align:none!important;scroll-snap-stop:normal!important}
+.home-video-wrap{height:min(68vh,620px)!important;min-height:300px!important}
+.home-feed-video{height:100%!important}
+.mf-post-add-friend{white-space:nowrap;flex:0 0 auto;padding:9px 11px!important;font-size:12px!important}
+.mf-post-author-link,.mf-post-author-name{cursor:pointer;touch-action:manipulation}
+@media(max-width:650px){
+  html,body{min-height:100%;overflow-x:hidden}
+  .app,.main,#pageContent{min-height:100%;overflow:visible!important}
+  .main{padding-bottom:100px!important}
+  .home-feed-list{max-height:none!important;overflow:visible!important;margin:0!important}
+  .home-video-wrap{height:min(62vh,560px)!important;min-height:280px!important}
+  .home-feed-card{overflow:hidden}
+  .home-post-head{gap:8px;padding:11px 9px}
+  .mf-post-add-friend{padding:8px 9px!important;font-size:11px!important}
+}
 </style>
 
   
@@ -1057,7 +1076,27 @@ async function loadMeetfeedHomePosts(){
     }
   }catch(err){console.error("Meetfeed home feed load:",err);const host=$("#homeFeedList");if(host)host.innerHTML='<div class="home-empty"><h2>Could not load your feed</h2><p class="muted">Check your internet connection and Firestore post permissions, then refresh.</p></div>';}
 }
-function bindHomeFeedActions(){const host=$("#homeFeedList");if(!host)return;host.querySelectorAll("[data-like]").forEach(b=>b.onclick=()=>{const post=state.posts[Number(b.dataset.like)];if(!post)return;const id=post.id||("post-"+Date.now());const liked=state.likedPosts.includes(id);state.likedPosts=liked?state.likedPosts.filter(x=>x!==id):[...state.likedPosts,id];post.likes=Math.max(0,(Number(post.likes)||0)+(liked?-1:1));localStorage.setItem("meetfeedLikedPosts",JSON.stringify(state.likedPosts));persistPosts();render();});host.querySelectorAll("[data-comment]").forEach(b=>b.onclick=()=>$("#comment-input-"+b.dataset.comment)?.focus());host.querySelectorAll("[data-send-comment]").forEach(b=>b.onclick=()=>{const i=Number(b.dataset.sendComment),input=$("#comment-input-"+i),value=input?.value.trim();if(!value)return;const post=state.posts[i];post.comments=post.comments||[];post.comments.push({author:userName(),text:value});persistPosts();render();});host.querySelectorAll("[data-share]").forEach(b=>b.onclick=()=>toast("Share options opened."));host.querySelectorAll("[data-save]").forEach(b=>b.onclick=()=>{state.saved=state.saved||[];state.saved.push(state.posts[Number(b.dataset.save)]?.id);toast("Post saved.");});host.querySelectorAll("[data-open-media]").forEach(b=>b.onclick=()=>openMediaViewer(state.posts[Number(b.dataset.openMedia)],"post"));host.querySelectorAll("[data-post-add-friend]").forEach(b=>b.onclick=()=>sendMeetfeedFriendRequest(b.dataset.postAddFriend,b.dataset.postAddName||"this person",b));}
+async function openMeetfeedUserProfile(uid){
+  if(!uid||!window.meetfeedDb){toast("Please connect to Meetfeed and try again.");return;}
+  try{
+    const snap=await window.meetfeedDb.collection("publicProfiles").doc(uid).get();
+    if(!snap.exists){toast("This profile is not available yet.");return;}
+    state.viewedProfile={uid,...snap.data()};
+    state.viewedProfileIsFriend=(await meetfeedAcceptedFriendUids(meetfeedCurrentUid())).includes(uid);
+    go("user-profile");
+  }catch(err){console.error("Open member profile:",err);toast("Could not open this profile. Check your connection and profile permissions.");}
+}
+function bindHomeFeedActions(){const host=$("#homeFeedList");if(!host)return;
+  if(!host.dataset.profileClickBound){
+    host.dataset.profileClickBound="1";
+    host.addEventListener("click",e=>{
+      const profileLink=e.target.closest("[data-open-user-profile]");
+      if(profileLink){e.preventDefault();e.stopPropagation();openMeetfeedUserProfile(profileLink.dataset.openUserProfile);return;}
+      const addButton=e.target.closest("[data-post-add-friend]");
+      if(addButton){e.preventDefault();e.stopPropagation();sendMeetfeedFriendRequest(addButton.dataset.postAddFriend,addButton.dataset.postAddName||"this person",addButton);}
+    });
+  }
+host.querySelectorAll("[data-like]").forEach(b=>b.onclick=()=>{const post=state.posts[Number(b.dataset.like)];if(!post)return;const id=post.id||("post-"+Date.now());const liked=state.likedPosts.includes(id);state.likedPosts=liked?state.likedPosts.filter(x=>x!==id):[...state.likedPosts,id];post.likes=Math.max(0,(Number(post.likes)||0)+(liked?-1:1));localStorage.setItem("meetfeedLikedPosts",JSON.stringify(state.likedPosts));persistPosts();render();});host.querySelectorAll("[data-comment]").forEach(b=>b.onclick=()=>$("#comment-input-"+b.dataset.comment)?.focus());host.querySelectorAll("[data-send-comment]").forEach(b=>b.onclick=()=>{const i=Number(b.dataset.sendComment),input=$("#comment-input-"+i),value=input?.value.trim();if(!value)return;const post=state.posts[i];post.comments=post.comments||[];post.comments.push({author:userName(),text:value});persistPosts();render();});host.querySelectorAll("[data-share]").forEach(b=>b.onclick=()=>toast("Share options opened."));host.querySelectorAll("[data-save]").forEach(b=>b.onclick=()=>{state.saved=state.saved||[];state.saved.push(state.posts[Number(b.dataset.save)]?.id);toast("Post saved.");});host.querySelectorAll("[data-open-media]").forEach(b=>b.onclick=()=>openMediaViewer(state.posts[Number(b.dataset.openMedia)],"post"));}
 
 
 function persistStories(){try{localStorage.setItem("meetfeedStories",JSON.stringify(state.stories));}catch(e){toast("Story uploaded, but this browser could not save the story list.");}}
@@ -1065,7 +1104,6 @@ function persistStories(){try{localStorage.setItem("meetfeedStories",JSON.string
 function savePreferences(){localStorage.setItem("meetfeedPreferences",JSON.stringify(state.preferences));toast("Your settings have been saved.")}
 function bindPreference(id,key){const el=$("#"+id);if(el)el.addEventListener("change",()=>{state.preferences[key]=el.type==="checkbox"?el.checked:el.value;savePreferences();if(key==="privateAccount"&&state.user)publishMeetfeedPublicProfile(state.user).catch(err=>console.warn("Privacy sync:",err));})}
 function bindPage(){
-  $$('[data-open-user-profile]').forEach(el=>el.addEventListener("click",async()=>{const uid=el.dataset.openUserProfile;if(!uid||!window.meetfeedDb)return;try{const snap=await window.meetfeedDb.collection("publicProfiles").doc(uid).get();if(!snap.exists){toast("This profile is not available.");return;}state.viewedProfile={uid,...snap.data()};state.viewedProfileIsFriend=(await meetfeedAcceptedFriendUids(meetfeedCurrentUid())).includes(uid);go("user-profile");}catch(err){console.error("Open member profile:",err);toast("Could not open this profile. Check your connection and profile permissions.");}}));
   $("#viewProfileAddFriend")?.addEventListener("click",e=>sendMeetfeedFriendRequest(e.currentTarget.dataset.uid,e.currentTarget.dataset.name,e.currentTarget));
   $("#viewProfileMessage")?.addEventListener("click",e=>{const uid=e.currentTarget.dataset.uid;const name=e.currentTarget.dataset.name||"Meetfeed member";openDirectConversation(uid,name);});
   $("#viewProfileBack")?.addEventListener("click",()=>go("home"));
