@@ -162,7 +162,26 @@ body.mf-video-viewer-open{overflow:hidden!important}
 .mf-home-video-gradient{position:absolute;inset:35% 0 0;background:linear-gradient(transparent,#0009);pointer-events:none}
 .mf-home-video-close{position:absolute;z-index:8;top:max(14px,env(safe-area-inset-top));left:14px;width:42px;height:42px;border-radius:50%;background:#111b;color:#fff;font-size:30px;line-height:1;border:1px solid #ffffff55}
 .mf-home-video-info{position:absolute;z-index:3;left:16px;right:82px;bottom:max(24px,env(safe-area-inset-bottom));text-shadow:0 1px 5px #000;font-size:14px}
-.mf-home-video-info p{margin:8px 0;line-height:1.4}.mf-home-video-info small{font-size:11px}
+.mf-home-video-info p{margin:8px 0;line-height:1.4}
+.mf-home-video-info .mf-caption-copy,
+.reel-caption .mf-caption-copy,
+.home-video-caption .mf-caption-copy{
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;
+  overflow:hidden;overflow-wrap:anywhere;max-height:2.8em;
+}
+.mf-caption-wrap.is-expanded .mf-caption-copy,
+.mf-home-video-info.is-expanded .mf-caption-copy,
+.reel-caption.is-expanded .mf-caption-copy,
+.home-video-caption.is-expanded .mf-caption-copy{
+  display:block;-webkit-line-clamp:unset;max-height:none;overflow:visible;
+}
+.mf-caption-more{
+  display:inline-block!important;position:relative;z-index:40;
+  margin-top:3px;padding:2px 0;border:0;background:transparent;
+  color:#fff;font-size:12px;font-weight:700;text-decoration:underline;
+  text-shadow:0 1px 4px #000;cursor:pointer;pointer-events:auto!important;
+}
+.mf-home-video-info small{font-size:11px}
 .mf-home-video-controls{position:absolute;z-index:4;right:10px;bottom:max(24px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:15px;align-items:center}
 .mf-home-video-controls button{background:#1115;color:#fff;min-width:48px;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:27px;text-shadow:0 1px 5px #000}.mf-home-video-controls small{font-size:10px}
 .mf-home-video-play-toggle{position:absolute;z-index:4;top:50%;left:50%;transform:translate(-50%,-50%);width:58px;height:58px;border-radius:50%;background:#0006;color:#fff;font-size:25px;border:1px solid #ffffff66}
@@ -209,7 +228,7 @@ body.mf-video-viewer-open{overflow:hidden!important}
   -webkit-user-select:none;
   user-select:none;
 }
-.home-video-caption{z-index:4;pointer-events:none}
+.home-video-caption{z-index:21;pointer-events:auto}
 .home-video-side-actions{z-index:5}
 .home-video-touch-layer:active{background:transparent}
 
@@ -234,7 +253,7 @@ body.mf-video-viewer-open{overflow:hidden!important}
   touch-action:pan-y!important;
 }
 .home-video-wrap .home-video-side-actions{z-index:30!important;pointer-events:auto!important}
-.home-video-wrap .home-video-caption{z-index:21!important;pointer-events:none!important}
+.home-video-wrap .home-video-caption{z-index:21!important;pointer-events:auto!important}
 
   
 /* Meetfeed clean full-screen presentation updates */
@@ -754,7 +773,7 @@ let mfFriendRequestUnsub=null,mfOutgoingFriendRequestUnsub=null;
 function refreshMeetfeedFriendButtons(){const requests=state.friendRequestStatus||{};document.querySelectorAll("[data-post-add-friend],[data-discover-add],[data-profile-add-friend]").forEach(b=>{const uid=b.dataset.postAddFriend||b.dataset.discoverAdd||b.dataset.profileAddFriend;const status=requests[uid];if(!uid)return;if(status==="accepted"){b.textContent="✓ Friends";b.disabled=true;}else if(status==="pending"){b.textContent="Request sent";b.disabled=true;}else if(status==="incoming"){b.textContent="Accept request";b.disabled=false;}else{b.textContent="＋ Add Friend";b.disabled=false;}});}
 function startMeetfeedFriendRequestListener(){if(mfFriendRequestUnsub){mfFriendRequestUnsub();mfFriendRequestUnsub=null;}if(mfOutgoingFriendRequestUnsub){mfOutgoingFriendRequestUnsub();mfOutgoingFriendRequestUnsub=null;}if(!state.user?.uid||!window.meetfeedDb)return;const uid=state.user.uid;state.friendRequestStatus={};mfFriendRequestUnsub=window.meetfeedDb.collection("friendRequests").where("recipientUid","==",uid).onSnapshot(snap=>{const incoming=snap.docs.map(d=>({id:d.id,...d.data()}));state.onlineFriendRequests=incoming.filter(r=>r.status==="pending");incoming.forEach(r=>{if(r.status==="accepted")state.friendRequestStatus[r.senderUid]="accepted";else if(r.status==="pending")state.friendRequestStatus[r.senderUid]="incoming";});refreshMeetfeedFriendButtons();if(state.page==="friend-requests")render();},err=>console.warn("Incoming friend request listener:",err));mfOutgoingFriendRequestUnsub=window.meetfeedDb.collection("friendRequests").where("senderUid","==",uid).onSnapshot(snap=>{snap.docs.forEach(d=>{const r=d.data()||{};state.friendRequestStatus[r.recipientUid]=r.status==="accepted"?"accepted":r.status==="pending"?"pending":"none";});refreshMeetfeedFriendButtons();if(state.page==="home"||state.page==="explore")loadMeetfeedDiscoverPeople();},err=>console.warn("Outgoing friend request listener:",err));}
 function saveUser(u){state.user=u;localStorage.setItem("meetfeedUser",JSON.stringify(u));publishMeetfeedPublicProfile(u).catch(err=>console.warn("Public profile sync:",err));startMeetfeedFriendRequestListener();showApp()}
-function publicProfileFromUser(u){return {uid:u.uid,displayName:(u.firstName||u.displayName||"Meetfeed member").toString().slice(0,60),username:(u.username||u.firstName||"member").toString().toLowerCase().replace(/[^a-z0-9_]/g,"").slice(0,24),bio:(u.bio||"").toString().slice(0,160),photoURL:u.photoURL||u.profilePhoto||"",createdAt:u.createdAt||firebase.firestore.FieldValue.serverTimestamp(),discoverable:u.discoverable!==false,privateAccount:!!state.preferences.privateAccount,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};}
+function publicProfileFromUser(u){return {uid:u.uid,displayName:(u.firstName||u.displayName||"Meetfeed member").toString().slice(0,60),username:(u.username||u.firstName||"member").toString().toLowerCase().replace(/[^a-z0-9_]/g,"").slice(0,24),bio:(u.bio||"").toString().slice(0,160),photoURL:u.photoURL||u.profilePhoto||state.profilePhoto||"",createdAt:u.createdAt||firebase.firestore.FieldValue.serverTimestamp(),discoverable:u.discoverable!==false,privateAccount:!!state.preferences.privateAccount,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};}
 async function publishMeetfeedPublicProfile(u){if(!u?.uid||!window.meetfeedDb)return;const ref=window.meetfeedDb.collection("publicProfiles").doc(u.uid);const safe=publicProfileFromUser(u);await ref.set(safe,{merge:true});}
 let mfDiscoverUnsub=null;
 function loadMeetfeedDiscoverPeople(){const host=$("#meetfeedDiscoverPeople");if(!host)return;if(!state.user?.uid||!window.meetfeedDb){host.innerHTML='<p class="muted">Sign in to discover new Meetfeed members.</p>';return;}if(mfDiscoverUnsub)return;host.innerHTML='<p class="muted">Finding new people on Meetfeed…</p>';mfDiscoverUnsub=window.meetfeedDb.collection("publicProfiles").where("discoverable","==",true).where("privateAccount","==",false).limit(40).onSnapshot(snap=>{const statuses=state.friendRequestStatus||{};const people=snap.docs.map(d=>({id:d.id,...d.data()})).filter(p=>p.uid!==state.user.uid&&p.privateAccount!==true&&statuses[p.uid]!=="accepted").sort((a,b)=>{const at=a.createdAt?.toMillis?.()||0,bt=b.createdAt?.toMillis?.()||0;return bt-at;}).slice(0,8);state.discoverPeople=people;if(!people.length){host.innerHTML='<p class="muted">You are all caught up. New members will appear here as they join Meetfeed.</p>';return;}host.innerHTML=people.map(p=>`<article class="mf-discover-card"><div class="mf-discover-avatar">${p.photoURL?`<img src="${escapeHtml(p.photoURL)}" alt="">`:`<span>${escapeHtml((p.displayName||"M").slice(0,1).toUpperCase())}</span>`}</div><div class="mf-discover-info"><b>${escapeHtml(p.displayName||"Meetfeed member")}</b><small>@${escapeHtml(p.username||"member")}</small><p>${escapeHtml(p.bio||"New to Meetfeed")}</p></div><button class="primary mf-discover-add" data-discover-add="${escapeHtml(p.uid)}" data-discover-name="${escapeHtml(p.displayName||"Meetfeed member")}">${statuses[p.uid]==="pending"?"Request sent":statuses[p.uid]==="incoming"?"Accept request":"＋ Add Friend"}</button></article>`).join("");refreshMeetfeedFriendButtons();},err=>{console.warn("Discover people listener failed:",err);host.innerHTML='<p class="muted">People discovery could not load. Check your internet connection and Firestore rules.</p>';});}
@@ -802,7 +821,13 @@ function userName(){return state.user?.firstName||"Creator"}
 function profileCounts(){return {posts:state.posts.length,followers:state.followers.length,following:state.following.length,likes:state.posts.reduce((n,p)=>n+(Number(p.likes)||0),0),views:state.posts.reduce((n,p)=>n+(Number(p.views)||0),0)}}
 function recordPostView(post){if(!post)return;post.id=post.id||("post-"+Date.now());const id=String(post.id);if(state.viewedPosts.includes(id))return;state.viewedPosts.push(id);post.views=(Number(post.views)||0)+1;try{localStorage.setItem("meetfeedViewedPosts",JSON.stringify(state.viewedPosts));persistPosts();}catch(e){console.warn("Could not save view count",e);}}
 function getReelId(post){if(!post.id)post.id="reel-"+Date.now()+"-"+Math.random().toString(36).slice(2,8);return post.id}
-function renderReelCard(post,index){const id=getReelId(post),liked=state.reelLikedIds.includes(id),saved=state.savedReelIds.includes(id),comments=post.comments||[];return `<article class="reel-screen" data-reel-screen="${index}"><video class="reel-video" src="${post.mediaUrl}" playsinline loop muted autoplay preload="metadata"></video><div class="reel-shade"></div><div class="reel-caption"><b>@${escapeHtml(post.author||"Meetfeed creator")}</b><p>${escapeHtml(post.text||post.media||"Enjoy this video on Meetfeed")}</p><small>♪ Original sound · Meetfeed</small><small class="reel-views">◉ ${Number(post.views)||0} views</small></div><div class="reel-side-actions"><button class="reel-action-btn ${liked?"is-active":""}" data-reel-like="${id}" aria-label="Like video"><span>${liked?"♥":"♡"}</span><small>${Number(post.likes)||0}</small></button><button class="reel-action-btn" data-reel-comment="${id}" aria-label="Comment on video"><span>▢</span><small>${comments.length}</small></button><button class="reel-action-btn" data-reel-share="${id}" aria-label="Share video"><span>↗</span><small>Share</small></button><button class="reel-action-btn ${saved?"is-active":""}" data-reel-save="${id}" aria-label="Save video"><span>${saved?"▣":"▢"}</span><small>${saved?"Saved":"Save"}</small></button><button class="reel-action-btn reel-sound" data-reel-sound="${id}" aria-label="Turn sound on"><span>♫</span><small>Sound</small></button></div></article>`}
+function mfToggleCaption(button){
+ const wrap=button?.closest(".mf-caption-wrap");
+ if(!wrap)return;
+ const expanded=wrap.classList.toggle("is-expanded");
+ button.textContent=expanded?"See Less":"See More";
+}
+function renderReelCard(post,index){const id=getReelId(post),liked=(state.likedPosts||[]).includes(post.id)||state.reelLikedIds.includes(id),saved=state.savedReelIds.includes(id),comments=post.comments||[];return `<article class="reel-screen" data-reel-screen="${index}"><video class="reel-video" src="${post.mediaUrl}" playsinline loop muted autoplay preload="metadata"></video><div class="reel-shade"></div><div class="reel-caption mf-caption-wrap"><b>@${escapeHtml(post.author||"Meetfeed creator")}</b><p class="mf-caption-copy">${escapeHtml(post.text||post.media||"Enjoy this video on Meetfeed")}</p><button type="button" class="mf-caption-more" onclick="mfToggleCaption(this)">See More</button><small>♪ Original sound · Meetfeed</small><small class="reel-views">◉ ${Number(post.views)||0} views</small></div><div class="reel-side-actions"><button class="reel-action-btn ${liked?"is-active":""}" data-reel-like="${id}" aria-label="Like video"><span>${liked?"♥":"♡"}</span><small>${Number(post.likes)||0}</small></button><button class="reel-action-btn" data-reel-comment="${id}" aria-label="Comment on video"><span>▢</span><small>${comments.length}</small></button><button class="reel-action-btn" data-reel-share="${id}" aria-label="Share video"><span>↗</span><small>${Number(post.shares)||0} shares</small></button><button class="reel-action-btn ${saved?"is-active":""}" data-reel-save="${id}" aria-label="Save video"><span>${saved?"▣":"▢"}</span><small>${saved?"Saved":"Save"}</small></button><button class="reel-action-btn reel-sound" data-reel-sound="${id}" aria-label="Turn sound on"><span>♫</span><small>Sound</small></button></div></article>`}
 function findReel(id){return state.posts.find(p=>getReelId(p)===id)}
 function saveReelLists(){localStorage.setItem("meetfeedReelLikedIds",JSON.stringify(state.reelLikedIds));localStorage.setItem("meetfeedSavedReelIds",JSON.stringify(state.savedReelIds))}
 async function shareReel(post){const text=`Watch ${post.author||"this creator"}'s video on Meetfeed`;try{if(navigator.share&&post.mediaUrl?.startsWith("data:")){const response=await fetch(post.mediaUrl);const blob=await response.blob();const file=new File([blob],post.media||"meetfeed-video.mp4",{type:blob.type||"video/mp4"});if(navigator.canShare?.({files:[file]})){await navigator.share({title:"Meetfeed video",text,files:[file]});return;}}if(navigator.share){await navigator.share({title:"Meetfeed video",text});return;}if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(text);toast("Video sharing text copied.");return;}toast("Sharing is not available in this browser.");}catch(error){if(error.name!=="AbortError")toast("Could not share this video on this device.");}}
@@ -812,7 +837,7 @@ function openHomeVideoViewer(startPostId){
  const startIndex=Math.max(0,videoPosts.findIndex(p=>String(p.id)===String(startPostId)));
  document.querySelector("#mfHomeVideoViewer")?.remove();
  const viewer=document.createElement("div");viewer.id="mfHomeVideoViewer";viewer.className="mf-home-video-viewer";
- viewer.innerHTML=`<button class="mf-home-video-close" aria-label="Close videos">×</button><div class="mf-home-video-track">${videoPosts.map((p,i)=>`<section class="mf-home-video-slide" data-home-slide="${i}"><video class="mf-home-view-video" src="${p.mediaUrl}" playsinline loop preload="metadata"></video><div class="mf-home-video-gradient"></div><div class="mf-home-video-info"><b>@${escapeHtml(p.author||"Meetfeed creator")}</b><p>${escapeHtml(p.text||p.media||"Enjoy this video on Meetfeed")}</p><small>◉ ${Number(p.views)||0} views</small></div><div class="mf-home-video-controls"><button data-view-like="${p.id}" aria-label="Like">♡<small>${Number(p.likes)||0}</small></button><button data-view-comment="${p.id}" aria-label="Comment">▢<small>Comment</small></button><button data-view-share="${p.id}" aria-label="Share">↗<small>Share</small></button><button data-view-save="${p.id}" aria-label="Save">♧<small>Save</small></button><button data-view-sound aria-label="Turn sound on">♫<small>Sound</small></button></div><button class="mf-home-video-play-toggle is-hidden" aria-label="Play video">▶</button></section>`).join("")}</div>`;
+ viewer.innerHTML=`<button class="mf-home-video-close" aria-label="Close videos">×</button><div class="mf-home-video-track">${videoPosts.map((p,i)=>`<section class="mf-home-video-slide" data-home-slide="${i}"><video class="mf-home-view-video" src="${p.mediaUrl}" playsinline loop preload="metadata"></video><div class="mf-home-video-gradient"></div><div class="mf-home-video-info mf-caption-wrap"><b>@${escapeHtml(p.author||"Meetfeed creator")}</b><p class="mf-caption-copy">${escapeHtml(p.text||p.media||"Enjoy this video on Meetfeed")}</p><button type="button" class="mf-caption-more" onclick="mfToggleCaption(this)">See More</button><small>◉ ${Number(p.views)||0} views</small></div><div class="mf-home-video-controls"><button data-view-like="${p.id}" aria-label="Like">${(state.likedPosts||[]).includes(p.id)?"♥":"♡"}<small>${Number(p.likes)||0}</small></button><button data-view-comment="${p.id}" aria-label="Comment">▢<small>Comment</small></button><button data-view-share="${p.id}" aria-label="Share">↗<small>${Number(p.shares)||0} shares</small></button><button data-view-save="${p.id}" aria-label="Save">♧<small>Save</small></button><button data-view-sound aria-label="Turn sound on">♫<small>Sound</small></button></div><button class="mf-home-video-play-toggle is-hidden" aria-label="Play video">▶</button></section>`).join("")}</div>`;
  document.body.appendChild(viewer);document.body.classList.add("mf-video-viewer-open");
  const track=viewer.querySelector(".mf-home-video-track"),slides=[...viewer.querySelectorAll(".mf-home-video-slide")];
  const playVisible=()=>{const visible=slides.find(x=>{const r=x.getBoundingClientRect();return r.top>=-window.innerHeight*.35&&r.top<window.innerHeight*.35;});slides.forEach(slide=>{const v=slide.querySelector("video");if(slide===visible){const post=videoPosts[Number(slide.dataset.homeSlide)];if(post)recordPostView(post);v.muted=false;v.volume=1;v.play().catch(()=>{v.muted=true;v.play().catch(()=>{});});}else v.pause();});};
@@ -848,74 +873,29 @@ function openHomeVideoViewer(startPostId){
  track.scrollTop=slides[startIndex].offsetTop;requestAnimationFrame(()=>{playVisible();track.scrollTop=slides[startIndex].offsetTop;});
 }
 function setupHomeVideoPlayback(){
-  const videos=[...document.querySelectorAll(".home-feed-video")];
-  if(!videos.length)return;
-
-  if("IntersectionObserver" in window){
-    const observer=new IntersectionObserver(entries=>{
-      entries.forEach(entry=>{
-        const video=entry.target;
-        const card=video.closest(".home-feed-card");
-        const index=[...document.querySelectorAll(".home-feed-card")].indexOf(card);
-        const post=state.posts[index];
-
-        if(document.querySelector("#mfHomeVideoViewer")){
-          video.pause();
-          video.muted=true;
-          return;
-        }
-
-        if(entry.isIntersecting&&entry.intersectionRatio>=.62){
-          videos.forEach(other=>{
-            if(other!==video){
-              other.pause();
-              other.muted=true;
-            }
-          });
-
-          if(post)recordPostView(post);
-
-          video.muted=true;
-          video.play().catch(()=>{});
-        }else{
-          video.pause();
-          video.muted=true;
-        }
-      });
-    },{threshold:[.25,.62,.85]});
-
-    videos.forEach(video=>observer.observe(video));
-  }else{
-    videos.forEach((video,index)=>{
-      video.muted=true;
-      if(index===0){
-        video.play().catch(()=>{});
-      }else{
-        video.pause();
-      }
-    });
-  }
-
-  videos.forEach(video=>{
-    const touchLayer=video.parentElement.querySelector(".home-video-touch-layer");
-
-    touchLayer?.addEventListener("click",(e)=>{
-      if(touchLayer.dataset.mfLongPressed==="1"){e.preventDefault();e.stopPropagation();return;}
-      const card=video.closest(".home-feed-card");
-      const index=[...document.querySelectorAll(".home-feed-card")].indexOf(card);
-      const post=state.posts[index];
-      if(post)openHomeVideoViewer(post.id);
-    });
-
-    video.addEventListener("dblclick",e=>{
-      e.preventDefault();
-      const card=video.closest(".home-feed-card");
-      const like=card?.querySelector("[data-like]");
-      like?.click();
-    });
-  });
-
-  setupHomeVideoLongPress();
+ const videos=[...document.querySelectorAll(".home-feed-video")];if(!videos.length)return;
+ if("IntersectionObserver" in window){
+  const observer=new IntersectionObserver(entries=>{
+   entries.forEach(entry=>{
+    const video=entry.target,card=video.closest(".home-feed-card"),index=[...document.querySelectorAll(".home-feed-card")].indexOf(card),post=state.posts[index];
+    if(document.querySelector("#mfHomeVideoViewer")){video.pause();video.muted=true;return;}
+    if(entry.isIntersecting&&entry.intersectionRatio>=.62){
+     document.querySelectorAll(".home-feed-video").forEach(other=>{if(other!==video){other.pause();other.muted=true;}});
+     if(post)recordPostView(post);video.muted=true;video.play().catch(()=>{});
+    }else{video.pause();video.muted=true;}
+   });
+  },{threshold:[.25,.62,.85]});
+  videos.forEach(video=>{if(video.dataset.mfPlaybackObserved!=="1"){video.dataset.mfPlaybackObserved="1";observer.observe(video);}});
+ }else{
+  videos.forEach((video,index)=>{video.muted=true;if(index===0)video.play().catch(()=>{});else video.pause();});
+ }
+ videos.forEach(video=>{
+  if(video.dataset.mfPlaybackBound==="1")return;video.dataset.mfPlaybackBound="1";
+  const touchLayer=video.parentElement.querySelector(".home-video-touch-layer");
+  touchLayer?.addEventListener("click",e=>{if(touchLayer.dataset.mfLongPressed==="1"){e.preventDefault();e.stopPropagation();return;}const card=video.closest(".home-feed-card"),index=[...document.querySelectorAll(".home-feed-card")].indexOf(card),post=state.posts[index];if(post)openHomeVideoViewer(post.id);});
+  video.addEventListener("dblclick",e=>{e.preventDefault();const card=video.closest(".home-feed-card");card?.querySelector("[data-like]")?.click();});
+ });
+ setupHomeVideoLongPress();
 }
 
 function setupHomeVideoLongPress(){
@@ -985,7 +965,7 @@ function go(page){state.page=page;render();$$("[data-page]").forEach(b=>b.classL
 function pageHead(title,sub=""){return `<div class="page-head"><div><h1>${title}</h1>${sub?`<p class="muted">${sub}</p>`:""}</div></div>`}
 function avatar(letter="M"){return state.profilePhoto?`<img class="avatar" src="${state.profilePhoto}" alt="Profile photo">`:`<div class="avatar">${letter.toUpperCase()}</div>`}
 function postCard(p,i){const comments=p.comments||[];return `<article class="post"><div class="post-head">${avatar(userName()[0])}<div><b>${escapeHtml(p.author||userName())}</b><div class="muted">${p.time||"Just now"} · Public · ◉ ${Number(p.views)||0} views</div></div><button class="action" data-more="${i}">•••</button>${(!p.author||p.author===userName())?`<button class="action danger" data-delete-post="${i}" title="Delete your post">Delete</button>`:""}</div>${p.text?`<div class="post-copy">${escapeHtml(p.text)}</div>`:""}${p.mediaUrl?(p.mediaType==="video"?`<video class="post-media post-video-playable" controls playsinline preload="metadata" src="${p.mediaUrl}" aria-label="Play uploaded video"></video>`:`<img class="post-media post-media-tap" data-open-media="${i}" src="${p.mediaUrl}" alt="Post media">`):p.media?`<div class="post-media">${p.mediaType==="video"?"▶":"▧"}<small>${escapeHtml(p.media)}</small></div>`:`<div class="post-media">✦</div>`}<div class="post-actions"><button class="action ${state.likedPosts.includes(p.id)?"is-active":""}" data-like="${i}">${state.likedPosts.includes(p.id)?"♥ Liked":"♡ Like"} (${Number(p.likes)||0})</button><button class="action" data-comment="${i}">▢ Comment (${comments.length})</button><button class="action" data-share="${i}">↗ Share (${Number(p.shares)||0})</button><button class="action" data-save="${i}">♧ Save</button></div><div class="comments-area" id="comments-${i}"><div>${comments.map(c=>`<div class="comment-item"><b>${escapeHtml(c.author)}:</b> ${escapeHtml(c.text)}</div>`).join("")}</div><div class="comment-compose"><input id="comment-input-${i}" placeholder="Write a comment..."><button class="primary" data-send-comment="${i}">Send</button></div></div></article>`}
-function homeFeedCard(p,i){const comments=p.comments||[],isVideo=p.mediaType==="video"&&p.mediaUrl,liked=state.likedPosts.includes(p.id),saved=state.saved.some(x=>String(x)===String(p.id||i));return `<article class="home-feed-card ${isVideo?"home-video-card":""}"><div class="home-post-head">${p.authorUid&&p.authorUid!==meetfeedCurrentUid()?`<button class="mf-post-author-link" data-open-user-profile="${escapeHtml(p.authorUid)}" aria-label="Open ${escapeHtml(p.author||"creator")} profile">${`${state.publicProfileCache?.[p.authorUid]?.photoURL?`<img class="avatar mf-post-avatar-img" src="${escapeHtml(state.publicProfileCache[p.authorUid].photoURL)}" alt="">`:`<span class="avatar">${escapeHtml((p.author||"M")[0].toUpperCase())}</span>`}`}</button>`:`${state.publicProfileCache?.[p.authorUid]?.photoURL?`<img class="avatar mf-post-avatar-img" src="${escapeHtml(state.publicProfileCache[p.authorUid].photoURL)}" alt="">`:`<span class="avatar">${escapeHtml((p.author||"M")[0].toUpperCase())}</span>`}`}<div>${p.authorUid&&p.authorUid!==meetfeedCurrentUid()?`<button class="mf-post-author-name" data-open-user-profile="${escapeHtml(p.authorUid)}">${escapeHtml(p.author||"Meetfeed creator")}</button>`:`<b>${escapeHtml(p.author||"Meetfeed creator")}</b>`}<small>${escapeHtml(p.time||"Recently")} · ${meetfeedPostAudienceLabel(p)} · ◉ ${Number(p.views)||0} views</small></div>${p.authorUid&&p.authorUid!==meetfeedCurrentUid()?`<button class="outline mf-post-add-friend" data-post-add-friend="${escapeHtml(p.authorUid)}" data-post-add-name="${escapeHtml(p.author||"Meetfeed member")}">＋ Add Friend</button>`:""}${!isVideo?`<button class="action" data-more="${i}">•••</button>`:""}</div>${p.text&&!isVideo?`<div class="home-post-copy">${escapeHtml(p.text)}</div>`:""}${p.mediaUrl?(isVideo?`<div class="home-video-wrap"><video class="home-feed-video" src="${escapeHtml(p.mediaUrl)}" playsinline loop autoplay muted preload="metadata"></video><div class="home-video-touch-layer" aria-label="Open video"></div><div class="home-video-caption">${escapeHtml(p.text||p.media||"")}</div><div class="home-video-side-actions"><button class="home-video-action ${liked?"is-active":""}" data-like="${i}" aria-label="Like"><span>${liked?"♥":"♡"}</span><small>${Number(p.likes)||0}</small></button><button class="home-video-action" data-comment="${i}" aria-label="Comment"><span>▢</span><small>${comments.length}</small></button><button class="home-video-action" data-share="${i}" aria-label="Share"><span>↗</span><small>${Number(p.shares)||0} Share</small></button><button class="home-video-action ${saved?"is-active":""}" data-save="${i}" aria-label="Save"><span>♧</span><small>Save</small></button><button class="home-video-action home-video-sound" data-home-sound="${i}" aria-label="Turn sound on"><span>♫</span><small>Sound</small></button></div></div>`:`<img class="home-feed-image" data-open-media="${i}" src="${p.mediaUrl}" alt="Post media">`):p.media?`<div class="home-media-placeholder">▧ ${escapeHtml(p.media)}</div>`:""}${!isVideo?`<div class="home-post-actions"><button class="action ${liked?"is-active":""}" data-like="${i}">${liked?"♥":"♡"} ${Number(p.likes)||0}</button><button class="action" data-comment="${i}">▢ ${comments.length}</button><button class="action" data-share="${i}">↗ Share (${Number(p.shares)||0})</button><button class="action" data-save="${i}">♧ Save</button></div>`:`<div class="home-video-comments"><input id="comment-input-${i}" placeholder="Write a comment..."><button class="primary" data-send-comment="${i}">Send</button></div>`}${comments.length&&!isVideo?`<div class="home-comment-preview">${comments.slice(-2).map(c=>`<p><b>${escapeHtml(c.author||"User")}:</b> ${escapeHtml(c.text)}</p>`).join("")}</div>`:""}${!isVideo?`<div class="home-comment-compose"><input id="comment-input-${i}" placeholder="Write a comment..."><button class="primary" data-send-comment="${i}">Send</button></div>`:""}</article>`}
+function homeFeedCard(p,i){const comments=p.comments||[],isVideo=p.mediaType==="video"&&p.mediaUrl,liked=state.likedPosts.includes(p.id),saved=state.saved.some(x=>String(x)===String(p.id||i));return `<article class="home-feed-card ${isVideo?"home-video-card":""}"><div class="home-post-head">${p.authorUid&&p.authorUid!==meetfeedCurrentUid()?`<button class="mf-post-author-link" data-open-user-profile="${escapeHtml(p.authorUid)}" aria-label="Open ${escapeHtml(p.author||"creator")} profile">${`${state.publicProfileCache?.[p.authorUid]?.photoURL?`<img class="avatar mf-post-avatar-img" src="${escapeHtml(state.publicProfileCache[p.authorUid].photoURL)}" alt="">`:`<span class="avatar">${escapeHtml((p.author||"M")[0].toUpperCase())}</span>`}`}</button>`:`${state.publicProfileCache?.[p.authorUid]?.photoURL?`<img class="avatar mf-post-avatar-img" src="${escapeHtml(state.publicProfileCache[p.authorUid].photoURL)}" alt="">`:`<span class="avatar">${escapeHtml((p.author||"M")[0].toUpperCase())}</span>`}`}<div>${p.authorUid&&p.authorUid!==meetfeedCurrentUid()?`<button class="mf-post-author-name" data-open-user-profile="${escapeHtml(p.authorUid)}">${escapeHtml(p.author||"Meetfeed creator")}</button>`:`<b>${escapeHtml(p.author||"Meetfeed creator")}</b>`}<small>${escapeHtml(p.time||"Recently")} · ${meetfeedPostAudienceLabel(p)} · ◉ ${Number(p.views)||0} views</small></div>${p.authorUid&&p.authorUid!==meetfeedCurrentUid()?`<button class="outline mf-post-add-friend" data-post-add-friend="${escapeHtml(p.authorUid)}" data-post-add-name="${escapeHtml(p.author||"Meetfeed member")}">＋ Add Friend</button>`:""}${!isVideo?`<button class="action" data-more="${i}">•••</button>`:""}</div>${p.text&&!isVideo?`<div class="home-post-copy">${escapeHtml(p.text)}</div>`:""}${p.mediaUrl?(isVideo?`<div class="home-video-wrap"><video class="home-feed-video" src="${escapeHtml(p.mediaUrl)}" playsinline loop autoplay muted preload="metadata"></video><div class="home-video-touch-layer" aria-label="Open video"></div><div class="home-video-caption mf-caption-wrap"><div class="mf-caption-copy">${escapeHtml(p.text||p.media||"")}</div><button type="button" class="mf-caption-more" onclick="mfToggleCaption(this)">See More</button></div><div class="home-video-side-actions"><button class="home-video-action ${liked?"is-active":""}" data-like="${i}" aria-label="Like"><span>${liked?"♥":"♡"}</span><small>${Number(p.likes)||0}</small></button><button class="home-video-action" data-comment="${i}" aria-label="Comment"><span>▢</span><small>${comments.length}</small></button><button class="home-video-action" data-share="${i}" aria-label="Share"><span>↗</span><small>${Number(p.shares)||0} Share</small></button><button class="home-video-action ${saved?"is-active":""}" data-save="${i}" aria-label="Save"><span>♧</span><small>Save</small></button><button class="home-video-action home-video-sound" data-home-sound="${i}" aria-label="Turn sound on"><span>♫</span><small>Sound</small></button></div></div>`:`<img class="home-feed-image" data-open-media="${i}" src="${p.mediaUrl}" alt="Post media">`):p.media?`<div class="home-media-placeholder">▧ ${escapeHtml(p.media)}</div>`:""}${!isVideo?`<div class="home-post-actions"><button class="action ${liked?"is-active":""}" data-like="${i}">${liked?"♥":"♡"} ${Number(p.likes)||0}</button><button class="action" data-comment="${i}">▢ ${comments.length}</button><button class="action" data-share="${i}">↗ Share (${Number(p.shares)||0})</button><button class="action" data-save="${i}">♧ Save</button></div>`:`<div class="home-video-comments"><input id="comment-input-${i}" placeholder="Write a comment..."><button class="primary" data-send-comment="${i}">Send</button></div>`}${comments.length&&!isVideo?`<div class="home-comment-preview">${comments.slice(-2).map(c=>`<p><b>${escapeHtml(c.author||"User")}:</b> ${escapeHtml(c.text)}</p>`).join("")}</div>`:""}${!isVideo?`<div class="home-comment-compose"><input id="comment-input-${i}" placeholder="Write a comment..."><button class="primary" data-send-comment="${i}">Send</button></div>`:""}</article>`}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function pruneExpiredStories(){const now=Date.now();const before=JSON.stringify(state.stories);state.stories=(Array.isArray(state.stories)?state.stories:[]).filter(st=>{if(!st||!(st.url||st.mediaUrl))return false;const rawExpiry=st.expiresAt;const expiry=rawExpiry?(typeof rawExpiry==="number"?rawExpiry:Date.parse(rawExpiry)):null;const rawCreated=st.createdAt;const created=typeof rawCreated==="number"?rawCreated:Date.parse(rawCreated||"");const cutoff=Number.isFinite(expiry)?expiry:(Number.isFinite(created)?created+24*60*60*1000:null);return cutoff===null||cutoff>now;});if(JSON.stringify(state.stories)!==before)persistStories();}
 function render(){pruneExpiredStories();const c=$("#pageContent");let html="";
@@ -1060,12 +1040,46 @@ function loadMeetfeedHomePosts(){
  const uid=meetfeedCurrentUid(),db=window.meetfeedDb;if(!db||!uid)return;
  if(state._mfHomePostListenerUid===uid&&mfHomePostUnsubs.length)return;
  stopMeetfeedHomePostListeners();state._mfHomePostListenerUid=uid;
- const remote=new Map();let friendIds=[];let pendingRefresh=false;
- const renderLive=()=>{const local=(Array.isArray(state.posts)?state.posts:[]).filter(p=>p.authorUid===uid||(!p.authorUid&&p.audience==="public"));const merged=new Map();[...local,...remote.values()].forEach(p=>merged.set(String(p.id),p));state.posts=[...merged.values()].filter(p=>p.authorUid===uid||p.audience==="public"||(p.audience==="friends"&&Array.isArray(p.audienceUids)&&p.audienceUids.includes(uid)&&friendIds.includes(p.authorUid))).sort((a,b)=>{const stamp=x=>x?.createdAt?.toMillis?x.createdAt.toMillis():x?.createdAt?.toDate?x.createdAt.toDate().getTime():Number(x?.createdAt)||0;return stamp(b)-stamp(a);});const serverLiked=state.posts.filter(p=>Array.isArray(p.likedBy)&&p.likedBy.includes(uid)).map(p=>p.id);state.likedPosts=[...new Set([...(state.likedPosts||[]).filter(id=>!state.posts.some(p=>p.id===id)),...serverLiked])];localStorage.setItem("meetfeedLikedPosts",JSON.stringify(state.likedPosts));state.publicProfileCache=state.publicProfileCache||{};state._mfPhotoLoads=state._mfPhotoLoads||{};state.posts.filter(p=>p.authorUid&&p.authorUid!==uid&&!state.publicProfileCache[p.authorUid]&&!state._mfPhotoLoads[p.authorUid]).forEach(p=>{const authorUid=p.authorUid;state._mfPhotoLoads[authorUid]=true;db.collection("publicProfiles").doc(authorUid).get().then(ps=>{if(ps.exists)state.publicProfileCache[authorUid]=ps.data()||{};}).catch(e=>console.warn("Post author photo lookup:",e)).finally(()=>{delete state._mfPhotoLoads[authorUid];if(state.page==="home"&&state.publicProfileCache[authorUid])renderLive();});});persistPosts();if(state.page==="home"){const host=$("#homeFeedList");if(host){host.innerHTML=state.posts.length?state.posts.map(homeFeedCard).join(""):`<div class="home-empty"><h2>Your feed is ready</h2><p class="muted">Public posts and videos from the Meetfeed community will appear here automatically.</p></div>`;bindHomeFeedActions();setupHomeVideoPlayback();}}};
- const attach=(query)=>mfHomePostUnsubs.push(query.onSnapshot(snap=>{snap.docChanges().forEach(change=>{if(change.type==="removed")remote.delete(change.doc.id);else{const d=change.doc.data()||{};remote.set(change.doc.id,{...d,id:change.doc.id,authorUid:d.authorUid||d.uid||"",time:d.createdAt?.toDate?d.createdAt.toDate().toLocaleString():d.time||"Recently"});}});renderLive();},err=>console.warn("Live Meetfeed post feed:",err)));
+ const remote=new Map();let sentAccepted=[],receivedAccepted=[],friendIds=[];
+ const renderLive=()=>{
+  const local=(Array.isArray(state.posts)?state.posts:[]).filter(p=>p.authorUid===uid||(!p.authorUid&&p.audience==="public"));
+  const merged=new Map();[...local,...remote.values()].forEach(p=>merged.set(String(p.id),p));
+  state.posts=[...merged.values()].filter(p=>p.authorUid===uid||p.audience==="public"||(p.audience==="friends"&&Array.isArray(p.audienceUids)&&p.audienceUids.includes(uid)&&friendIds.includes(p.authorUid))).sort((a,b)=>{
+   const stamp=x=>x?.createdAt?.toMillis?x.createdAt.toMillis():x?.createdAt?.toDate?x.createdAt.toDate().getTime():Number(x?.createdAt)||0;return stamp(b)-stamp(a);
+  });
+  const serverLiked=state.posts.filter(p=>Array.isArray(p.likedBy)&&p.likedBy.includes(uid)).map(p=>p.id);
+  state.likedPosts=[...new Set([...(state.likedPosts||[]).filter(id=>!state.posts.some(p=>String(p.id)===String(id))),...serverLiked])];
+  state.reelLikedIds=state.posts.filter(p=>p.mediaType==="video"&&Array.isArray(p.likedBy)&&p.likedBy.includes(uid)).map(p=>String(p.id));
+  localStorage.setItem("meetfeedLikedPosts",JSON.stringify(state.likedPosts));
+  localStorage.setItem("meetfeedReelLikedIds",JSON.stringify(state.reelLikedIds));
+  state.publicProfileCache=state.publicProfileCache||{};state._mfPhotoLoads=state._mfPhotoLoads||{};
+  state.posts.filter(p=>p.authorUid&&p.authorUid!==uid&&!state.publicProfileCache[p.authorUid]&&!state._mfPhotoLoads[p.authorUid]).forEach(p=>{
+   const authorUid=p.authorUid;state._mfPhotoLoads[authorUid]=true;
+   db.collection("publicProfiles").doc(authorUid).get().then(ps=>{if(ps.exists)state.publicProfileCache[authorUid]=ps.data()||{};}).catch(e=>console.warn("Post author photo lookup:",e)).finally(()=>{delete state._mfPhotoLoads[authorUid];if(state.page==="home"&&state.publicProfileCache[authorUid])renderLive();});
+  });
+  persistPosts();
+  if(state.page==="home"){
+   const host=$("#homeFeedList");if(host){host.innerHTML=state.posts.length?state.posts.map(homeFeedCard).join(""):`<div class="home-empty"><h2>Your feed is ready</h2><p class="muted">Public posts and videos from the Meetfeed community will appear here automatically.</p></div>`;bindHomeFeedActions();setupHomeVideoPlayback();refreshMeetfeedFriendButtons();}
+  }
+ };
+ const applyRemoteChanges=(snap)=>{snap.docChanges().forEach(change=>{if(change.type==="removed")remote.delete(change.doc.id);else{const d=change.doc.data()||{};remote.set(change.doc.id,{...d,id:change.doc.id,authorUid:d.authorUid||d.uid||"",time:d.createdAt?.toDate?d.createdAt.toDate().toLocaleString():d.time||"Recently"});}});renderLive();};
+ const attach=(query)=>mfHomePostUnsubs.push(query.onSnapshot(applyRemoteChanges,err=>console.warn("Live Meetfeed post feed:",err)));
  attach(db.collection("posts").where("audience","==","public").limit(100));
  attach(db.collection("posts").where("authorUid","==",uid).limit(100));
- mfHomePostUnsubs.push(db.collection("friendRequests").where("status","==","accepted").onSnapshot(async snap=>{friendIds=[];snap.forEach(doc=>{const r=doc.data()||{};if(r.senderUid===uid)friendIds.push(r.recipientUid);else if(r.recipientUid===uid)friendIds.push(r.senderUid);});mfFriendPostUnsubs.forEach(fn=>{try{fn();}catch(e){}});mfFriendPostUnsubs=[];renderLive();for(const f of friendIds.slice(0,30)){try{const q=db.collection("posts").where("authorUid","==",f).where("audience","==","friends").where("audienceUids","array-contains",uid).limit(20);const unsub=q.onSnapshot(ss=>{ss.docChanges().forEach(ch=>{if(ch.type==="removed")remote.delete(ch.doc.id);else{const d=ch.doc.data()||{};remote.set(ch.doc.id,{...d,id:ch.doc.id,authorUid:d.authorUid||"",time:d.createdAt?.toDate?d.createdAt.toDate().toLocaleString():d.time||"Recently"});}});renderLive();},e=>console.warn("Friend feed listener:",e));mfFriendPostUnsubs.push(unsub);}catch(e){console.warn("Friend feed subscription:",e);}}},err=>console.warn("Accepted friends feed listener:",err)));
+ // Query only records owned by the signed-in user. This satisfies the friendRequests read rule.
+ const syncFriendPosts=()=>{
+  friendIds=[...new Set([...sentAccepted,...receivedAccepted])];
+  mfFriendPostUnsubs.forEach(fn=>{try{fn();}catch(e){}});mfFriendPostUnsubs=[];
+  renderLive();
+  for(const friendUid of friendIds.slice(0,30)){
+   try{
+    const q=db.collection("posts").where("authorUid","==",friendUid).where("audience","==","friends").where("audienceUids","array-contains",uid).limit(20);
+    const unsub=q.onSnapshot(applyRemoteChanges,e=>console.warn("Friend feed listener:",e));mfFriendPostUnsubs.push(unsub);
+   }catch(e){console.warn("Friend feed subscription:",e);}
+  }
+ };
+ mfHomePostUnsubs.push(db.collection("friendRequests").where("senderUid","==",uid).onSnapshot(snap=>{sentAccepted=snap.docs.filter(d=>(d.data()||{}).status==="accepted").map(d=>(d.data()||{}).recipientUid).filter(Boolean);syncFriendPosts();},err=>console.warn("Sent friend requests feed listener:",err)));
+ mfHomePostUnsubs.push(db.collection("friendRequests").where("recipientUid","==",uid).onSnapshot(snap=>{receivedAccepted=snap.docs.filter(d=>(d.data()||{}).status==="accepted").map(d=>(d.data()||{}).senderUid).filter(Boolean);syncFriendPosts();},err=>console.warn("Received friend requests feed listener:",err)));
 }
 
 async function openMeetfeedUserProfile(uid){
@@ -1078,11 +1092,52 @@ async function openMeetfeedUserProfile(uid){
     go("user-profile");
   }catch(err){console.error("Open member profile:",err);toast("Could not open this profile. Check your connection and profile permissions.");}
 }
-async function mfTogglePostLike(post){if(!post?.id||!window.meetfeedDb||!meetfeedCurrentUid()){toast("Please sign in to like this post.");return;}const uid=meetfeedCurrentUid(),ref=window.meetfeedDb.collection("posts").doc(String(post.id));try{await window.meetfeedDb.runTransaction(async tx=>{const snap=await tx.get(ref);if(!snap.exists)throw new Error("Post no longer exists");const d=snap.data()||{},likedBy=Array.isArray(d.likedBy)?d.likedBy:[];const has=likedBy.includes(uid);tx.update(ref,{likedBy:has?firebase.firestore.FieldValue.arrayRemove(uid):firebase.firestore.FieldValue.arrayUnion(uid),likes:firebase.firestore.FieldValue.increment(has?-1:1)});});if(state.likedPosts.includes(post.id))state.likedPosts=state.likedPosts.filter(x=>x!==post.id);else state.likedPosts.push(post.id);localStorage.setItem("meetfeedLikedPosts",JSON.stringify(state.likedPosts));}catch(e){console.error("Like post:",e);toast("Like could not be saved. Check the updated Firebase rules.");}}
+async function mfTogglePostLike(post){
+ if(!post?.id||!window.meetfeedDb||!meetfeedCurrentUid()){toast("Please sign in to like this post.");return;}
+ const uid=meetfeedCurrentUid(),ref=window.meetfeedDb.collection("posts").doc(String(post.id));
+ try{
+  const result=await window.meetfeedDb.runTransaction(async tx=>{
+   const snap=await tx.get(ref);if(!snap.exists)throw new Error("Post no longer exists");
+   const d=snap.data()||{},likedBy=Array.isArray(d.likedBy)?d.likedBy:[],has=likedBy.includes(uid);
+   const nextLikedBy=has?likedBy.filter(x=>x!==uid):[...likedBy,uid],nextLikes=Math.max(0,(Number(d.likes)||0)+(has?-1:1));
+   tx.update(ref,{likedBy:has?firebase.firestore.FieldValue.arrayRemove(uid):firebase.firestore.FieldValue.arrayUnion(uid),likes:firebase.firestore.FieldValue.increment(has?-1:1)});
+   return {liked:!has,likedBy:nextLikedBy,likes:nextLikes};
+  });
+  post.likes=result.likes;post.likedBy=result.likedBy;
+  state.posts=state.posts.map(p=>String(p.id)===String(post.id)?{...p,likes:result.likes,likedBy:result.likedBy}:p);
+  state.likedPosts=result.liked?([...new Set([...(state.likedPosts||[]),post.id])]):(state.likedPosts||[]).filter(id=>String(id)!==String(post.id));
+  if(post.mediaType==="video")state.reelLikedIds=result.liked?([...new Set([...(state.reelLikedIds||[]),String(post.id)])]):(state.reelLikedIds||[]).filter(id=>String(id)!==String(post.id));
+  localStorage.setItem("meetfeedLikedPosts",JSON.stringify(state.likedPosts));localStorage.setItem("meetfeedReelLikedIds",JSON.stringify(state.reelLikedIds||[]));
+ }catch(e){console.error("Like post:",e);toast("Like could not be saved. Check the updated Firebase rules.");}
+}
 async function mfAddPostComment(post,value){if(!post?.id||!window.meetfeedDb||!meetfeedCurrentUid()){toast("Please sign in to comment.");return;}const clean=String(value||"").trim().slice(0,1000);if(!clean)return;const comment={id:"c_"+Date.now()+"_"+Math.random().toString(36).slice(2,7),uid:meetfeedCurrentUid(),author:userName(),text:clean,createdAt:Date.now()};try{await window.meetfeedDb.collection("posts").doc(String(post.id)).update({comments:firebase.firestore.FieldValue.arrayUnion(comment)});toast("Comment posted.");}catch(e){console.error("Comment post:",e);toast("Comment could not be saved. Check the updated Firebase rules.");}}
-async function mfSharePost(post){if(!post)return;if(post.allowSharing===false){toast("The creator has turned off sharing for this post.");return;}try{if(post.id&&window.meetfeedDb&&meetfeedCurrentUid()){await window.meetfeedDb.collection("posts").doc(String(post.id)).update({shares:firebase.firestore.FieldValue.increment(1)});post.shares=(Number(post.shares)||0)+1;}const shareText=`${post.author||"A Meetfeed member"} shared a post on Meetfeed`;const url=post.mediaUrl||location.href;if(navigator.share){await navigator.share({title:"Meetfeed",text:shareText,url});}else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(`${shareText}\n${url}`);toast("Post link copied.");}else toast("Sharing is not available in this browser.");}catch(e){console.error("Share post:",e);if(e.name!=="AbortError")toast("Share could not be recorded. Check the updated Firebase rules.");}}
-function bindHomeFeedActions(){const host=$("#homeFeedList");if(!host)return;if(host.dataset.actionsBound)return;host.dataset.actionsBound="1";
- host.addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;const i=Number(b.dataset.like??b.dataset.comment??b.dataset.sendComment??b.dataset.share??b.dataset.save??b.dataset.openMedia);if(b.hasAttribute("data-like")){const post=state.posts[Number(b.dataset.like)];if(post){b.disabled=true;await mfTogglePostLike(post);b.disabled=false;}}else if(b.hasAttribute("data-comment")){const input=$("#comment-input-"+b.dataset.comment);input?.focus();}else if(b.hasAttribute("data-send-comment")){const input=$("#comment-input-"+b.dataset.sendComment),post=state.posts[Number(b.dataset.sendComment)],value=input?.value.trim();if(post&&value){b.disabled=true;await mfAddPostComment(post,value);b.disabled=false;input.value="";}}else if(b.hasAttribute("data-share")){await mfSharePost(state.posts[Number(b.dataset.share)]);}else if(b.hasAttribute("data-save")){const post=state.posts[Number(b.dataset.save)];if(post){state.saved=state.saved||[];const id=String(post.id);state.saved=state.saved.some(x=>String(x)===id)?state.saved.filter(x=>String(x)!==id):[...state.saved,id];localStorage.setItem("meetfeedSavedPosts",JSON.stringify(state.saved));b.classList.toggle("is-active",state.saved.includes(id));toast(state.saved.includes(id)?"Post saved.":"Removed from Saved.");}}else if(b.hasAttribute("data-open-media")){openMediaViewer(state.posts[Number(b.dataset.openMedia)],"post");}});
+async function mfSharePost(post){
+ if(!post)return;if(post.allowSharing===false){toast("The creator has turned off sharing for this post.");return;}
+ try{
+  const shareText=`${post.author||"A Meetfeed member"} shared a post on Meetfeed`,url=location.href;
+  if(navigator.share){await navigator.share({title:"Meetfeed",text:shareText,url});}
+  else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(`${shareText}\n${url}`);toast("Post link copied.");}
+  else{toast("Sharing is not available in this browser.");return;}
+  if(post.id&&window.meetfeedDb&&meetfeedCurrentUid()){
+   await window.meetfeedDb.collection("posts").doc(String(post.id)).update({shares:firebase.firestore.FieldValue.increment(1)});
+   post.shares=(Number(post.shares)||0)+1;
+   state.posts=state.posts.map(p=>String(p.id)===String(post.id)?{...p,shares:post.shares}:p);
+  }
+ }catch(e){console.error("Share post:",e);if(e.name!=="AbortError")toast("Share could not be recorded. Check the updated Firebase rules.");}
+}
+function bindHomeFeedActions(){
+ const host=$("#homeFeedList");if(!host||host.dataset.actionsBound)return;host.dataset.actionsBound="1";
+ host.addEventListener("click",async e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.hasAttribute("data-open-user-profile")){await openMeetfeedUserProfile(b.dataset.openUserProfile);return;}
+  if(b.hasAttribute("data-post-add-friend")){await sendMeetfeedFriendRequest(b.dataset.postAddFriend,b.dataset.postAddName||"Meetfeed member",b);return;}
+  if(b.hasAttribute("data-like")){const post=state.posts[Number(b.dataset.like)];if(post){b.disabled=true;await mfTogglePostLike(post);b.disabled=false;}return;}
+  if(b.hasAttribute("data-comment")){const input=$("#comment-input-"+b.dataset.comment);input?.focus();return;}
+  if(b.hasAttribute("data-send-comment")){const input=$("#comment-input-"+b.dataset.sendComment),post=state.posts[Number(b.dataset.sendComment)],value=input?.value.trim();if(post&&value){b.disabled=true;await mfAddPostComment(post,value);b.disabled=false;input.value="";}return;}
+  if(b.hasAttribute("data-share")){await mfSharePost(state.posts[Number(b.dataset.share)]);return;}
+  if(b.hasAttribute("data-save")){const post=state.posts[Number(b.dataset.save)];if(post){state.saved=state.saved||[];const id=String(post.id);state.saved=state.saved.some(x=>String(x)===id)?state.saved.filter(x=>String(x)!==id):[...state.saved,id];localStorage.setItem("meetfeedSavedPosts",JSON.stringify(state.saved));b.classList.toggle("is-active",state.saved.includes(id));toast(state.saved.includes(id)?"Post saved.":"Removed from Saved.");}return;}
+  if(b.hasAttribute("data-open-media")){openMediaViewer(state.posts[Number(b.dataset.openMedia)],"post");}
+ });
 }
 
 
@@ -1105,20 +1160,7 @@ $$ ("[data-home-feed]").forEach(b=>b.onclick=()=>{$$("[data-home-feed]").forEach
 $$ ("[data-home-play]").forEach(b=>b.onclick=()=>{const v=b.closest(".home-feed-card")?.querySelector("video");if(!v)return;if(v.paused)v.play().catch(()=>{});else v.pause();});
 $$ ("[data-home-sound]").forEach(b=>b.onclick=()=>{const v=b.closest(".home-video-wrap")?.querySelector("video");if(!v)return;v.muted=!v.muted;if(!v.muted)v.play().catch(()=>{});b.classList.toggle("is-active",!v.muted);b.querySelector("small").textContent=v.muted?"Sound":"Muted";});
 setupHomeVideoPlayback();
-/* Open a home-feed video in the continuous, vertical Reels viewer. */
-$$('.home-video-touch-layer').forEach(layer=>layer.addEventListener('click',()=>{
-  const card=layer.closest('.home-feed-card');
-  const video=card?.querySelector('video.home-feed-video');
-  const post=state.posts.find(p=>p.mediaUrl===video?.getAttribute('src'));
-  if(!post){toast('This video is not available.');return;}
-  const reelIndex=state.posts.filter(p=>p.mediaType==='video'&&p.mediaUrl).indexOf(post);
-  if(reelIndex<0){toast('This video is not available in Reels yet.');return;}
-  go('reels');
-  setTimeout(()=>{
-    const screen=$(`[data-reel-screen="${reelIndex}"]`);
-    if(screen){screen.scrollIntoView({behavior:'smooth',block:'start'});const player=screen.querySelector('video');if(player){player.muted=true;player.play().catch(()=>{});}}
-  },80);
-}));
+/* Home videos are opened by setupHomeVideoPlayback() into the full-screen vertical viewer. */
 $$ ("[data-market-filter]").forEach(b=>b.onclick=()=>{state.marketCategory=b.dataset.marketFilter;go("marketplace")});
 $("#sellerStart")?.addEventListener("click",()=>{const name=$("#sellerBusinessName")?.value.trim(),email=$("#sellerEmail")?.value.trim(),desc=$("#sellerDescription")?.value.trim(),category=$("#sellerCategory")?.value;if(!name||!email||!desc){toast("Please complete the business name, email and description.");return;}if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){toast("Enter a valid email address.");return;}const draft={name,email,description:desc,category,createdAt:Date.now()};try{localStorage.setItem("meetfeedSellerApplicationDraft",JSON.stringify(draft));$("#sellerFormStatus").textContent="Seller application draft saved on this device. It has not been submitted to a server.";toast("Seller application draft saved.");}catch(e){toast("Could not save this draft on your device.");}});
 $("#fxCalculate")?.addEventListener("click",()=>{const amount=Number($("#fxAmount").value),rate=Number($("#fxRate").value),from=$("#fxFrom").value.trim().toUpperCase(),to=$("#fxTo").value.trim().toUpperCase();if(!(amount>=0)||!(rate>0)||!from||!to){toast("Enter a valid amount, currency codes and verified rate.");return;}$("#fxResult").textContent=`${amount.toLocaleString()} ${from} = ${(amount*rate).toLocaleString(undefined,{maximumFractionDigits:4})} ${to}`;});
@@ -1153,7 +1195,7 @@ $("#callsNewVoice")?.addEventListener("click",()=>startCallsPage("Voice call"));
 $$("[data-redial]").forEach(b=>b.addEventListener("click",()=>{const c=state.callHistory[Number(b.dataset.redial)];if(!c)return;state.activeContact=c.name||"";callNotice(c.kind||"Voice call");}));
 $("#pickMedia")?.addEventListener("click",()=>$("#mediaPicker").click());$("#pickFile")?.addEventListener("click",()=>$("#filePicker").click());
 $("#uploadProfilePhoto")?.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();$("#profilePhotoInput").click()});$("#uploadCover")?.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();$("#coverPhotoInput").click()});
-const saveProfileImage=(inputId,key,field)=>{$("#"+inputId)?.addEventListener("change",async e=>{const file=e.target.files?.[0];if(!file)return;if(!file.type.startsWith("image/")){toast("Please choose an image file.");e.target.value="";return;}const button=field==="profilePhoto"?$("#uploadProfilePhoto"):$("#uploadCover");if(button){button.disabled=true;button.dataset.originalText=button.textContent;button.textContent="Uploading…";}toast("Uploading your picture… please wait.");try{const uploaded=await uploadToCloudinary(file);localStorage.setItem(key,uploaded.url);state[field]=uploaded.url;render();toast(field==="profilePhoto"?"Profile picture uploaded successfully.":"Cover picture uploaded successfully.");}catch(err){console.error("Meetfeed profile image upload:",err);toast("Upload failed: "+err.message);}finally{e.target.value="";if(button){button.disabled=false;button.textContent=button.dataset.originalText|| (field==="profilePhoto"?"✎":"Change cover photo");}}});};
+const saveProfileImage=(inputId,key,field)=>{$("#"+inputId)?.addEventListener("change",async e=>{const file=e.target.files?.[0];if(!file)return;if(!file.type.startsWith("image/")){toast("Please choose an image file.");e.target.value="";return;}const button=field==="profilePhoto"?$("#uploadProfilePhoto"):$("#uploadCover");if(button){button.disabled=true;button.dataset.originalText=button.textContent;button.textContent="Uploading…";}toast("Uploading your picture… please wait.");try{const uploaded=await uploadToCloudinary(file);localStorage.setItem(key,uploaded.url);state[field]=uploaded.url;if(field==="profilePhoto"&&state.user){state.user.photoURL=uploaded.url;state.user.profilePhoto=uploaded.url;localStorage.setItem("meetfeedUser",JSON.stringify(state.user));await publishMeetfeedPublicProfile(state.user);state.publicProfileCache=state.publicProfileCache||{};state.publicProfileCache[state.user.uid]={...(state.publicProfileCache[state.user.uid]||{}),photoURL:uploaded.url};}render();toast(field==="profilePhoto"?"Profile picture uploaded and synced to Meetfeed.":"Cover picture uploaded successfully.");}catch(err){console.error("Meetfeed profile image upload:",err);toast("Upload failed: "+err.message);}finally{e.target.value="";if(button){button.disabled=false;button.textContent=button.dataset.originalText|| (field==="profilePhoto"?"✎":"Change cover photo");}}});};
 saveProfileImage("profilePhotoInput","meetfeedProfilePhoto","profilePhoto");saveProfileImage("coverPhotoInput","meetfeedCoverPhoto","coverPhoto");
 $("#publishPost")?.addEventListener("click",async()=>{const text=$("#postText")?.value.trim()||"";const file=$("#mediaPicker")?.files?.[0]||meetfeedPendingPostFile||null;const audience=$("#postAudience")?.value||"public";if(!text&&!file){toast("Add a caption or choose a photo/video first.");return;}const button=$("#publishPost");button.disabled=true;button.textContent="Publishing…";try{let mediaUrl="",mediaType="",mediaName="";if(file){toast("Uploading your post media… please wait.");const uploaded=await uploadToCloudinary(file);mediaUrl=uploaded.url;mediaType=file.type.startsWith("video/")?"video":"image";mediaName=file.name;}const uid=meetfeedCurrentUid();if(!uid)throw new Error("Please log in again before publishing.");const postId="post-"+Date.now()+"-"+Math.random().toString(36).slice(2,8);const friends=audience==="friends"?await meetfeedAcceptedFriendUids(uid):[];const post={id:postId,authorUid:uid,author:userName(),text,media:mediaName,mediaType,mediaUrl,audience,audienceUids:audience==="friends"?friends:[],allowComments:$("#postAllowComments")?.checked!==false,allowSharing:$("#postAllowSharing")?.checked!==false,allowDownload:$("#postAllowDownload")?.checked===true,tags:$("#postTags")?.value.trim()||"",location:$("#postLocation")?.value.trim()||"",comments:[],likes:0,likedBy:[],shares:0,views:0,time:"Just now",createdAt:Date.now()};
 if(!window.meetfeedDb)throw new Error("Meetfeed database is unavailable. Refresh and try again.");await window.meetfeedDb.collection("posts").doc(postId).set({...post,createdAt:firebase.firestore.FieldValue.serverTimestamp()});state.posts.unshift(post);persistPosts();if($("#mediaPicker"))$("#mediaPicker").value="";if($("#filePicker"))$("#filePicker").value="";meetfeedPendingPostFile=null;state.pendingUploadType="";toast("Your post was published with "+meetfeedPostAudienceLabel(post)+" visibility.");go("home");}catch(err){console.error("Meetfeed post publish:",err);toast("Post was not published: "+(err.code||err.message||"Please try again."));}finally{button.disabled=false;button.textContent="Publish";}});
