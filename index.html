@@ -1333,6 +1333,37 @@ case"creative-studio":{html=`<section class="page mf-creative-studio mf-pro-stud
  <aside class="mf-pro-inspector"><div class="mf-pro-heading"><div><b>DESIGN TOOLS</b><small>Fine-tune your canvas</small></div></div><label>Text content<input id="mfProText" placeholder="Your message"></label><div class="mf-pro-two"><label>Font size<input id="mfProSize" type="number" min="12" max="240" value="90"></label><label>Text colour<input id="mfProColor" type="color" value="#ffffff"></label></div><label>Font family<select id="mfProFont"><option>Inter</option><option>Georgia</option><option>Arial</option><option>Impact</option><option>Trebuchet MS</option></select></label><label>Brush size <input id="mfProBrush" type="range" min="2" max="80" value="12"></label><label>Canvas background<select id="mfProBg"><option value="#ffffff">White</option><option value="#070711">Midnight</option><option value="#111827">Slate</option><option value="#7137f5">Purple</option><option value="#ed329b">Rose</option></select></label><div class="mf-pro-two"><button data-mf-action="addtext">Add text</button><button data-mf-action="shape">Add rectangle</button></div>
  <div class="mf-pro-two"><button data-mf-action="ellipse">Add circle</button><button data-mf-action="triangle">Add triangle</button></div>
  <div class="mf-pro-two"><button data-mf-action="line">Add line</button><button data-mf-action="flip">Flip selected image</button></div><div class="mf-pro-ai"><b>✦ AI CREATIVE</b><small>Describe the image you want to create</small><textarea id="mfProPrompt" placeholder="A calm mountain lake at sunrise, cinematic light…"></textarea><label>Style<select id="mfProStyle"><option>Photorealistic</option><option>Digital art</option><option>3D render</option><option>Watercolor</option><option>Editorial</option></select></label><button class="mf-pro-export" data-mf-action="ai">✦ Generate with AI</button><small id="mfProAIStatus">AI generation requires a connected, secure Meetfeed AI endpoint.</small></div>
+ <section class="mf-pro-effects" aria-label="Background and creative effects">
+ <div class="mf-pro-heading"><div><b>BACKGROUND & CREATIVE EFFECTS</b><small>Change the scene, mood and finishing details</small></div></div>
+ <div class="mf-pro-effect-grid">
+  <div class="mf-pro-effect-card"><b>BACKGROUND</b><small>Upload a background or choose a colour</small>
+   <button type="button" data-mf-action="background-upload">▧ Change background image</button>
+   <label>Background colour<input id="mfProBgColor" type="color" value="#ffffff"></label>
+   <label>Background blur <input id="mfProBgBlur" type="range" min="0" max="24" value="0"><output id="mfProBgBlurValue">0 px</output></label>
+  </div>
+  <div class="mf-pro-effect-card"><b>FILTERS</b><small>Apply a visual mood to selected image</small>
+   <div class="mf-pro-filter-grid">
+    <button type="button" data-mf-filter="none">Original</button><button type="button" data-mf-filter="vivid">Vivid</button><button type="button" data-mf-filter="warm">Warm</button><button type="button" data-mf-filter="cool">Cool</button><button type="button" data-mf-filter="mono">B&amp;W</button><button type="button" data-mf-filter="vintage">Vintage</button><button type="button" data-mf-filter="dramatic">Dramatic</button><button type="button" data-mf-filter="cinematic">Cinematic</button>
+   </div>
+  </div>
+  <div class="mf-pro-effect-card"><b>LIGHT EFFECTS</b><small>Add a lighting finish over the artwork</small>
+   <div class="mf-pro-filter-grid"><button type="button" data-mf-light="none">None</button><button type="button" data-mf-light="glow">Glow</button><button type="button" data-mf-light="sunrise">Sun rays</button><button type="button" data-mf-light="bokeh">Bokeh</button><button type="button" data-mf-light="neon">Neon</button><button type="button" data-mf-light="rainbow">Rainbow</button></div>
+   <label>Light intensity <input id="mfProLightIntensity" type="range" min="0" max="100" value="35"></label>
+  </div>
+  <div class="mf-pro-effect-card"><b>STICKERS</b><small>Tap to add a sticker, then move it on the canvas</small>
+   <div class="mf-pro-stickers"><button type="button" class="mf-pro-sticker" data-mf-sticker="❤️" aria-label="Add sticker 1">❤️</button><button type="button" class="mf-pro-sticker" data-mf-sticker="😍" aria-label="Add sticker 2">😍</button><button type="button" class="mf-pro-sticker" data-mf-sticker="✨" aria-label="Add sticker 3">✨</button><button type="button" class="mf-pro-sticker" data-mf-sticker="🌟" aria-label="Add sticker 4">🌟</button><button type="button" class="mf-pro-sticker" data-mf-sticker="🔥" aria-label="Add sticker 5">🔥</button><button type="button" class="mf-pro-sticker" data-mf-sticker="💜" aria-label="Add sticker 6">💜</button><button type="button" class="mf-pro-sticker" data-mf-sticker="🎉" aria-label="Add sticker 7">🎉</button><button type="button" class="mf-pro-sticker" data-mf-sticker="🌈" aria-label="Add sticker 8">🌈</button><button type="button" class="mf-pro-sticker" data-mf-sticker="🌸" aria-label="Add sticker 9">🌸</button><button type="button" class="mf-pro-sticker" data-mf-sticker="🦋" aria-label="Add sticker 10">🦋</button><button type="button" class="mf-pro-sticker" data-mf-sticker="🌿" aria-label="Add sticker 11">🌿</button><button type="button" class="mf-pro-sticker" data-mf-sticker="☀️" aria-label="Add sticker 12">☀️</button><button type="button" class="mf-pro-sticker" data-mf-sticker="🌙" aria-label="Add sticker 13">🌙</button><button type="button" class="mf-pro-sticker" data-mf-sticker="⭐" aria-label="Add sticker 14">⭐</button><button type="button" class="mf-pro-sticker" data-mf-sticker="💫" aria-label="Add sticker 15">💫</button><button type="button" class="mf-pro-sticker" data-mf-sticker="👏" aria-label="Add sticker 16">👏</button><button type="button" class="mf-pro-sticker" data-mf-sticker="🥰" aria-label="Add sticker 17">🥰</button><button type="button" class="mf-pro-sticker" data-mf-sticker="💖" aria-label="Add sticker 18">💖</button><button type="button" class="mf-pro-sticker" data-mf-sticker="🌻" aria-label="Add sticker 19">🌻</button><button type="button" class="mf-pro-sticker" data-mf-sticker="🍀" aria-label="Add sticker 20">🍀</button><button type="button" class="mf-pro-sticker" data-mf-sticker="🎨" aria-label="Add sticker 21">🎨</button><button type="button" class="mf-pro-sticker" data-mf-sticker="👑" aria-label="Add sticker 22">👑</button><button type="button" class="mf-pro-sticker" data-mf-sticker="💎" aria-label="Add sticker 23">💎</button><button type="button" class="mf-pro-sticker" data-mf-sticker="🕊️" aria-label="Add sticker 24">🕊️</button></div>
+  </div>
+  <div class="mf-pro-effect-card"><b>MAINTENANCE</b><small>Protect and manage your current design</small>
+   <button type="button" data-mf-action="save">▣ Save design</button>
+   <label class="mf-pro-autosave"><input id="mfProAutosave" type="checkbox" checked> Auto-save on this device</label>
+   <button type="button" data-mf-action="restore">↶ Restore saved design</button>
+   <button type="button" data-mf-action="clear">⌫ Clear canvas</button>
+   <button type="button" data-mf-action="reset-all">⟲ Reset all effects & design</button>
+   <small id="mfProMaintenanceStatus" aria-live="polite">Your work stays in this browser when saved.</small>
+  </div>
+ </div>
+ <input type="file" id="mfProBackgroundUpload" accept="image/*" hidden>
+ </section>
  <div class="mf-pro-selection" id="mfProSelectionPanel" hidden><b>SELECTED ELEMENT</b><small>Tap any item on the live preview to edit it.</small>
  <label>Text<input id="mfProSelText" placeholder="Selected text"></label>
  <div class="mf-pro-two"><label>Size / width<input id="mfProSelSize" type="number" min="12" max="3000"></label><label>Colour<input id="mfProSelColor" type="color" value="#ffffff"></label></div>
@@ -2216,6 +2247,7 @@ bindProfileVideoActions();
  if(window.__mfProStudioBoundV2)return;window.__mfProStudioBoundV2=true;
  const $=id=>document.getElementById(id);
  let canvas,ctx,objects=[],history=[],redo=[],mode='select',drawing=false,dragging=false,resizing=false,last=null,bg='#ffffff',selected=null;
+ const fx={bgBlur:0,light:'none',lightIntensity:35,autosave:true};
  const status=t=>{const n=$('mfProStatus');if(n)n.textContent=t;};
  function init(){
   canvas=$('meetfeedCreativeCanvas');if(!canvas)return;
@@ -2229,7 +2261,8 @@ bindProfileVideoActions();
  function redraw(){
   if(!canvas||!ctx)return;
   ctx.clearRect(0,0,canvas.width,canvas.height);ctx.fillStyle=bg;ctx.fillRect(0,0,canvas.width,canvas.height);
-  objects.forEach(o=>{ctx.save();ctx.globalAlpha=Math.max(.1,Math.min(1,Number(o.opacity??100)/100));if(o.type==='image'){if(o.img&&o.img.complete){ctx.filter=`brightness(${o.brightness||100}%) contrast(${o.contrast||100}%) saturate(${o.saturation??100}%)`;if(o.flipX){ctx.translate(o.x+o.w/2,0);ctx.scale(-1,1);ctx.translate(-(o.x+o.w/2),0);}ctx.drawImage(o.img,o.x,o.y,o.w,o.h);ctx.filter='none';}}
+  if(fx.light&&fx.light!=='none'&&fx.lightIntensity>0){ctx.save();ctx.globalAlpha=fx.lightIntensity/100;let g;if(fx.light==='glow'){g=ctx.createRadialGradient(canvas.width*.72,canvas.height*.18,5,canvas.width*.72,canvas.height*.18,canvas.width*.8);g.addColorStop(0,'rgba(255,238,190,.9)');g.addColorStop(1,'rgba(255,238,190,0)');}else if(fx.light==='sunrise'){g=ctx.createLinearGradient(0,0,canvas.width,canvas.height);g.addColorStop(0,'rgba(255,190,110,.55)');g.addColorStop(.5,'rgba(255,220,170,.08)');g.addColorStop(1,'rgba(255,130,70,0)');}else if(fx.light==='neon'){g=ctx.createLinearGradient(0,0,canvas.width,canvas.height);g.addColorStop(0,'rgba(0,230,255,.4)');g.addColorStop(1,'rgba(210,0,255,.42)');}else if(fx.light==='rainbow'){g=ctx.createLinearGradient(0,0,canvas.width,canvas.height);g.addColorStop(0,'rgba(255,0,80,.25)');g.addColorStop(.35,'rgba(255,210,0,.2)');g.addColorStop(.7,'rgba(0,220,255,.2)');g.addColorStop(1,'rgba(150,0,255,.25)');}else{g=ctx.createRadialGradient(canvas.width*.5,canvas.height*.25,5,canvas.width*.5,canvas.height*.25,canvas.width*.75);g.addColorStop(0,'rgba(255,190,120,.35)');g.addColorStop(1,'rgba(255,190,120,0)');}ctx.fillStyle=g;ctx.fillRect(0,0,canvas.width,canvas.height);if(fx.light==='bokeh'){for(let i=0;i<18;i++){ctx.beginPath();ctx.fillStyle='rgba(255,220,170,.35)';ctx.arc((i*137)%canvas.width,(i*83)%canvas.height,8+(i%5)*5,0,Math.PI*2);ctx.fill();}}ctx.restore();}
+  objects.forEach(o=>{ctx.save();ctx.globalAlpha=Math.max(.1,Math.min(1,Number(o.opacity??100)/100));if(o.type==='image'){if(o.img&&o.img.complete){const preset={none:'',vivid:' saturate(1.45) contrast(1.08)',warm:' sepia(.22) saturate(1.25)',cool:' hue-rotate(12deg) saturate(1.1)',mono:' grayscale(1)',vintage:' sepia(.42) contrast(.92)',dramatic:' contrast(1.35) saturate(1.2)',cinematic:' contrast(1.18) saturate(.82)'}[o.filterPreset||'none']||'';ctx.filter=`brightness(${o.brightness||100}%) contrast(${o.contrast||100}%) saturate(${o.saturation??100}%) blur(${Math.max(Number(o.blur||0),o.wallpaper?Number(fx.bgBlur||0):0)}px)${preset}`;if(o.flipX){ctx.translate(o.x+o.w/2,0);ctx.scale(-1,1);ctx.translate(-(o.x+o.w/2),0);}ctx.drawImage(o.img,o.x,o.y,o.w,o.h);ctx.filter='none';}}
    else if(o.type==='text'){ctx.translate(o.x,o.y);ctx.rotate((o.rotation||0)*Math.PI/180);ctx.fillStyle=o.color;ctx.font=`${o.weight||700} ${o.size}px "${o.font||'Inter'}",Arial,sans-serif`;ctx.textBaseline='middle';ctx.textAlign=o.align||'left';ctx.fillText(o.text,0,0);}
    else if(o.type==='rect'){ctx.translate(o.x+o.w/2,o.y+o.h/2);ctx.rotate((o.rotation||0)*Math.PI/180);ctx.fillStyle=o.color;ctx.fillRect(-o.w/2,-o.h/2,o.w,o.h);}
    else if(o.type==='ellipse'){ctx.translate(o.x+o.w/2,o.y+o.h/2);ctx.rotate((o.rotation||0)*Math.PI/180);ctx.fillStyle=o.color;ctx.beginPath();ctx.ellipse(0,0,Math.abs(o.w/2),Math.abs(o.h/2),0,0,Math.PI*2);ctx.fill();}
@@ -2238,6 +2271,7 @@ bindProfileVideoActions();
    else if(o.type==='path'){ctx.strokeStyle=o.color;ctx.lineWidth=o.size;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();o.points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke();}
    ctx.restore();});
   drawSelection();
+  if(fx.autosave){clearTimeout(window.__mfStudioAutoSaveTimer);window.__mfStudioAutoSaveTimer=setTimeout(()=>{try{const serial=objects.map(o=>{const c={...o,img:undefined};if(o.type==='image')c.src=o.src||'';return c;});localStorage.setItem('meetfeedCreativeStudioProject',JSON.stringify({bg,objects:serial,fx}));}catch(_){ }},650);}
  }
  function bounds(o){
   if(o.type==='text'){ctx.save();ctx.font=`${o.weight||700} ${o.size}px "${o.font||'Inter'}",Arial,sans-serif`;const w=ctx.measureText(o.text||'').width;ctx.restore();return{x:o.x,y:o.y-(o.size*.65),w:Math.max(w,30),h:o.size*1.3};}
@@ -2294,12 +2328,19 @@ bindProfileVideoActions();
   if(col)selected.color=col.value;if(x)selected.x=Number(x.value)||0;if(y)selected.y=Number(y.value)||0;if(rot)selected.rotation=Number(rot.value)||0;if(opacity)selected.opacity=Number(opacity.value)||100;if(font&&selected.type==='text')selected.font=font.value;if(weight&&selected.type==='text')selected.weight=Number(weight.value)||700;if(brightness)selected.brightness=Number(brightness.value)||100;if(contrast)selected.contrast=Number(contrast.value)||100;if(saturation)selected.saturation=Number(saturation.value)||100;
   redraw();
  }
+ function saveProject(){try{const serial=objects.map(o=>{const c={...o,img:undefined};if(o.type==='image')c.src=o.src||'';return c;});localStorage.setItem('meetfeedCreativeStudioProject',JSON.stringify({bg,objects:serial,fx}));const n=$('mfProMaintenanceStatus');if(n)n.textContent='Saved on this device.';status('Project saved on this device.');}catch(err){status('Could not save project on this device.');}}
+ function addSticker(emoji){if(!canvas)return;snap();selected={type:'text',text:emoji,x:canvas.width*.45,y:canvas.height*.48,size:Math.min(canvas.width*.18,150),color:'#ffffff',font:'Arial',weight:700,align:'left',opacity:100,rotation:0,sticker:true};objects.push(selected);redraw();refreshInspector();status('Sticker added. Tap it on the preview to move, resize or rotate.');}
+ function applyFilter(name){if(!selected||selected.type!=='image'){status('Select a picture on the live preview before applying a filter.');return;}snap();selected.filterPreset=name;redraw();document.querySelectorAll('[data-mf-filter]').forEach(b=>b.classList.toggle('active',b.dataset.mfFilter===name));status(name==='none'?'Original image restored.':name+' filter applied to selected picture.');}
  document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-mf-action],[data-mf-tool],[data-mf-wall],[data-mf-cat]');if(!t)return;init();
+  const t=e.target.closest('[data-mf-action],[data-mf-tool],[data-mf-wall],[data-mf-cat],[data-mf-filter],[data-mf-light],[data-mf-sticker]');if(!t)return;init();
+  if(t.dataset.mfFilter){applyFilter(t.dataset.mfFilter);return;}
+  if(t.dataset.mfLight){fx.light=t.dataset.mfLight;redraw();document.querySelectorAll('[data-mf-light]').forEach(b=>b.classList.toggle('active',b===t));status('Light effect: '+fx.light);return;}
+  if(t.dataset.mfSticker){addSticker(t.dataset.mfSticker);return;}
   if(t.dataset.mfTool){mode=t.dataset.mfTool;document.querySelectorAll('[data-mf-tool]').forEach(b=>b.classList.toggle('active',b===t));status(mode==='draw'?'Draw on the canvas':mode==='erase'?'Erase by drawing over the canvas':'Tap an element on the canvas to select it');return;}
   if(t.dataset.mfWall){loadWall(t.dataset.mfWall,t.dataset.mfName||'Wallpaper',t);return;}
   if(t.dataset.mfCat){document.querySelectorAll('[data-mf-cat]').forEach(b=>b.classList.toggle('active',b===t));document.querySelectorAll('[data-mf-wall]').forEach(b=>b.hidden=t.dataset.mfCat!=='all'&&b.dataset.mfCat!==t.dataset.mfCat);return;}
   const a=t.dataset.mfAction;
+  if(a==='background-upload'){$('mfProBackgroundUpload')?.click();return;}
   if(a==='upload')$('mfProUpload')?.click();
   if(a==='text'||a==='addtext')addText();
   if(a==='shape'){snap();selected={type:'rect',x:canvas.width*.3,y:canvas.height*.3,w:canvas.width*.4,h:canvas.height*.25,color:$('mfProColor')?.value||'#7137f5',rotation:0};objects.push(selected);redraw();refreshInspector();status('Rectangle added. Tap it on the preview to edit.');}
@@ -2313,14 +2354,21 @@ bindProfileVideoActions();
   if(a==='redo'){if(redo.length){history.push(JSON.stringify({objects:objects.map(o=>({...o,img:undefined})),bg}));const s=JSON.parse(redo.pop());objects=s.objects;selected=null;bg=s.bg;redraw();refreshInspector();status('Redo complete');}}
   if(a==='export'){try{const link=document.createElement('a');link.download='meetfeed-design.png';link.href=canvas.toDataURL('image/png');link.click();status('PNG export prepared');}catch(err){status('Export failed. A selected wallpaper may block cross-origin export; upload your own image or use a same-origin image.');}}
   if(a==='fit')status('Canvas fitted to preview');
-  if(a==='save'){try{const serial=objects.map(o=>{const c={...o,img:undefined};if(o.type==='image')c.src=o.src||'';return c;});localStorage.setItem('meetfeedCreativeStudioProject',JSON.stringify({bg,objects:serial}));status('Project saved on this device.');}catch(err){status('Could not save project on this device.');}}
+  if(a==='save'){saveProject();}
+  if(a==='restore'){try{const raw=localStorage.getItem('meetfeedCreativeStudioProject');if(!raw)throw new Error('No saved project found on this device.');const data=JSON.parse(raw);bg=data.bg||'#ffffff';fx.bgBlur=data.fx?.bgBlur||0;fx.light=data.fx?.light||'none';fx.lightIntensity=data.fx?.lightIntensity??35;objects=[];selected=null;(data.objects||[]).forEach(o=>{if(o.type==='image'&&o.src){const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{o.img=im;redraw();};im.src=o.src;}objects.push(o);});redraw();refreshInspector();status('Saved project restored.');}catch(err){status(err.message||'Could not restore saved project.');}}
+  if(a==='reset-all'){if(confirm('Reset the entire design and all effects?')){snap();objects=[];selected=null;bg='#ffffff';fx.bgBlur=0;fx.light='none';fx.lightIntensity=35;const b=$('mfProBgColor');if(b)b.value=bg;const bl=$('mfProBgBlur');if(bl)bl.value=0;const li=$('mfProLightIntensity');if(li)li.value=35;redraw();refreshInspector();status('Design and effects reset.');}}
   if(a==='ai'){const endpoint=window.MEETFEED_AI_ENDPOINT,prompt=$('mfProPrompt')?.value?.trim(),n=$('mfProAIStatus');if(!prompt){if(n)n.textContent='Enter a description first.';return;}if(!endpoint){if(n)n.textContent='AI is ready for connection, but no secure Meetfeed AI endpoint is configured yet. No generation request was sent.';return;}if(n)n.textContent='Sending your prompt to Meetfeed AI…';fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'creative.generate',type:'image',prompt,style:$('mfProStyle')?.value||'Photorealistic',aspectRatio:'1:1',userId:window.meetfeedAuth?.currentUser?.uid||''})}).then(r=>r.json().then(d=>({ok:r.ok,d}))).then(({ok,d})=>{if(!ok)throw new Error(d.error||d.message||'AI request failed');const url=d.url||d.imageUrl||d.output?.url;if(!url)throw new Error('AI response did not include an image URL.');const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{snap();selected={type:'image',img:im,x:0,y:0,w:canvas.width,h:canvas.height,src:url};objects.push(selected);redraw();refreshInspector();};im.src=url;if(n)n.textContent='AI image received and added to canvas.';}).catch(err=>{if(n)n.textContent=err.message||'AI request failed. Check the secure Worker endpoint.';});}
   if(a==='duplicate')duplicate();if(a==='delete-selected')removeSelected();
  });
- document.addEventListener('input',e=>{if(['mfProSelText','mfProSelSize','mfProSelColor','mfProSelX','mfProSelY','mfProSelRotation','mfProSelOpacity','mfProSelFont','mfProSelWeight','mfProSelBrightness','mfProSelContrast','mfProSelSaturation'].includes(e.target.id))updateSelected();if(e.target.id==='mfProWallpaperSearch'){const q=e.target.value.toLowerCase();document.querySelectorAll('[data-mf-wall]').forEach(b=>b.hidden=!((b.dataset.mfName||'').toLowerCase().includes(q)));}});
+ document.addEventListener('input',e=>{if(['mfProSelText','mfProSelSize','mfProSelColor','mfProSelX','mfProSelY','mfProSelRotation','mfProSelOpacity','mfProSelFont','mfProSelWeight','mfProSelBrightness','mfProSelContrast','mfProSelSaturation'].includes(e.target.id))updateSelected();if(e.target.id==='mfProWallpaperSearch'){const q=e.target.value.toLowerCase();document.querySelectorAll('[data-mf-wall]').forEach(b=>b.hidden=!((b.dataset.mfName||'').toLowerCase().includes(q)));}
+  if(e.target.id==='mfProBgBlur'){fx.bgBlur=Number(e.target.value)||0;const out=$('mfProBgBlurValue');if(out)out.textContent=fx.bgBlur+' px';redraw();}
+  if(e.target.id==='mfProLightIntensity'){fx.lightIntensity=Number(e.target.value)||0;redraw();}});
  document.addEventListener('change',e=>{
   if(e.target.id==='mfProUpload'){const f=e.target.files?.[0];if(!f)return;const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{init();snap();const scale=Math.min(canvas.width*.8/im.width,canvas.height*.8/im.height);selected={type:'image',img:im,x:(canvas.width-im.width*scale)/2,y:(canvas.height-im.height*scale)/2,w:im.width*scale,h:im.height*scale,src:u};objects.push(selected);redraw();refreshInspector();status('Photo added. Tap it on the preview to move or resize.');};im.src=u;}
   if(e.target.id==='mfProBg'){init();snap();bg=e.target.value;redraw();}
+  if(e.target.id==='mfProBgColor'){init();snap();bg=e.target.value;const old=$('mfProBg');if(old)old.value=bg;redraw();status('Canvas background colour changed.');}
+  if(e.target.id==='mfProAutosave'){fx.autosave=e.target.checked;status(fx.autosave?'Auto-save enabled.':'Auto-save disabled.');}
+  if(e.target.id==='mfProBackgroundUpload'){const f=e.target.files?.[0];if(!f)return;const url=URL.createObjectURL(f),im=new Image();im.onload=()=>{snap();objects=objects.filter(o=>!o.wallpaper);const scale=Math.max(canvas.width/im.width,canvas.height/im.height);const w=im.width*scale,h=im.height*scale;selected={type:'image',img:im,x:(canvas.width-w)/2,y:(canvas.height-h)/2,w,h,wallpaper:true,src:url,brightness:100,contrast:100,saturation:100};objects.unshift(selected);redraw();refreshInspector();status('New background applied. Select it to edit or blur it.');};im.src=url;}
   if(e.target.id==='mfProRatio'){init();snap();const [w,h]=e.target.value.split(',').map(Number);canvas.width=w;canvas.height=h;redraw();refreshInspector();}
  });
  const obs=new MutationObserver(()=>{if($('meetfeedCreativeCanvas'))init();});obs.observe(document.documentElement,{childList:true,subtree:true});
@@ -2398,6 +2446,20 @@ bindProfileVideoActions();
  setTimeout(apply,250);setTimeout(apply,900);setTimeout(apply,1800);
 })();
 </script>
+
+
+<style id="mfProStudioV64Effects">
+.mf-pro-effects{grid-column:1/-1;margin-top:14px;padding:14px;background:#101824;border:1px solid #30394b;border-radius:13px;color:#f5f3ff}
+.mf-pro-effects .mf-pro-heading{margin-bottom:12px}.mf-pro-effect-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.mf-pro-effect-card{min-width:0;padding:12px;border:1px solid #30394b;border-radius:10px;background:linear-gradient(145deg,#182231,#111824)}
+.mf-pro-effect-card>b{display:block;font-size:12px;letter-spacing:.04em}.mf-pro-effect-card>small{display:block;color:#9da9bd;font-size:10px;margin:5px 0 10px}
+.mf-pro-effect-card button{background:#242f42;border:1px solid #3b4960;border-radius:8px;color:#f7f4ff;padding:8px 9px;font-size:11px;cursor:pointer;touch-action:manipulation}
+.mf-pro-effect-card>button{width:100%;display:block;margin:7px 0;text-align:left}.mf-pro-effect-card label{display:block;color:#c7cfe0;font-size:11px;margin:10px 0}.mf-pro-effect-card input[type=color]{display:block;width:100%;height:34px;margin-top:5px;background:#0a111b;border:1px solid #39445a;border-radius:7px}
+.mf-pro-effect-card input[type=range]{width:100%;accent-color:#9b70ff}.mf-pro-effect-card output{float:right;color:#cdb7ff}.mf-pro-filter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.mf-pro-filter-grid button.active,.mf-pro-sticker.active{background:#6339c8;border-color:#b28aff}
+.mf-pro-stickers{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}.mf-pro-stickers button{font-size:21px;padding:5px 1px;line-height:1.2}.mf-pro-autosave{display:flex!important;align-items:center;gap:7px}.mf-pro-autosave input{accent-color:#8d5cf6}
+@media(max-width:900px){.mf-pro-effect-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.mf-pro-effect-grid{grid-template-columns:1fr}.mf-pro-stickers{grid-template-columns:repeat(8,minmax(0,1fr))}.mf-pro-effect-card{padding:10px}}
+</style>
 
 </body>
 </html>
