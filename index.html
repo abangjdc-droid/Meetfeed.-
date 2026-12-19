@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Meetfeed - Social App | Creative Studio V59</title>
+  <title>Meetfeed - Social App | Creative Studio V62</title>
 
   <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
@@ -1300,7 +1300,7 @@ case"creative-studio":{html=`<section class="page mf-creative-studio mf-pro-stud
  <div class="mf-pro-workarea"><aside class="mf-pro-rail"><button data-mf-tool="select" class="active">↖ <span>Select</span></button><button data-mf-tool="draw">✎ <span>Draw</span></button><button data-mf-tool="erase">⌫ <span>Eraser</span></button><button data-mf-action="text">T <span>Text</span></button><button data-mf-action="upload">▧ <span>Photos</span></button><button data-mf-action="shape">◇ <span>Shapes</span></button><button data-mf-action="clear">⌫ <span>Clear</span></button></aside>
  <main class="mf-pro-stage"><div class="mf-pro-previewbar"><span>Canvas preview</span><span><select id="mfProRatio"><option value="1600,1000">16:10</option><option value="1080,1080">1:1 Square</option><option value="1080,1350">4:5 Portrait</option><option value="1080,1920">9:16 Story</option><option value="1920,1080">16:9 Landscape</option></select> <button data-mf-action="fit">Fit</button></span></div><div class="mf-pro-canvas-wrap"><canvas id="meetfeedCreativeCanvas" width="1600" height="1000" aria-label="Meetfeed design canvas"></canvas></div><div class="mf-pro-status" id="mfProStatus">Ready to create · Select a wallpaper or add an element</div></main>
  </div>
- <div class="mf-pro-lower"><section class="mf-pro-library"><div class="mf-pro-heading"><div><b>WALLPAPERS</b><small>Choose a visual background for your design</small></div><input id="mfProWallpaperSearch" placeholder="Search wallpapers…"></div><div class="mf-pro-cats"><button class="active" data-mf-cat="all">All</button><button data-mf-cat="nature">Nature</button><button data-mf-cat="people">People</button><button data-mf-cat="animals">Animals</button><button data-mf-cat="city">Cities</button><button data-mf-cat="abstract">Abstract</button><button data-mf-cat="texture">Textures</button></div><div class="mf-pro-wallpapers" id="mfProWallpapers">
+ <div class="mf-pro-lower"><section class="mf-pro-library"><div class="mf-pro-heading"><div><b>WALLPAPERS</b><small>Choose a visual background for your design</small></div><input id="mfProWallpaperSearch" placeholder="Search wallpapers…"></div><div class="mf-pro-cats"><button class="active" data-mf-cat="all">All</button><button data-mf-cat="featured">Featured</button><button data-mf-cat="nature">Nature</button><button data-mf-cat="people">People</button><button data-mf-cat="animals">Animals</button><button data-mf-cat="city">Cities</button><button data-mf-cat="abstract">Abstract</button><button data-mf-cat="travel">Travel</button><button data-mf-cat="dark">Dark</button><button data-mf-cat="minimal">Minimal</button><button data-mf-cat="aesthetic">Aesthetic</button><button data-mf-cat="business">Business</button><button data-mf-cat="texture">Textures</button><button data-mf-cat="space">Space</button><button data-mf-cat="seasonal">Seasonal</button></div><div class="mf-pro-wallpapers" id="mfProWallpapers">
  <button data-mf-wall="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=1200" data-mf-name="Mountain escape" data-mf-cat="nature"><img src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=360&h=220&fit=crop" alt="Mountain landscape"><b>Mountain escape</b></button>
  <button data-mf-wall="https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=1200" data-mf-name="Alpine lake" data-mf-cat="nature"><img src="https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=360&h=220&fit=crop" alt="Alpine lake"><b>Alpine lake</b></button>
  <button data-mf-wall="https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=1200" data-mf-name="Golden horizon" data-mf-cat="nature"><img src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=360&h=220&fit=crop" alt="Golden mountain lake"><b>Golden horizon</b></button>
@@ -1313,8 +1313,31 @@ case"creative-studio":{html=`<section class="page mf-creative-studio mf-pro-stud
  <button data-mf-wall="https://images.unsplash.com/photo-1519501025264-65ba15a82390?w=1200" data-mf-name="City lights" data-mf-cat="city"><img src="https://images.unsplash.com/photo-1519501025264-65ba15a82390?w=360&h=220&fit=crop" alt="City skyline"><b>City lights</b></button>
  <button data-mf-wall="https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=1200" data-mf-name="Midnight sky" data-mf-cat="abstract"><img src="https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=360&h=220&fit=crop" alt="Starry night sky"><b>Midnight sky</b></button>
  <button data-mf-wall="https://images.unsplash.com/photo-1518837695005-2083093ee35b?w=1200&sat=-50" data-mf-name="Ocean texture" data-mf-cat="texture"><img src="https://images.unsplash.com/photo-1518837695005-2083093ee35b?w=360&h=220&fit=crop" alt="Ocean texture"><b>Ocean texture</b></button>
+ <button data-mf-wall="https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=1400" data-mf-name="Forest trail" data-mf-cat="nature"><img src="https://images.unsplash.com/photo-1469474968028-56623f02e42e?w=360&h=220&fit=crop" alt="Forest trail"><b>Forest trail</b></button>
+ <button data-mf-wall="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=1400" data-mf-name="Deep green forest" data-mf-cat="nature"><img src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=360&h=220&fit=crop" alt="Green forest"><b>Deep green forest</b></button>
+ <button data-mf-wall="https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=1400" data-mf-name="Golden portrait" data-mf-cat="people"><img src="https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=360&h=220&fit=crop" alt="Portrait photography"><b>Golden portrait</b></button>
+ <button data-mf-wall="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=1400" data-mf-name="Studio portrait" data-mf-cat="people"><img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=360&h=220&fit=crop" alt="Studio portrait"><b>Studio portrait</b></button>
+ <button data-mf-wall="https://images.unsplash.com/photo-1511497584788-876760111969?w=1400" data-mf-name="Tropical escape" data-mf-cat="travel"><img src="https://images.unsplash.com/photo-1511497584788-876760111969?w=360&h=220&fit=crop" alt="Tropical travel"><b>Tropical escape</b></button>
+ <button data-mf-wall="https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?w=1400" data-mf-name="Desert journey" data-mf-cat="travel"><img src="https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?w=360&h=220&fit=crop" alt="Desert landscape"><b>Desert journey</b></button>
+ <button data-mf-wall="https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=1400" data-mf-name="Midnight stars" data-mf-cat="space"><img src="https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=360&h=220&fit=crop" alt="Night sky"><b>Midnight stars</b></button>
+ <button data-mf-wall="https://images.unsplash.com/photo-1462331940025-496dfbfc7564?w=1400" data-mf-name="Cosmic clouds" data-mf-cat="space"><img src="https://images.unsplash.com/photo-1462331940025-496dfbfc7564?w=360&h=220&fit=crop" alt="Nebula space"><b>Cosmic clouds</b></button>
+ <button data-mf-wall="https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=1400" data-mf-name="Modern workspace" data-mf-cat="business"><img src="https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=360&h=220&fit=crop" alt="Modern workspace"><b>Modern workspace</b></button>
+ <button data-mf-wall="https://images.unsplash.com/photo-1497366811353-6870744d04b2?w=1400" data-mf-name="Executive office" data-mf-cat="business"><img src="https://images.unsplash.com/photo-1497366811353-6870744d04b2?w=360&h=220&fit=crop" alt="Office interior"><b>Executive office</b></button>
+ <button data-mf-wall="https://images.unsplash.com/photo-1557682250-33bd709cbe85?w=1400" data-mf-name="Colour geometry" data-mf-cat="abstract"><img src="https://images.unsplash.com/photo-1557682250-33bd709cbe85?w=360&h=220&fit=crop" alt="Abstract gradient"><b>Colour geometry</b></button>
+ <button data-mf-wall="https://images.unsplash.com/photo-1550859492-d5da9d8e45f3?w=1400" data-mf-name="Soft minimal" data-mf-cat="minimal"><img src="https://images.unsplash.com/photo-1550859492-d5da9d8e45f3?w=360&h=220&fit=crop" alt="Minimal abstract"><b>Soft minimal</b></button>
+ <button data-mf-wall="https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=1400" data-mf-name="Floral aesthetic" data-mf-cat="aesthetic"><img src="https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=360&h=220&fit=crop" alt="Flowers"><b>Floral aesthetic</b></button>
+ <button data-mf-wall="https://images.unsplash.com/photo-1515377905703-c4788e51af15?w=1400" data-mf-name="Autumn warmth" data-mf-cat="seasonal"><img src="https://images.unsplash.com/photo-1515377905703-c4788e51af15?w=360&h=220&fit=crop" alt="Autumn seasonal wallpaper"><b>Autumn warmth</b></button>
+ <button data-mf-wall="https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=1400&sat=-70" data-mf-name="Dark sunrise" data-mf-cat="dark"><img src="https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=360&h=220&fit=crop&sat=-70" alt="Dark sunrise"><b>Dark sunrise</b></button>
+
  </div></section>
- <aside class="mf-pro-inspector"><div class="mf-pro-heading"><div><b>DESIGN TOOLS</b><small>Fine-tune your canvas</small></div></div><label>Text content<input id="mfProText" placeholder="Your message"></label><div class="mf-pro-two"><label>Font size<input id="mfProSize" type="number" min="12" max="240" value="90"></label><label>Text colour<input id="mfProColor" type="color" value="#ffffff"></label></div><label>Font family<select id="mfProFont"><option>Inter</option><option>Georgia</option><option>Arial</option><option>Impact</option><option>Trebuchet MS</option></select></label><label>Brush size <input id="mfProBrush" type="range" min="2" max="80" value="12"></label><label>Canvas background<select id="mfProBg"><option value="#ffffff">White</option><option value="#070711">Midnight</option><option value="#111827">Slate</option><option value="#7137f5">Purple</option><option value="#ed329b">Rose</option></select></label><div class="mf-pro-two"><button data-mf-action="addtext">Add text</button><button data-mf-action="shape">Add shape</button></div><div class="mf-pro-ai"><b>✦ AI CREATIVE</b><small>Describe the image you want to create</small><textarea id="mfProPrompt" placeholder="A calm mountain lake at sunrise, cinematic light…"></textarea><label>Style<select id="mfProStyle"><option>Photorealistic</option><option>Digital art</option><option>3D render</option><option>Watercolor</option><option>Editorial</option></select></label><button class="mf-pro-export" data-mf-action="ai">✦ Generate with AI</button><small id="mfProAIStatus">AI generation requires a connected, secure Meetfeed AI endpoint.</small></div></aside></div>
+ <aside class="mf-pro-inspector"><div class="mf-pro-heading"><div><b>DESIGN TOOLS</b><small>Fine-tune your canvas</small></div></div><label>Text content<input id="mfProText" placeholder="Your message"></label><div class="mf-pro-two"><label>Font size<input id="mfProSize" type="number" min="12" max="240" value="90"></label><label>Text colour<input id="mfProColor" type="color" value="#ffffff"></label></div><label>Font family<select id="mfProFont"><option>Inter</option><option>Georgia</option><option>Arial</option><option>Impact</option><option>Trebuchet MS</option></select></label><label>Brush size <input id="mfProBrush" type="range" min="2" max="80" value="12"></label><label>Canvas background<select id="mfProBg"><option value="#ffffff">White</option><option value="#070711">Midnight</option><option value="#111827">Slate</option><option value="#7137f5">Purple</option><option value="#ed329b">Rose</option></select></label><div class="mf-pro-two"><button data-mf-action="addtext">Add text</button><button data-mf-action="shape">Add shape</button></div><div class="mf-pro-ai"><b>✦ AI CREATIVE</b><small>Describe the image you want to create</small><textarea id="mfProPrompt" placeholder="A calm mountain lake at sunrise, cinematic light…"></textarea><label>Style<select id="mfProStyle"><option>Photorealistic</option><option>Digital art</option><option>3D render</option><option>Watercolor</option><option>Editorial</option></select></label><button class="mf-pro-export" data-mf-action="ai">✦ Generate with AI</button><small id="mfProAIStatus">AI generation requires a connected, secure Meetfeed AI endpoint.</small></div>
+ <div class="mf-pro-selection" id="mfProSelectionPanel" hidden><b>SELECTED ELEMENT</b><small>Tap any item on the live preview to edit it.</small>
+ <label>Text<input id="mfProSelText" placeholder="Selected text"></label>
+ <div class="mf-pro-two"><label>Size / width<input id="mfProSelSize" type="number" min="12" max="3000"></label><label>Colour<input id="mfProSelColor" type="color" value="#ffffff"></label></div>
+ <div class="mf-pro-two"><label>Position X<input id="mfProSelX" type="number"></label><label>Position Y<input id="mfProSelY" type="number"></label></div>
+ <label>Rotation <input id="mfProSelRotation" type="range" min="-180" max="180" value="0"></label>
+ <div class="mf-pro-two"><button data-mf-action="duplicate">Duplicate</button><button data-mf-action="delete-selected">Delete selected</button></div>
+ </div></aside></div>
  <input type="file" id="mfProUpload" accept="image/*" hidden>
 </div></section>`;break;}
 case"ai-centre":{const agents=[ ["🧭","AI Coordinator","Routes requests to the right specialist and keeps tasks organised."],["✍️","Social AI","Helps plan posts, captions and community engagement."],["🎬","Creator AI","Supports content ideas, scripts and creator workflows."],["💬","Communication AI","Helps draft messages and improve communication."],["🛍️","Marketplace AI","Assists with listing descriptions and buyer questions."],["📣","Marketing & Advertising AI","Helps plan campaigns and promotional content."],["💹","Finance AI","Explains financial concepts and helps organise budgets; cannot trade or move funds."],["🛡️","Security & Moderation AI","Flags potentially harmful content for human review."],["🗓️","Personal Assistant AI","Helps organise reminders, ideas and tasks."],["🎧","Support AI","Guides users through Meetfeed features and support steps."] ];html=`<section class="page">${pageHead("Meetfeed AI Agents Centre","One coordinated centre with nine specialist assistants.")}<div class="market-hero"><div><span class="eyebrow">ADVANCED AI WORKSPACE</span><h2>Your Meetfeed AI team</h2><p>Choose a specialist to see what it is designed to help with.</p></div><div class="money-symbol">✦</div></div><div class="mf-note">AI interface preview: live AI replies require a secure server connection and provider key. Never place AI API keys in this HTML file. Publishing, spending, account changes and enforcement actions must require your approval or human review.</div><div class="mf-feature-grid" style="margin-top:16px">${agents.map((a,i)=>`<article class="mf-agent-card"><div class="agent-icon">${a[0]}</div><div><b>${a[1]}</b><p>${a[2]}</p><span class="mf-agent-status">Planned specialist · awaiting secure AI connection</span><div style="margin-top:9px"><button class="outline" data-agent-info="${i}">View role</button></div></div></article>`).join("")}</div><div class="panel"><h2>Ask the AI Coordinator</h2><textarea id="aiPrompt" class="composer-input" rows="3" placeholder="Describe what you want help with..."></textarea><button class="primary" id="aiSubmit" style="margin-top:10px">Prepare request</button><p class="muted tiny" id="aiStatus">This preview can prepare your request, but cannot generate an AI answer until the secure AI service is connected.</p></div></section>`;break;}
@@ -2180,24 +2203,147 @@ bindProfileVideoActions();
 
 <script id="mfProStudioLogic">
 (function(){
- if(window.__mfProStudioBound)return;window.__mfProStudioBound=true;
- const $=id=>document.getElementById(id);let canvas,ctx,objects=[],history=[],redo=[],mode='select',drawing=false,last=null,bg='#ffffff',selected=null;
- function status(t){const n=$('mfProStatus');if(n)n.textContent=t;}
- function init(){canvas=$('meetfeedCreativeCanvas');if(!canvas||canvas.dataset.proReady)return;canvas.dataset.proReady='1';ctx=canvas.getContext('2d');redraw();canvas.addEventListener('pointerdown',down);canvas.addEventListener('pointermove',move);window.addEventListener('pointerup',up);}
- function snap(){history.push(JSON.stringify({objects,bg}));if(history.length>40)history.shift();redo=[];}
- function redraw(){if(!canvas||!ctx)return;ctx.clearRect(0,0,canvas.width,canvas.height);ctx.fillStyle=bg;ctx.fillRect(0,0,canvas.width,canvas.height);objects.forEach(o=>{ctx.save();if(o.type==='image'){if(o.img&&o.img.complete)ctx.drawImage(o.img,o.x,o.y,o.w,o.h);}else if(o.type==='text'){ctx.fillStyle=o.color;ctx.font=`${o.weight||700} ${o.size}px "${o.font||'Inter'}",Arial,sans-serif`;ctx.textBaseline='middle';ctx.fillText(o.text,o.x,o.y);}else if(o.type==='rect'){ctx.fillStyle=o.color;ctx.fillRect(o.x,o.y,o.w,o.h);}else if(o.type==='path'){ctx.strokeStyle=o.color;ctx.lineWidth=o.size;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();o.points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke();}ctx.restore();});}
+ if(window.__mfProStudioBoundV2)return;window.__mfProStudioBoundV2=true;
+ const $=id=>document.getElementById(id);
+ let canvas,ctx,objects=[],history=[],redo=[],mode='select',drawing=false,dragging=false,resizing=false,last=null,bg='#ffffff',selected=null;
+ const status=t=>{const n=$('mfProStatus');if(n)n.textContent=t;};
+ function init(){
+  canvas=$('meetfeedCreativeCanvas');if(!canvas)return;
+  ctx=canvas.getContext('2d');if(canvas.dataset.proReadyV2)return;
+  canvas.dataset.proReadyV2='1';redraw();
+  canvas.addEventListener('pointerdown',down);canvas.addEventListener('pointermove',move);
+  canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',up);
+  refreshInspector();
+ }
+ function snap(){history.push(JSON.stringify({objects:objects.map(o=>({...o,img:undefined})),bg}));if(history.length>40)history.shift();redo=[];}
+ function redraw(){
+  if(!canvas||!ctx)return;
+  ctx.clearRect(0,0,canvas.width,canvas.height);ctx.fillStyle=bg;ctx.fillRect(0,0,canvas.width,canvas.height);
+  objects.forEach(o=>{ctx.save();if(o.type==='image'){if(o.img&&o.img.complete)ctx.drawImage(o.img,o.x,o.y,o.w,o.h);}
+   else if(o.type==='text'){ctx.translate(o.x,o.y);ctx.rotate((o.rotation||0)*Math.PI/180);ctx.fillStyle=o.color;ctx.font=`${o.weight||700} ${o.size}px "${o.font||'Inter'}",Arial,sans-serif`;ctx.textBaseline='middle';ctx.fillText(o.text,0,0);}
+   else if(o.type==='rect'){ctx.translate(o.x+o.w/2,o.y+o.h/2);ctx.rotate((o.rotation||0)*Math.PI/180);ctx.fillStyle=o.color;ctx.fillRect(-o.w/2,-o.h/2,o.w,o.h);}
+   else if(o.type==='path'){ctx.strokeStyle=o.color;ctx.lineWidth=o.size;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();o.points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke();}
+   ctx.restore();});
+  drawSelection();
+ }
+ function bounds(o){
+  if(o.type==='text'){ctx.save();ctx.font=`${o.weight||700} ${o.size}px "${o.font||'Inter'}",Arial,sans-serif`;const w=ctx.measureText(o.text||'').width;ctx.restore();return{x:o.x,y:o.y-(o.size*.65),w:Math.max(w,30),h:o.size*1.3};}
+  if(o.type==='path'){const xs=o.points.map(p=>p.x),ys=o.points.map(p=>p.y);return{x:Math.min(...xs),y:Math.min(...ys),w:Math.max(18,Math.max(...xs)-Math.min(...xs)),h:Math.max(18,Math.max(...ys)-Math.min(...ys))};}
+  return{x:o.x,y:o.y,w:o.w,h:o.h};
+ }
+ function drawSelection(){
+  if(!selected||!objects.includes(selected))return;const b=bounds(selected);
+  ctx.save();ctx.strokeStyle='#a66bff';ctx.lineWidth=Math.max(2,canvas.width/800);ctx.setLineDash([10,7]);ctx.strokeRect(b.x-5,b.y-5,b.w+10,b.h+10);ctx.setLineDash([]);
+  ctx.fillStyle='#fff';ctx.strokeStyle='#8b5cf6';ctx.lineWidth=4;ctx.beginPath();ctx.arc(b.x+b.w+5,b.y+b.h+5,13,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.restore();
+ }
  function coords(e){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height};}
- function down(e){if(!canvas)return;canvas.setPointerCapture(e.pointerId);const p=coords(e);if(mode==='draw'||mode==='erase'){snap();drawing=true;last=p;objects.push({type:'path',points:[p],color:mode==='erase'?bg:($('mfProColor')?.value||'#ffffff'),size:Number($('mfProBrush')?.value||12)*(mode==='erase'?2:1)});redraw();}}
- function move(e){if(!drawing||!canvas)return;const p=coords(e),o=objects[objects.length-1];o.points.push(p);last=p;redraw();}
- function up(){if(drawing){drawing=false;status('Drawing added to canvas');}}
- function addText(){const t=$('mfProText')?.value?.trim();if(!t){status('Type your text first');return;}snap();objects.push({type:'text',text:t,x:canvas.width*.12,y:canvas.height*.5,size:Number($('mfProSize')?.value||90),color:$('mfProColor')?.value||'#ffffff',font:$('mfProFont')?.value||'Inter'});redraw();status('Text added.');}
- function loadWall(url,name,btn){snap();const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{bg='#111827';objects=objects.filter(o=>o.type!=='wallpaper');ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(im,0,0,canvas.width,canvas.height);objects.unshift({type:'image',img:im,x:0,y:0,w:canvas.width,h:canvas.height,wallpaper:true});redraw();document.querySelectorAll('[data-mf-wall]').forEach(x=>x.classList.remove('selected'));btn?.classList.add('selected');status(name+' wallpaper applied');};im.onerror=()=>status('Wallpaper could not load. Check your internet connection and try another.');im.src=url;}
- document.addEventListener('click',e=>{const t=e.target.closest('[data-mf-action],[data-mf-tool],[data-mf-wall],[data-mf-cat]');if(!t)return;init();if(t.dataset.mfTool){mode=t.dataset.mfTool;document.querySelectorAll('[data-mf-tool]').forEach(b=>b.classList.toggle('active',b===t));status(mode==='draw'?'Draw on the canvas':mode==='erase'?'Erase by drawing over the canvas':'Select mode');return;}if(t.dataset.mfWall){loadWall(t.dataset.mfWall,t.dataset.mfName||'Wallpaper',t);return;}if(t.dataset.mfCat){document.querySelectorAll('[data-mf-cat]').forEach(b=>b.classList.toggle('active',b===t));document.querySelectorAll('[data-mf-wall]').forEach(b=>b.hidden=t.dataset.mfCat!=='all'&&b.dataset.mfCat!==t.dataset.mfCat);return;}const a=t.dataset.mfAction; if(a==='upload')$('mfProUpload')?.click();if(a==='text'||a==='addtext')addText();if(a==='shape'){snap();objects.push({type:'rect',x:canvas.width*.3,y:canvas.height*.3,w:canvas.width*.4,h:canvas.height*.25,color:$('mfProColor')?.value||'#7137f5'});redraw();status('Rectangle added');}if(a==='clear'){if(confirm('Clear the canvas?')){snap();objects=[];bg=$('mfProBg')?.value||'#ffffff';redraw();status('Canvas cleared');}}if(a==='undo'){if(history.length){redo.push(JSON.stringify({objects,bg}));const s=JSON.parse(history.pop());objects=s.objects;bg=s.bg;redraw();}}if(a==='redo'){if(redo.length){history.push(JSON.stringify({objects,bg}));const s=JSON.parse(redo.pop());objects=s.objects;bg=s.bg;redraw();}}if(a==='export'){const link=document.createElement('a');link.download='meetfeed-design.png';link.href=canvas.toDataURL('image/png');link.click();status('PNG export prepared');}if(a==='fit'){status('Canvas fitted to preview');}if(a==='save'){try{localStorage.setItem('meetfeedCreativeStudioProject',JSON.stringify({bg,objects:objects.filter(o=>o.type!=='image').map(o=>({...o,img:undefined}))}));status('Project saved on this device.');}catch(err){status('Could not save project on this device.');}}if(a==='ai'){const endpoint=window.MEETFEED_AI_ENDPOINT;const prompt=$('mfProPrompt')?.value?.trim();const n=$('mfProAIStatus');if(!prompt){if(n)n.textContent='Enter a description first.';return;}if(!endpoint){if(n)n.textContent='AI is ready for connection, but no secure Meetfeed AI endpoint is configured yet. No generation request was sent.';return;}if(n)n.textContent='Sending your prompt to Meetfeed AI…';fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt,style:$('mfProStyle')?.value||'Photorealistic'})}).then(r=>r.json()).then(data=>{if(data.imageUrl){const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{snap();objects.push({type:'image',img:im,x:0,y:0,w:canvas.width,h:canvas.height});redraw();};im.src=data.imageUrl;if(n)n.textContent='AI image received and added to canvas.';}else if(n)n.textContent=data.message||'AI endpoint responded, but did not return imageUrl.';}).catch(()=>{if(n)n.textContent='AI request failed. Check the secure Worker endpoint and its response format.';});}});
- document.addEventListener('change',e=>{if(e.target.id==='mfProUpload'){const f=e.target.files?.[0];if(!f)return;const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{init();snap();const scale=Math.min(canvas.width*.8/im.width,canvas.height*.8/im.height);objects.push({type:'image',img:im,x:(canvas.width-im.width*scale)/2,y:(canvas.height-im.height*scale)/2,w:im.width*scale,h:im.height*scale});redraw();status('Photo added to canvas');};im.src=u;}if(e.target.id==='mfProBg'){init();snap();bg=e.target.value;redraw();}if(e.target.id==='mfProRatio'){init();snap();const [w,h]=e.target.value.split(',').map(Number);canvas.width=w;canvas.height=h;redraw();}});
- document.addEventListener('input',e=>{if(e.target.id==='mfProWallpaperSearch'){const q=e.target.value.toLowerCase();document.querySelectorAll('[data-mf-wall]').forEach(b=>b.hidden=!((b.dataset.mfName||'').toLowerCase().includes(q)));}});
+ function hit(p){for(let i=objects.length-1;i>=0;i--){const o=objects[i];if(o.type==='path'){const b=bounds(o);if(p.x>=b.x-16&&p.x<=b.x+b.w+16&&p.y>=b.y-16&&p.y<=b.y+b.h+16)return o;}else{const b=bounds(o);if(p.x>=b.x-8&&p.x<=b.x+b.w+8&&p.y>=b.y-8&&p.y<=b.y+b.h+8)return o;}}return null;}
+ function down(e){
+  if(!canvas)return;canvas.setPointerCapture(e.pointerId);const p=coords(e);
+  if(mode==='draw'||mode==='erase'){snap();drawing=true;objects.push({type:'path',points:[p],color:mode==='erase'?bg:($('mfProColor')?.value||'#ffffff'),size:Number($('mfProBrush')?.value||12)*(mode==='erase'?2:1)});redraw();return;}
+  if(mode==='select'){
+   if(selected){const b=bounds(selected);if(Math.hypot(p.x-(b.x+b.w+5),p.y-(b.y+b.h+5))<26){snap();resizing=true;last=p;return;}}
+   const found=hit(p);selected=found;
+   if(found){snap();dragging=true;last=p;status('Selected '+(found.type==='text'?'text':found.type==='image'?'picture':found.type==='rect'?'shape':'drawing')+'. Drag to move; use the corner handle to resize.');}
+   else status('Nothing selected. Tap text, picture or shape on the preview.');
+   redraw();refreshInspector();
+  }
+ }
+ function move(e){
+  const p=coords(e);
+  if(drawing){const o=objects[objects.length-1];o.points.push(p);redraw();return;}
+  if(dragging&&selected&&last){const dx=p.x-last.x,dy=p.y-last.y;if(selected.type==='path'){selected.points.forEach(pt=>{pt.x+=dx;pt.y+=dy;});}else{selected.x+=(dx);selected.y+=(dy);}last=p;redraw();refreshPositionOnly();return;}
+  if(resizing&&selected&&last){const dx=p.x-last.x,dy=p.y-last.y;if(selected.type==='text'){selected.size=Math.max(12,Math.min(320,selected.size+dx*.45));}else if(selected.type!=='path'){selected.w=Math.max(24,selected.w+dx);selected.h=Math.max(24,selected.h+dy);}last=p;redraw();refreshInspector();return;}
+ }
+ function up(){if(drawing){drawing=false;status('Drawing added to canvas');}dragging=false;resizing=false;last=null;}
+ function refreshPositionOnly(){const x=$('mfProSelX'),y=$('mfProSelY');if(selected&&x&&y){x.value=Math.round(selected.x);y.value=Math.round(selected.y);}}
+ function refreshInspector(){
+  const panel=$('mfProSelectionPanel');if(!panel)return;panel.hidden=!selected;
+  if(!selected)return;
+  const text=$('mfProSelText'),size=$('mfProSelSize'),color=$('mfProSelColor'),x=$('mfProSelX'),y=$('mfProSelY'),rotation=$('mfProSelRotation');
+  if(text){text.value=selected.type==='text'?selected.text:'';text.disabled=selected.type!=='text';}
+  if(size)size.value=selected.type==='text'?selected.size:(selected.type==='path'?selected.size:(selected.w||100));
+  if(color)color.value=selected.color||'#ffffff';
+  if(x)x.value=Math.round(selected.x||0);if(y)y.value=Math.round(selected.y||0);
+  if(rotation)rotation.value=selected.rotation||0;
+ }
+ function addText(){const t=$('mfProText')?.value?.trim();if(!t){status('Type your text first');return;}snap();selected={type:'text',text:t,x:canvas.width*.12,y:canvas.height*.5,size:Number($('mfProSize')?.value||90),color:$('mfProColor')?.value||'#ffffff',font:$('mfProFont')?.value||'Inter',rotation:0};objects.push(selected);redraw();refreshInspector();status('Text added. Tap it on the preview to edit or move it.');}
+ function loadWall(url,name,btn){snap();const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{bg='#111827';objects=objects.filter(o=>!o.wallpaper);const scale=Math.max(canvas.width/im.width,canvas.height/im.height);const w=im.width*scale,h=im.height*scale;selected={type:'image',img:im,x:(canvas.width-w)/2,y:(canvas.height-h)/2,w,h,wallpaper:true,src:url};objects.unshift(selected);redraw();document.querySelectorAll('[data-mf-wall]').forEach(x=>{x.classList.remove('selected');x.setAttribute('aria-pressed','false');});btn?.classList.add('selected');btn?.setAttribute('aria-pressed','true');refreshInspector();status(name+' wallpaper applied. Tap it on the preview to move or resize.');};im.onerror=()=>status('Wallpaper could not load. Check your internet connection and try another.');im.src=url;}
+ function duplicate(){if(!selected)return;snap();const c={...selected,x:(selected.x||0)+35,y:(selected.y||0)+35};if(selected.type==='path')c.points=selected.points.map(p=>({...p,x:p.x+35,y:p.y+35}));objects.push(c);selected=c;redraw();refreshInspector();status('Element duplicated.');}
+ function removeSelected(){if(!selected)return;snap();objects=objects.filter(o=>o!==selected);selected=null;redraw();refreshInspector();status('Selected element removed.');}
+ function updateSelected(){
+  if(!selected)return;
+  const t=$('mfProSelText'),sz=$('mfProSelSize'),col=$('mfProSelColor'),x=$('mfProSelX'),y=$('mfProSelY'),rot=$('mfProSelRotation');
+  if(selected.type==='text'&&t)selected.text=t.value;
+  if(selected.type==='text'&&sz)selected.size=Number(sz.value)||90;
+  if(selected.type!=='text'&&selected.type!=='path'&&sz){const ratio=(selected.h||1)/(selected.w||1);selected.w=Math.max(24,Number(sz.value)||100);selected.h=selected.w*ratio;}
+  if(selected.type==='path'&&sz)selected.size=Number(sz.value)||12;
+  if(col)selected.color=col.value;if(x)selected.x=Number(x.value)||0;if(y)selected.y=Number(y.value)||0;if(rot)selected.rotation=Number(rot.value)||0;
+  redraw();
+ }
+ document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-mf-action],[data-mf-tool],[data-mf-wall],[data-mf-cat]');if(!t)return;init();
+  if(t.dataset.mfTool){mode=t.dataset.mfTool;document.querySelectorAll('[data-mf-tool]').forEach(b=>b.classList.toggle('active',b===t));status(mode==='draw'?'Draw on the canvas':mode==='erase'?'Erase by drawing over the canvas':'Tap an element on the canvas to select it');return;}
+  if(t.dataset.mfWall){loadWall(t.dataset.mfWall,t.dataset.mfName||'Wallpaper',t);return;}
+  if(t.dataset.mfCat){document.querySelectorAll('[data-mf-cat]').forEach(b=>b.classList.toggle('active',b===t));document.querySelectorAll('[data-mf-wall]').forEach(b=>b.hidden=t.dataset.mfCat!=='all'&&b.dataset.mfCat!==t.dataset.mfCat);return;}
+  const a=t.dataset.mfAction;
+  if(a==='upload')$('mfProUpload')?.click();
+  if(a==='text'||a==='addtext')addText();
+  if(a==='shape'){snap();selected={type:'rect',x:canvas.width*.3,y:canvas.height*.3,w:canvas.width*.4,h:canvas.height*.25,color:$('mfProColor')?.value||'#7137f5',rotation:0};objects.push(selected);redraw();refreshInspector();status('Rectangle added. Tap it on the preview to edit.');}
+  if(a==='clear'){if(confirm('Clear the canvas?')){snap();objects=[];selected=null;bg=$('mfProBg')?.value||'#ffffff';redraw();refreshInspector();status('Canvas cleared');}}
+  if(a==='undo'){if(history.length){redo.push(JSON.stringify({objects:objects.map(o=>({...o,img:undefined})),bg}));const s=JSON.parse(history.pop());objects=s.objects;selected=null;bg=s.bg;redraw();refreshInspector();status('Undo complete');}}
+  if(a==='redo'){if(redo.length){history.push(JSON.stringify({objects:objects.map(o=>({...o,img:undefined})),bg}));const s=JSON.parse(redo.pop());objects=s.objects;selected=null;bg=s.bg;redraw();refreshInspector();status('Redo complete');}}
+  if(a==='export'){try{const link=document.createElement('a');link.download='meetfeed-design.png';link.href=canvas.toDataURL('image/png');link.click();status('PNG export prepared');}catch(err){status('Export failed. A selected wallpaper may block cross-origin export; upload your own image or use a same-origin image.');}}
+  if(a==='fit')status('Canvas fitted to preview');
+  if(a==='save'){try{const serial=objects.map(o=>{const c={...o,img:undefined};if(o.type==='image')c.src=o.src||'';return c;});localStorage.setItem('meetfeedCreativeStudioProject',JSON.stringify({bg,objects:serial}));status('Project saved on this device.');}catch(err){status('Could not save project on this device.');}}
+  if(a==='ai'){const endpoint=window.MEETFEED_AI_ENDPOINT,prompt=$('mfProPrompt')?.value?.trim(),n=$('mfProAIStatus');if(!prompt){if(n)n.textContent='Enter a description first.';return;}if(!endpoint){if(n)n.textContent='AI is ready for connection, but no secure Meetfeed AI endpoint is configured yet. No generation request was sent.';return;}if(n)n.textContent='Sending your prompt to Meetfeed AI…';fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'creative.generate',type:'image',prompt,style:$('mfProStyle')?.value||'Photorealistic',aspectRatio:'1:1',userId:window.meetfeedAuth?.currentUser?.uid||''})}).then(r=>r.json().then(d=>({ok:r.ok,d}))).then(({ok,d})=>{if(!ok)throw new Error(d.error||d.message||'AI request failed');const url=d.url||d.imageUrl||d.output?.url;if(!url)throw new Error('AI response did not include an image URL.');const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{snap();selected={type:'image',img:im,x:0,y:0,w:canvas.width,h:canvas.height,src:url};objects.push(selected);redraw();refreshInspector();};im.src=url;if(n)n.textContent='AI image received and added to canvas.';}).catch(err=>{if(n)n.textContent=err.message||'AI request failed. Check the secure Worker endpoint.';});}
+  if(a==='duplicate')duplicate();if(a==='delete-selected')removeSelected();
+ });
+ document.addEventListener('input',e=>{if(['mfProSelText','mfProSelSize','mfProSelColor','mfProSelX','mfProSelY','mfProSelRotation'].includes(e.target.id))updateSelected();if(e.target.id==='mfProWallpaperSearch'){const q=e.target.value.toLowerCase();document.querySelectorAll('[data-mf-wall]').forEach(b=>b.hidden=!((b.dataset.mfName||'').toLowerCase().includes(q)));}});
+ document.addEventListener('change',e=>{
+  if(e.target.id==='mfProUpload'){const f=e.target.files?.[0];if(!f)return;const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{init();snap();const scale=Math.min(canvas.width*.8/im.width,canvas.height*.8/im.height);selected={type:'image',img:im,x:(canvas.width-im.width*scale)/2,y:(canvas.height-im.height*scale)/2,w:im.width*scale,h:im.height*scale,src:u};objects.push(selected);redraw();refreshInspector();status('Photo added. Tap it on the preview to move or resize.');};im.src=u;}
+  if(e.target.id==='mfProBg'){init();snap();bg=e.target.value;redraw();}
+  if(e.target.id==='mfProRatio'){init();snap();const [w,h]=e.target.value.split(',').map(Number);canvas.width=w;canvas.height=h;redraw();refreshInspector();}
+ });
  const obs=new MutationObserver(()=>{if($('meetfeedCreativeCanvas'))init();});obs.observe(document.documentElement,{childList:true,subtree:true});
 })();
 </script>
+
+
+<style id="mfProStudioPinnedInteractiveV62">
+/* Keep the preview sticky for the entire Creative Studio, including the wallpaper and inspector scroll area. */
+.mf-pro-shell{display:grid!important;grid-template-columns:74px minmax(0,1fr)!important;align-items:start!important;overflow:visible!important}
+.mf-pro-top,.mf-pro-lower{grid-column:1/-1!important}
+.mf-pro-workarea{display:contents!important}
+.mf-pro-rail{grid-column:1!important;grid-row:2!important;position:sticky!important;top:10px!important;z-index:110!important;align-self:start!important}
+.mf-pro-stage{grid-column:2!important;grid-row:2!important;position:sticky!important;top:0!important;z-index:100!important;align-self:start!important;max-height:calc(100vh - 10px)!important}
+.mf-pro-canvas-wrap{height:clamp(210px,38vw,470px)!important}
+.mf-pro-canvas-wrap canvas{max-height:100%!important;touch-action:none!important;cursor:crosshair}
+.mf-pro-lower{grid-row:3!important}
+.mf-pro-wallpapers{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(145px,1fr))!important;gap:10px!important}
+.mf-pro-wallpapers button{min-width:0!important;overflow:hidden!important}
+.mf-pro-wallpapers img{display:block!important;width:100%!important;height:112px!important;object-fit:cover!important;border-radius:8px!important}
+.mf-pro-wallpapers button.selected{outline:3px solid #a66bff!important;outline-offset:2px!important}
+.mf-pro-cats{display:flex!important;flex-wrap:wrap!important;gap:7px!important}
+.mf-pro-cats button{white-space:nowrap!important}
+.mf-pro-selection{margin-top:14px;padding:12px;border:1px solid #6d49a5;border-radius:11px;background:#171426}
+.mf-pro-selection[hidden]{display:none!important}
+.mf-pro-selection>b,.mf-pro-selection>small{display:block;margin-bottom:7px}
+.mf-pro-selection>small{color:#a8a5b8;font-size:11px}
+.mf-pro-selection label{display:block;color:#c7c4d5;font-size:11px;margin:9px 0}
+.mf-pro-selection input{display:block;width:100%;margin-top:5px;background:#0b111b;border:1px solid #39445a;border-radius:7px;padding:8px;color:#fff}
+.mf-pro-selection input[type=color]{height:36px;padding:2px}
+.mf-pro-two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(max-width:760px){
+ .mf-pro-shell{grid-template-columns:42px minmax(0,1fr)!important;padding:6px!important}
+ .mf-pro-stage{top:0!important;padding:5px!important}
+ .mf-pro-canvas-wrap{height:clamp(190px,47vw,310px)!important}
+ .mf-pro-lower{grid-template-columns:1fr!important}
+ .mf-pro-wallpapers{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .mf-pro-wallpapers img{height:100px!important}
+ .mf-pro-rail button{padding:8px 1px!important}
+}
+</style>
 
 </body>
 </html>
