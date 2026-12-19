@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Meetfeed - Social App | Creative Studio V62</title>
+  <title>Meetfeed - Social App | Creative Studio V65 Pro Creative Studio</title>
 
   <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
@@ -1372,6 +1372,10 @@ case"creative-studio":{html=`<section class="page mf-creative-studio mf-pro-stud
  <label>Opacity <input id="mfProSelOpacity" type="range" min="10" max="100" value="100"></label>
  <label>Font family<select id="mfProSelFont"><option>Inter</option><option>Arial</option><option>Georgia</option><option>Impact</option><option>Trebuchet MS</option><option>Times New Roman</option><option>Verdana</option></select></label>
  <label>Font weight<select id="mfProSelWeight"><option value="400">Regular</option><option value="600">Semi-bold</option><option value="700" selected>Bold</option><option value="900">Extra bold</option></select></label>
+ <label>Text alignment<select id="mfProSelAlign"><option value="left">Left</option><option value="center">Center</option><option value="right">Right</option></select></label>
+ <div class="mf-pro-two"><label>Outline width<input id="mfProSelOutlineWidth" type="range" min="0" max="12" value="0"></label><label>Outline colour<input id="mfProSelOutlineColor" type="color" value="#000000"></label></div>
+ <label class="mf-pro-autosave"><input id="mfProSelShadow" type="checkbox"> Text shadow</label>
+ <div class="mf-pro-two"><label>Shadow colour<input id="mfProSelShadowColor" type="color" value="#000000"></label><label>Shadow blur<input id="mfProSelShadowBlur" type="number" min="0" max="80" value="12"></label></div>
  <label>Image brightness <input id="mfProSelBrightness" type="range" min="50" max="160" value="100"></label>
  <label>Image contrast <input id="mfProSelContrast" type="range" min="50" max="160" value="100"></label>
  <label>Image saturation <input id="mfProSelSaturation" type="range" min="0" max="200" value="100"></label>
@@ -2247,7 +2251,8 @@ bindProfileVideoActions();
  if(window.__mfProStudioBoundV2)return;window.__mfProStudioBoundV2=true;
  const $=id=>document.getElementById(id);
  let canvas,ctx,objects=[],history=[],redo=[],mode='select',drawing=false,dragging=false,resizing=false,last=null,bg='#ffffff',selected=null;
- const fx={bgBlur:0,light:'none',lightIntensity:35,autosave:true};
+ const fx={bgBlur:0,light:'none',lightIntensity:35,autosave:true,gradient:false,gradientColor:'#7137f5',gradientAngle:135};
+ let bg2='#ed329b';
  const status=t=>{const n=$('mfProStatus');if(n)n.textContent=t;};
  function init(){
   canvas=$('meetfeedCreativeCanvas');if(!canvas)return;
@@ -2260,10 +2265,10 @@ bindProfileVideoActions();
  function snap(){history.push(JSON.stringify({objects:objects.map(o=>({...o,img:undefined})),bg}));if(history.length>40)history.shift();redo=[];}
  function redraw(){
   if(!canvas||!ctx)return;
-  ctx.clearRect(0,0,canvas.width,canvas.height);ctx.fillStyle=bg;ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.clearRect(0,0,canvas.width,canvas.height);if(fx.gradient){const a=(Number(fx.gradientAngle)||135)*Math.PI/180,cx=canvas.width/2,cy=canvas.height/2,len=Math.max(canvas.width,canvas.height);const g=ctx.createLinearGradient(cx-Math.cos(a)*len/2,cy-Math.sin(a)*len/2,cx+Math.cos(a)*len/2,cy+Math.sin(a)*len/2);g.addColorStop(0,bg);g.addColorStop(1,bg2);ctx.fillStyle=g;}else{ctx.fillStyle=bg;}ctx.fillRect(0,0,canvas.width,canvas.height);
   if(fx.light&&fx.light!=='none'&&fx.lightIntensity>0){ctx.save();ctx.globalAlpha=fx.lightIntensity/100;let g;if(fx.light==='glow'){g=ctx.createRadialGradient(canvas.width*.72,canvas.height*.18,5,canvas.width*.72,canvas.height*.18,canvas.width*.8);g.addColorStop(0,'rgba(255,238,190,.9)');g.addColorStop(1,'rgba(255,238,190,0)');}else if(fx.light==='sunrise'){g=ctx.createLinearGradient(0,0,canvas.width,canvas.height);g.addColorStop(0,'rgba(255,190,110,.55)');g.addColorStop(.5,'rgba(255,220,170,.08)');g.addColorStop(1,'rgba(255,130,70,0)');}else if(fx.light==='neon'){g=ctx.createLinearGradient(0,0,canvas.width,canvas.height);g.addColorStop(0,'rgba(0,230,255,.4)');g.addColorStop(1,'rgba(210,0,255,.42)');}else if(fx.light==='rainbow'){g=ctx.createLinearGradient(0,0,canvas.width,canvas.height);g.addColorStop(0,'rgba(255,0,80,.25)');g.addColorStop(.35,'rgba(255,210,0,.2)');g.addColorStop(.7,'rgba(0,220,255,.2)');g.addColorStop(1,'rgba(150,0,255,.25)');}else{g=ctx.createRadialGradient(canvas.width*.5,canvas.height*.25,5,canvas.width*.5,canvas.height*.25,canvas.width*.75);g.addColorStop(0,'rgba(255,190,120,.35)');g.addColorStop(1,'rgba(255,190,120,0)');}ctx.fillStyle=g;ctx.fillRect(0,0,canvas.width,canvas.height);if(fx.light==='bokeh'){for(let i=0;i<18;i++){ctx.beginPath();ctx.fillStyle='rgba(255,220,170,.35)';ctx.arc((i*137)%canvas.width,(i*83)%canvas.height,8+(i%5)*5,0,Math.PI*2);ctx.fill();}}ctx.restore();}
   objects.forEach(o=>{ctx.save();ctx.globalAlpha=Math.max(.1,Math.min(1,Number(o.opacity??100)/100));if(o.type==='image'){if(o.img&&o.img.complete){const preset={none:'',vivid:' saturate(1.45) contrast(1.08)',warm:' sepia(.22) saturate(1.25)',cool:' hue-rotate(12deg) saturate(1.1)',mono:' grayscale(1)',vintage:' sepia(.42) contrast(.92)',dramatic:' contrast(1.35) saturate(1.2)',cinematic:' contrast(1.18) saturate(.82)'}[o.filterPreset||'none']||'';ctx.filter=`brightness(${o.brightness||100}%) contrast(${o.contrast||100}%) saturate(${o.saturation??100}%) blur(${Math.max(Number(o.blur||0),o.wallpaper?Number(fx.bgBlur||0):0)}px)${preset}`;if(o.flipX){ctx.translate(o.x+o.w/2,0);ctx.scale(-1,1);ctx.translate(-(o.x+o.w/2),0);}ctx.drawImage(o.img,o.x,o.y,o.w,o.h);ctx.filter='none';}}
-   else if(o.type==='text'){ctx.translate(o.x,o.y);ctx.rotate((o.rotation||0)*Math.PI/180);ctx.fillStyle=o.color;ctx.font=`${o.weight||700} ${o.size}px "${o.font||'Inter'}",Arial,sans-serif`;ctx.textBaseline='middle';ctx.textAlign=o.align||'left';ctx.fillText(o.text,0,0);}
+   else if(o.type==='text'){ctx.translate(o.x,o.y);ctx.rotate((o.rotation||0)*Math.PI/180);ctx.font=`${o.weight||700} ${o.size}px "${o.font||'Inter'}",Arial,sans-serif`;ctx.textBaseline='middle';ctx.textAlign=o.align||'left';if(o.shadow){ctx.shadowColor=o.shadowColor||'#000000';ctx.shadowBlur=Number(o.shadowBlur||12);ctx.shadowOffsetX=Number(o.shadowX||2);ctx.shadowOffsetY=Number(o.shadowY||3);}if(o.outlineWidth>0){ctx.lineWidth=Number(o.outlineWidth)*2;ctx.strokeStyle=o.outlineColor||'#000000';ctx.lineJoin='round';ctx.strokeText(o.text,0,0);}ctx.fillStyle=o.color;ctx.fillText(o.text,0,0);ctx.shadowColor='transparent';ctx.shadowBlur=0;}
    else if(o.type==='rect'){ctx.translate(o.x+o.w/2,o.y+o.h/2);ctx.rotate((o.rotation||0)*Math.PI/180);ctx.fillStyle=o.color;ctx.fillRect(-o.w/2,-o.h/2,o.w,o.h);}
    else if(o.type==='ellipse'){ctx.translate(o.x+o.w/2,o.y+o.h/2);ctx.rotate((o.rotation||0)*Math.PI/180);ctx.fillStyle=o.color;ctx.beginPath();ctx.ellipse(0,0,Math.abs(o.w/2),Math.abs(o.h/2),0,0,Math.PI*2);ctx.fill();}
    else if(o.type==='triangle'){ctx.translate(o.x+o.w/2,o.y+o.h/2);ctx.rotate((o.rotation||0)*Math.PI/180);ctx.fillStyle=o.color;ctx.beginPath();ctx.moveTo(0,-o.h/2);ctx.lineTo(o.w/2,o.h/2);ctx.lineTo(-o.w/2,o.h/2);ctx.closePath();ctx.fill();}
@@ -2271,7 +2276,7 @@ bindProfileVideoActions();
    else if(o.type==='path'){ctx.strokeStyle=o.color;ctx.lineWidth=o.size;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();o.points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke();}
    ctx.restore();});
   drawSelection();
-  if(fx.autosave){clearTimeout(window.__mfStudioAutoSaveTimer);window.__mfStudioAutoSaveTimer=setTimeout(()=>{try{const serial=objects.map(o=>{const c={...o,img:undefined};if(o.type==='image')c.src=o.src||'';return c;});localStorage.setItem('meetfeedCreativeStudioProject',JSON.stringify({bg,objects:serial,fx}));}catch(_){ }},650);}
+  if(fx.autosave){clearTimeout(window.__mfStudioAutoSaveTimer);window.__mfStudioAutoSaveTimer=setTimeout(()=>{try{const serial=objects.map(o=>{const c={...o,img:undefined};if(o.type==='image')c.src=o.src||'';return c;});localStorage.setItem('meetfeedCreativeStudioProject',JSON.stringify({bg,bg2,objects:serial,fx}));}catch(_){ }},650);}
  }
  function bounds(o){
   if(o.type==='text'){ctx.save();ctx.font=`${o.weight||700} ${o.size}px "${o.font||'Inter'}",Arial,sans-serif`;const w=ctx.measureText(o.text||'').width;ctx.restore();return{x:o.x,y:o.y-(o.size*.65),w:Math.max(w,30),h:o.size*1.3};}
@@ -2312,7 +2317,7 @@ bindProfileVideoActions();
   if(size)size.value=selected.type==='text'?selected.size:(selected.type==='path'?selected.size:(selected.w||100));
   if(color)color.value=selected.color||'#ffffff';
   if(x)x.value=Math.round(selected.x||0);if(y)y.value=Math.round(selected.y||0);
-  if(rotation)rotation.value=selected.rotation||0;if(opacity)opacity.value=selected.opacity??100;if(font)font.value=selected.font||'Inter';if(weight)weight.value=selected.weight||700;if(brightness)brightness.value=selected.brightness||100;if(contrast)contrast.value=selected.contrast||100;if(saturation)saturation.value=selected.saturation??100;
+  if(rotation)rotation.value=selected.rotation||0;const ow=$('mfProSelOutlineWidth'),oc=$('mfProSelOutlineColor'),sh=$('mfProSelShadow'),sc=$('mfProSelShadowColor'),sb=$('mfProSelShadowBlur'),al=$('mfProSelAlign');if(ow)ow.value=selected.outlineWidth||0;if(oc)oc.value=selected.outlineColor||'#000000';if(sh)sh.checked=!!selected.shadow;if(sc)sc.value=selected.shadowColor||'#000000';if(sb)sb.value=selected.shadowBlur||12;if(al)al.value=selected.align||'left';if(opacity)opacity.value=selected.opacity??100;if(font)font.value=selected.font||'Inter';if(weight)weight.value=selected.weight||700;if(brightness)brightness.value=selected.brightness||100;if(contrast)contrast.value=selected.contrast||100;if(saturation)saturation.value=selected.saturation??100;
  }
  function addText(){const t=$('mfProText')?.value?.trim();if(!t){status('Type your text first');return;}snap();selected={type:'text',text:t,x:canvas.width*.12,y:canvas.height*.5,size:Number($('mfProSize')?.value||90),color:$('mfProColor')?.value||'#ffffff',font:$('mfProFont')?.value||'Inter',weight:700,align:'left',opacity:100,rotation:0};objects.push(selected);redraw();refreshInspector();status('Text added. Tap it on the preview to edit or move it.');}
  function loadWall(url,name,btn){snap();const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{bg='#111827';objects=objects.filter(o=>!o.wallpaper);const scale=Math.max(canvas.width/im.width,canvas.height/im.height);const w=im.width*scale,h=im.height*scale;selected={type:'image',img:im,x:(canvas.width-w)/2,y:(canvas.height-h)/2,w,h,wallpaper:true,src:url};objects.unshift(selected);redraw();document.querySelectorAll('[data-mf-wall]').forEach(x=>{x.classList.remove('selected');x.setAttribute('aria-pressed','false');});btn?.classList.add('selected');btn?.setAttribute('aria-pressed','true');refreshInspector();status(name+' wallpaper applied. Tap it on the preview to move or resize.');};im.onerror=()=>status('Wallpaper could not load. Check your internet connection and try another.');im.src=url;}
@@ -2325,10 +2330,10 @@ bindProfileVideoActions();
   if(selected.type==='text'&&sz)selected.size=Number(sz.value)||90;
   if(selected.type!=='text'&&selected.type!=='path'&&sz){const ratio=(selected.h||1)/(selected.w||1);selected.w=Math.max(24,Number(sz.value)||100);selected.h=selected.w*ratio;}
   if(selected.type==='path'&&sz)selected.size=Number(sz.value)||12;
-  if(col)selected.color=col.value;if(x)selected.x=Number(x.value)||0;if(y)selected.y=Number(y.value)||0;if(rot)selected.rotation=Number(rot.value)||0;if(opacity)selected.opacity=Number(opacity.value)||100;if(font&&selected.type==='text')selected.font=font.value;if(weight&&selected.type==='text')selected.weight=Number(weight.value)||700;if(brightness)selected.brightness=Number(brightness.value)||100;if(contrast)selected.contrast=Number(contrast.value)||100;if(saturation)selected.saturation=Number(saturation.value)||100;
+  if(col)selected.color=col.value;if(x)selected.x=Number(x.value)||0;if(y)selected.y=Number(y.value)||0;if(rot)selected.rotation=Number(rot.value)||0;if(opacity)selected.opacity=Number(opacity.value)||100;if(font&&selected.type==='text')selected.font=font.value;if(weight&&selected.type==='text')selected.weight=Number(weight.value)||700;if(brightness)selected.brightness=Number(brightness.value)||100;if(contrast)selected.contrast=Number(contrast.value)||100;if(saturation)selected.saturation=Number(saturation.value)||100;if(ow)selected.outlineWidth=Number(ow.value)||0;if(oc)selected.outlineColor=oc.value;if(sh)selected.shadow=sh.checked;if(sc)selected.shadowColor=sc.value;if(sb)selected.shadowBlur=Number(sb.value)||0;if(al)selected.align=al.value;
   redraw();
  }
- function saveProject(){try{const serial=objects.map(o=>{const c={...o,img:undefined};if(o.type==='image')c.src=o.src||'';return c;});localStorage.setItem('meetfeedCreativeStudioProject',JSON.stringify({bg,objects:serial,fx}));const n=$('mfProMaintenanceStatus');if(n)n.textContent='Saved on this device.';status('Project saved on this device.');}catch(err){status('Could not save project on this device.');}}
+ function saveProject(){try{const serial=objects.map(o=>{const c={...o,img:undefined};if(o.type==='image')c.src=o.src||'';return c;});localStorage.setItem('meetfeedCreativeStudioProject',JSON.stringify({bg,bg2,objects:serial,fx}));const n=$('mfProMaintenanceStatus');if(n)n.textContent='Saved on this device.';status('Project saved on this device.');}catch(err){status('Could not save project on this device.');}}
  function addSticker(emoji){if(!canvas)return;snap();selected={type:'text',text:emoji,x:canvas.width*.45,y:canvas.height*.48,size:Math.min(canvas.width*.18,150),color:'#ffffff',font:'Arial',weight:700,align:'left',opacity:100,rotation:0,sticker:true};objects.push(selected);redraw();refreshInspector();status('Sticker added. Tap it on the preview to move, resize or rotate.');}
  function applyFilter(name){if(!selected||selected.type!=='image'){status('Select a picture on the live preview before applying a filter.');return;}snap();selected.filterPreset=name;redraw();document.querySelectorAll('[data-mf-filter]').forEach(b=>b.classList.toggle('active',b.dataset.mfFilter===name));status(name==='none'?'Original image restored.':name+' filter applied to selected picture.');}
  document.addEventListener('click',e=>{
@@ -2355,19 +2360,27 @@ bindProfileVideoActions();
   if(a==='export'){try{const link=document.createElement('a');link.download='meetfeed-design.png';link.href=canvas.toDataURL('image/png');link.click();status('PNG export prepared');}catch(err){status('Export failed. A selected wallpaper may block cross-origin export; upload your own image or use a same-origin image.');}}
   if(a==='fit')status('Canvas fitted to preview');
   if(a==='save'){saveProject();}
-  if(a==='restore'){try{const raw=localStorage.getItem('meetfeedCreativeStudioProject');if(!raw)throw new Error('No saved project found on this device.');const data=JSON.parse(raw);bg=data.bg||'#ffffff';fx.bgBlur=data.fx?.bgBlur||0;fx.light=data.fx?.light||'none';fx.lightIntensity=data.fx?.lightIntensity??35;objects=[];selected=null;(data.objects||[]).forEach(o=>{if(o.type==='image'&&o.src){const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{o.img=im;redraw();};im.src=o.src;}objects.push(o);});redraw();refreshInspector();status('Saved project restored.');}catch(err){status(err.message||'Could not restore saved project.');}}
+  if(a==='restore'){try{const raw=localStorage.getItem('meetfeedCreativeStudioProject');if(!raw)throw new Error('No saved project found on this device.');const data=JSON.parse(raw);bg=data.bg||'#ffffff';bg2=data.bg2||'#ed329b';fx.gradient=!!data.fx?.gradient;fx.gradientColor=data.fx?.gradientColor||'#7137f5';fx.gradientAngle=data.fx?.gradientAngle??135;fx.bgBlur=data.fx?.bgBlur||0;fx.light=data.fx?.light||'none';fx.lightIntensity=data.fx?.lightIntensity??35;objects=[];selected=null;(data.objects||[]).forEach(o=>{if(o.type==='image'&&o.src){const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{o.img=im;redraw();};im.src=o.src;}objects.push(o);});redraw();refreshInspector();status('Saved project restored.');}catch(err){status(err.message||'Could not restore saved project.');}}
   if(a==='reset-all'){if(confirm('Reset the entire design and all effects?')){snap();objects=[];selected=null;bg='#ffffff';fx.bgBlur=0;fx.light='none';fx.lightIntensity=35;const b=$('mfProBgColor');if(b)b.value=bg;const bl=$('mfProBgBlur');if(bl)bl.value=0;const li=$('mfProLightIntensity');if(li)li.value=35;redraw();refreshInspector();status('Design and effects reset.');}}
   if(a==='ai'){const endpoint=window.MEETFEED_AI_ENDPOINT,prompt=$('mfProPrompt')?.value?.trim(),n=$('mfProAIStatus');if(!prompt){if(n)n.textContent='Enter a description first.';return;}if(!endpoint){if(n)n.textContent='AI is ready for connection, but no secure Meetfeed AI endpoint is configured yet. No generation request was sent.';return;}if(n)n.textContent='Sending your prompt to Meetfeed AI…';fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'creative.generate',type:'image',prompt,style:$('mfProStyle')?.value||'Photorealistic',aspectRatio:'1:1',userId:window.meetfeedAuth?.currentUser?.uid||''})}).then(r=>r.json().then(d=>({ok:r.ok,d}))).then(({ok,d})=>{if(!ok)throw new Error(d.error||d.message||'AI request failed');const url=d.url||d.imageUrl||d.output?.url;if(!url)throw new Error('AI response did not include an image URL.');const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{snap();selected={type:'image',img:im,x:0,y:0,w:canvas.width,h:canvas.height,src:url};objects.push(selected);redraw();refreshInspector();};im.src=url;if(n)n.textContent='AI image received and added to canvas.';}).catch(err=>{if(n)n.textContent=err.message||'AI request failed. Check the secure Worker endpoint.';});}
+  if(a==='export-jpg'){try{const link=document.createElement('a');link.download='meetfeed-design.jpg';link.href=canvas.toDataURL('image/jpeg',.94);link.click();status('JPG export prepared.');}catch(err){status('JPG export failed. Try using uploaded images or wallpaper assets that allow export.');}}
+  if(a==='export-pdf'){try{const url=canvas.toDataURL('image/png');const w=window.open('','_blank');if(!w){status('Allow pop-ups to create a PDF.');return;}w.document.write('<!doctype html><html><head><title>Meetfeed Design</title><style>@page{size:auto;margin:8mm}body{margin:0;display:grid;place-items:center}img{max-width:100%;max-height:95vh;object-fit:contain}</style></head><body><img src="'+url+'" onload="setTimeout(()=>window.print(),250)"></body></html>');w.document.close();status('Print dialog opened. Choose Save as PDF.');}catch(err){status('PDF export could not be opened.');}}
+  if(a==='project-backup'){try{const serial=objects.map(o=>{const c={...o,img:undefined};if(o.type==='image')c.src=o.src||'';return c;});const blob=new Blob([JSON.stringify({version:1,bg,bg2,objects:serial,fx},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='meetfeed-project-backup.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1500);status('Editable project backup downloaded.');}catch(err){status('Could not create project backup.');}}
+  if(a==='project-import'){$('mfProProjectImport')?.click();}
   if(a==='duplicate')duplicate();if(a==='delete-selected')removeSelected();
  });
- document.addEventListener('input',e=>{if(['mfProSelText','mfProSelSize','mfProSelColor','mfProSelX','mfProSelY','mfProSelRotation','mfProSelOpacity','mfProSelFont','mfProSelWeight','mfProSelBrightness','mfProSelContrast','mfProSelSaturation'].includes(e.target.id))updateSelected();if(e.target.id==='mfProWallpaperSearch'){const q=e.target.value.toLowerCase();document.querySelectorAll('[data-mf-wall]').forEach(b=>b.hidden=!((b.dataset.mfName||'').toLowerCase().includes(q)));}
+ document.addEventListener('input',e=>{if(['mfProSelText','mfProSelSize','mfProSelColor','mfProSelX','mfProSelY','mfProSelRotation','mfProSelOpacity','mfProSelFont','mfProSelWeight','mfProSelBrightness','mfProSelContrast','mfProSelSaturation','mfProSelOutlineWidth','mfProSelOutlineColor','mfProSelShadow','mfProSelShadowColor','mfProSelShadowBlur','mfProSelAlign'].includes(e.target.id))updateSelected();if(e.target.id==='mfProWallpaperSearch'){const q=e.target.value.toLowerCase();document.querySelectorAll('[data-mf-wall]').forEach(b=>b.hidden=!((b.dataset.mfName||'').toLowerCase().includes(q)));}
   if(e.target.id==='mfProBgBlur'){fx.bgBlur=Number(e.target.value)||0;const out=$('mfProBgBlurValue');if(out)out.textContent=fx.bgBlur+' px';redraw();}
   if(e.target.id==='mfProLightIntensity'){fx.lightIntensity=Number(e.target.value)||0;redraw();}});
  document.addEventListener('change',e=>{
+  if(e.target.id==='mfProProjectImport'){const f=e.target.files?.[0];if(!f)return;const reader=new FileReader();reader.onload=()=>{try{const d=JSON.parse(reader.result);if(!Array.isArray(d.objects))throw new Error('Invalid project backup');snap();bg=d.bg||'#ffffff';bg2=d.bg2||'#ed329b';Object.assign(fx,d.fx||{});objects=[];selected=null;(d.objects||[]).forEach(o=>{if(o.type==='image'&&o.src){const im=new Image();im.onload=()=>{o.img=im;redraw();};im.src=o.src;}objects.push(o);});redraw();refreshInspector();status('Project backup imported.');}catch(err){status(err.message||'Could not import project.');}};reader.readAsText(f);return;}
   if(e.target.id==='mfProUpload'){const f=e.target.files?.[0];if(!f)return;const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{init();snap();const scale=Math.min(canvas.width*.8/im.width,canvas.height*.8/im.height);selected={type:'image',img:im,x:(canvas.width-im.width*scale)/2,y:(canvas.height-im.height*scale)/2,w:im.width*scale,h:im.height*scale,src:u};objects.push(selected);redraw();refreshInspector();status('Photo added. Tap it on the preview to move or resize.');};im.src=u;}
   if(e.target.id==='mfProBg'){init();snap();bg=e.target.value;redraw();}
   if(e.target.id==='mfProBgColor'){init();snap();bg=e.target.value;const old=$('mfProBg');if(old)old.value=bg;redraw();status('Canvas background colour changed.');}
   if(e.target.id==='mfProAutosave'){fx.autosave=e.target.checked;status(fx.autosave?'Auto-save enabled.':'Auto-save disabled.');}
+  if(e.target.id==='mfProGradientColor'){bg2=e.target.value;fx.gradientColor=bg2;redraw();}
+  if(e.target.id==='mfProGradientAngle'){fx.gradientAngle=Number(e.target.value)||0;const o=$('mfProGradientAngleValue');if(o)o.textContent=fx.gradientAngle+'°';redraw();}
+  if(e.target.id==='mfProGradientToggle'){fx.gradient=e.target.checked;redraw();status(fx.gradient?'Gradient background enabled.':'Solid background enabled.');}
   if(e.target.id==='mfProBackgroundUpload'){const f=e.target.files?.[0];if(!f)return;const url=URL.createObjectURL(f),im=new Image();im.onload=()=>{snap();objects=objects.filter(o=>!o.wallpaper);const scale=Math.max(canvas.width/im.width,canvas.height/im.height);const w=im.width*scale,h=im.height*scale;selected={type:'image',img:im,x:(canvas.width-w)/2,y:(canvas.height-h)/2,w,h,wallpaper:true,src:url,brightness:100,contrast:100,saturation:100};objects.unshift(selected);redraw();refreshInspector();status('New background applied. Select it to edit or blur it.');};im.src=url;}
   if(e.target.id==='mfProRatio'){init();snap();const [w,h]=e.target.value.split(',').map(Number);canvas.width=w;canvas.height=h;redraw();refreshInspector();}
  });
@@ -2460,6 +2473,31 @@ bindProfileVideoActions();
 @media(max-width:900px){.mf-pro-effect-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.mf-pro-effect-grid{grid-template-columns:1fr}.mf-pro-stickers{grid-template-columns:repeat(8,minmax(0,1fr))}.mf-pro-effect-card{padding:10px}}
 </style>
+
+
+<style id="mfProStudioV65FinalPolish">
+/* V65: stable viewport preview. The preview stays visible while the lower editor panels scroll. */
+.mf-creative-studio .mf-pro-stage{position:fixed!important;top:84px!important;left:246px!important;right:20px!important;width:auto!important;max-width:1180px!important;margin:0 auto!important;z-index:12000!important;box-sizing:border-box!important;box-shadow:0 12px 34px rgba(0,0,0,.48)!important;}
+.mf-creative-studio .mf-pro-canvas-wrap{height:clamp(180px,34vh,390px)!important;}
+.mf-creative-studio .mf-pro-canvas-wrap canvas{max-height:100%!important;max-width:100%!important;}
+.mf-creative-studio .mf-pro-lower{padding-top:470px;}
+.mf-creative-studio .mf-pro-effect-grid{grid-template-columns:repeat(3,minmax(0,1fr));}
+.mf-creative-studio .mf-pro-effect-card button{min-height:36px;}
+@media(max-width:760px){
+ .mf-creative-studio .mf-pro-stage{top:58px!important;left:8px!important;right:8px!important;width:auto!important;max-width:none!important;padding:6px!important;}
+ .mf-creative-studio .mf-pro-canvas-wrap{height:clamp(155px,29vh,245px)!important;}
+ .mf-creative-studio .mf-pro-lower{padding-top:315px;}
+ .mf-creative-studio .mf-pro-effect-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+ .mf-creative-studio .mf-pro-actions{gap:4px!important;}
+}
+@media(max-width:380px){.mf-creative-studio .mf-pro-proj,.mf-creative-studio .mf-pro-actions button{font-size:10px!important;padding:6px!important}.mf-creative-studio .mf-pro-effect-grid{grid-template-columns:1fr;}}
+</style>
+<script id="mfProStudioV65FixedPreviewRuntime">
+(function(){
+ function apply(){const root=document.querySelector('.mf-creative-studio');if(!root)return;const stage=root.querySelector('.mf-pro-stage'),lower=root.querySelector('.mf-pro-lower');if(!stage||!lower)return;const mobile=window.matchMedia('(max-width:760px)').matches;const top=mobile?58:84;const h=Math.ceil(stage.getBoundingClientRect().height||220);lower.style.paddingTop=(h+22)+'px';stage.style.top=top+'px';}
+ document.addEventListener('DOMContentLoaded',apply);window.addEventListener('resize',apply,{passive:true});window.addEventListener('scroll',apply,{passive:true});const mo=new MutationObserver(()=>apply());mo.observe(document.documentElement,{childList:true,subtree:true});setTimeout(apply,300);setTimeout(apply,1000);setTimeout(apply,2200);
+})();
+</script>
 
 </body>
 </html>
