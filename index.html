@@ -1330,13 +1330,23 @@ case"creative-studio":{html=`<section class="page mf-creative-studio mf-pro-stud
  <button data-mf-wall="https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=1400&sat=-70" data-mf-name="Dark sunrise" data-mf-cat="dark"><img src="https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=360&h=220&fit=crop&sat=-70" alt="Dark sunrise"><b>Dark sunrise</b></button>
 
  </div></section>
- <aside class="mf-pro-inspector"><div class="mf-pro-heading"><div><b>DESIGN TOOLS</b><small>Fine-tune your canvas</small></div></div><label>Text content<input id="mfProText" placeholder="Your message"></label><div class="mf-pro-two"><label>Font size<input id="mfProSize" type="number" min="12" max="240" value="90"></label><label>Text colour<input id="mfProColor" type="color" value="#ffffff"></label></div><label>Font family<select id="mfProFont"><option>Inter</option><option>Georgia</option><option>Arial</option><option>Impact</option><option>Trebuchet MS</option></select></label><label>Brush size <input id="mfProBrush" type="range" min="2" max="80" value="12"></label><label>Canvas background<select id="mfProBg"><option value="#ffffff">White</option><option value="#070711">Midnight</option><option value="#111827">Slate</option><option value="#7137f5">Purple</option><option value="#ed329b">Rose</option></select></label><div class="mf-pro-two"><button data-mf-action="addtext">Add text</button><button data-mf-action="shape">Add shape</button></div><div class="mf-pro-ai"><b>✦ AI CREATIVE</b><small>Describe the image you want to create</small><textarea id="mfProPrompt" placeholder="A calm mountain lake at sunrise, cinematic light…"></textarea><label>Style<select id="mfProStyle"><option>Photorealistic</option><option>Digital art</option><option>3D render</option><option>Watercolor</option><option>Editorial</option></select></label><button class="mf-pro-export" data-mf-action="ai">✦ Generate with AI</button><small id="mfProAIStatus">AI generation requires a connected, secure Meetfeed AI endpoint.</small></div>
+ <aside class="mf-pro-inspector"><div class="mf-pro-heading"><div><b>DESIGN TOOLS</b><small>Fine-tune your canvas</small></div></div><label>Text content<input id="mfProText" placeholder="Your message"></label><div class="mf-pro-two"><label>Font size<input id="mfProSize" type="number" min="12" max="240" value="90"></label><label>Text colour<input id="mfProColor" type="color" value="#ffffff"></label></div><label>Font family<select id="mfProFont"><option>Inter</option><option>Georgia</option><option>Arial</option><option>Impact</option><option>Trebuchet MS</option></select></label><label>Brush size <input id="mfProBrush" type="range" min="2" max="80" value="12"></label><label>Canvas background<select id="mfProBg"><option value="#ffffff">White</option><option value="#070711">Midnight</option><option value="#111827">Slate</option><option value="#7137f5">Purple</option><option value="#ed329b">Rose</option></select></label><div class="mf-pro-two"><button data-mf-action="addtext">Add text</button><button data-mf-action="shape">Add rectangle</button></div>
+ <div class="mf-pro-two"><button data-mf-action="ellipse">Add circle</button><button data-mf-action="triangle">Add triangle</button></div>
+ <div class="mf-pro-two"><button data-mf-action="line">Add line</button><button data-mf-action="flip">Flip selected image</button></div><div class="mf-pro-ai"><b>✦ AI CREATIVE</b><small>Describe the image you want to create</small><textarea id="mfProPrompt" placeholder="A calm mountain lake at sunrise, cinematic light…"></textarea><label>Style<select id="mfProStyle"><option>Photorealistic</option><option>Digital art</option><option>3D render</option><option>Watercolor</option><option>Editorial</option></select></label><button class="mf-pro-export" data-mf-action="ai">✦ Generate with AI</button><small id="mfProAIStatus">AI generation requires a connected, secure Meetfeed AI endpoint.</small></div>
  <div class="mf-pro-selection" id="mfProSelectionPanel" hidden><b>SELECTED ELEMENT</b><small>Tap any item on the live preview to edit it.</small>
  <label>Text<input id="mfProSelText" placeholder="Selected text"></label>
  <div class="mf-pro-two"><label>Size / width<input id="mfProSelSize" type="number" min="12" max="3000"></label><label>Colour<input id="mfProSelColor" type="color" value="#ffffff"></label></div>
  <div class="mf-pro-two"><label>Position X<input id="mfProSelX" type="number"></label><label>Position Y<input id="mfProSelY" type="number"></label></div>
  <label>Rotation <input id="mfProSelRotation" type="range" min="-180" max="180" value="0"></label>
- <div class="mf-pro-two"><button data-mf-action="duplicate">Duplicate</button><button data-mf-action="delete-selected">Delete selected</button></div>
+ <label>Opacity <input id="mfProSelOpacity" type="range" min="10" max="100" value="100"></label>
+ <label>Font family<select id="mfProSelFont"><option>Inter</option><option>Arial</option><option>Georgia</option><option>Impact</option><option>Trebuchet MS</option><option>Times New Roman</option><option>Verdana</option></select></label>
+ <label>Font weight<select id="mfProSelWeight"><option value="400">Regular</option><option value="600">Semi-bold</option><option value="700" selected>Bold</option><option value="900">Extra bold</option></select></label>
+ <label>Image brightness <input id="mfProSelBrightness" type="range" min="50" max="160" value="100"></label>
+ <label>Image contrast <input id="mfProSelContrast" type="range" min="50" max="160" value="100"></label>
+ <label>Image saturation <input id="mfProSelSaturation" type="range" min="0" max="200" value="100"></label>
+ <div class="mf-pro-two"><button data-mf-action="flip">Flip image</button><button data-mf-action="duplicate">Duplicate</button></div>
+ <div class="mf-pro-two"><button data-mf-action="send-back">Send backward</button><button data-mf-action="bring-front">Bring forward</button></div>
+ <div class="mf-pro-two"><button data-mf-action="delete-selected">Delete selected</button><button data-mf-action="deselect">Deselect</button></div>
  </div></aside></div>
  <input type="file" id="mfProUpload" accept="image/*" hidden>
 </div></section>`;break;}
@@ -2219,9 +2229,12 @@ bindProfileVideoActions();
  function redraw(){
   if(!canvas||!ctx)return;
   ctx.clearRect(0,0,canvas.width,canvas.height);ctx.fillStyle=bg;ctx.fillRect(0,0,canvas.width,canvas.height);
-  objects.forEach(o=>{ctx.save();if(o.type==='image'){if(o.img&&o.img.complete)ctx.drawImage(o.img,o.x,o.y,o.w,o.h);}
-   else if(o.type==='text'){ctx.translate(o.x,o.y);ctx.rotate((o.rotation||0)*Math.PI/180);ctx.fillStyle=o.color;ctx.font=`${o.weight||700} ${o.size}px "${o.font||'Inter'}",Arial,sans-serif`;ctx.textBaseline='middle';ctx.fillText(o.text,0,0);}
+  objects.forEach(o=>{ctx.save();ctx.globalAlpha=Math.max(.1,Math.min(1,Number(o.opacity??100)/100));if(o.type==='image'){if(o.img&&o.img.complete){ctx.filter=`brightness(${o.brightness||100}%) contrast(${o.contrast||100}%) saturate(${o.saturation??100}%)`;if(o.flipX){ctx.translate(o.x+o.w/2,0);ctx.scale(-1,1);ctx.translate(-(o.x+o.w/2),0);}ctx.drawImage(o.img,o.x,o.y,o.w,o.h);ctx.filter='none';}}
+   else if(o.type==='text'){ctx.translate(o.x,o.y);ctx.rotate((o.rotation||0)*Math.PI/180);ctx.fillStyle=o.color;ctx.font=`${o.weight||700} ${o.size}px "${o.font||'Inter'}",Arial,sans-serif`;ctx.textBaseline='middle';ctx.textAlign=o.align||'left';ctx.fillText(o.text,0,0);}
    else if(o.type==='rect'){ctx.translate(o.x+o.w/2,o.y+o.h/2);ctx.rotate((o.rotation||0)*Math.PI/180);ctx.fillStyle=o.color;ctx.fillRect(-o.w/2,-o.h/2,o.w,o.h);}
+   else if(o.type==='ellipse'){ctx.translate(o.x+o.w/2,o.y+o.h/2);ctx.rotate((o.rotation||0)*Math.PI/180);ctx.fillStyle=o.color;ctx.beginPath();ctx.ellipse(0,0,Math.abs(o.w/2),Math.abs(o.h/2),0,0,Math.PI*2);ctx.fill();}
+   else if(o.type==='triangle'){ctx.translate(o.x+o.w/2,o.y+o.h/2);ctx.rotate((o.rotation||0)*Math.PI/180);ctx.fillStyle=o.color;ctx.beginPath();ctx.moveTo(0,-o.h/2);ctx.lineTo(o.w/2,o.h/2);ctx.lineTo(-o.w/2,o.h/2);ctx.closePath();ctx.fill();}
+   else if(o.type==='line'){ctx.strokeStyle=o.color;ctx.lineWidth=o.lineWidth||10;ctx.beginPath();ctx.moveTo(o.x,o.y);ctx.lineTo(o.x+o.w,o.y+o.h);ctx.stroke();}
    else if(o.type==='path'){ctx.strokeStyle=o.color;ctx.lineWidth=o.size;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();o.points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke();}
    ctx.restore();});
   drawSelection();
@@ -2260,25 +2273,25 @@ bindProfileVideoActions();
  function refreshInspector(){
   const panel=$('mfProSelectionPanel');if(!panel)return;panel.hidden=!selected;
   if(!selected)return;
-  const text=$('mfProSelText'),size=$('mfProSelSize'),color=$('mfProSelColor'),x=$('mfProSelX'),y=$('mfProSelY'),rotation=$('mfProSelRotation');
+  const text=$('mfProSelText'),size=$('mfProSelSize'),color=$('mfProSelColor'),x=$('mfProSelX'),y=$('mfProSelY'),rotation=$('mfProSelRotation'),opacity=$('mfProSelOpacity'),font=$('mfProSelFont'),weight=$('mfProSelWeight'),brightness=$('mfProSelBrightness'),contrast=$('mfProSelContrast'),saturation=$('mfProSelSaturation');
   if(text){text.value=selected.type==='text'?selected.text:'';text.disabled=selected.type!=='text';}
   if(size)size.value=selected.type==='text'?selected.size:(selected.type==='path'?selected.size:(selected.w||100));
   if(color)color.value=selected.color||'#ffffff';
   if(x)x.value=Math.round(selected.x||0);if(y)y.value=Math.round(selected.y||0);
-  if(rotation)rotation.value=selected.rotation||0;
+  if(rotation)rotation.value=selected.rotation||0;if(opacity)opacity.value=selected.opacity??100;if(font)font.value=selected.font||'Inter';if(weight)weight.value=selected.weight||700;if(brightness)brightness.value=selected.brightness||100;if(contrast)contrast.value=selected.contrast||100;if(saturation)saturation.value=selected.saturation??100;
  }
- function addText(){const t=$('mfProText')?.value?.trim();if(!t){status('Type your text first');return;}snap();selected={type:'text',text:t,x:canvas.width*.12,y:canvas.height*.5,size:Number($('mfProSize')?.value||90),color:$('mfProColor')?.value||'#ffffff',font:$('mfProFont')?.value||'Inter',rotation:0};objects.push(selected);redraw();refreshInspector();status('Text added. Tap it on the preview to edit or move it.');}
+ function addText(){const t=$('mfProText')?.value?.trim();if(!t){status('Type your text first');return;}snap();selected={type:'text',text:t,x:canvas.width*.12,y:canvas.height*.5,size:Number($('mfProSize')?.value||90),color:$('mfProColor')?.value||'#ffffff',font:$('mfProFont')?.value||'Inter',weight:700,align:'left',opacity:100,rotation:0};objects.push(selected);redraw();refreshInspector();status('Text added. Tap it on the preview to edit or move it.');}
  function loadWall(url,name,btn){snap();const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{bg='#111827';objects=objects.filter(o=>!o.wallpaper);const scale=Math.max(canvas.width/im.width,canvas.height/im.height);const w=im.width*scale,h=im.height*scale;selected={type:'image',img:im,x:(canvas.width-w)/2,y:(canvas.height-h)/2,w,h,wallpaper:true,src:url};objects.unshift(selected);redraw();document.querySelectorAll('[data-mf-wall]').forEach(x=>{x.classList.remove('selected');x.setAttribute('aria-pressed','false');});btn?.classList.add('selected');btn?.setAttribute('aria-pressed','true');refreshInspector();status(name+' wallpaper applied. Tap it on the preview to move or resize.');};im.onerror=()=>status('Wallpaper could not load. Check your internet connection and try another.');im.src=url;}
  function duplicate(){if(!selected)return;snap();const c={...selected,x:(selected.x||0)+35,y:(selected.y||0)+35};if(selected.type==='path')c.points=selected.points.map(p=>({...p,x:p.x+35,y:p.y+35}));objects.push(c);selected=c;redraw();refreshInspector();status('Element duplicated.');}
  function removeSelected(){if(!selected)return;snap();objects=objects.filter(o=>o!==selected);selected=null;redraw();refreshInspector();status('Selected element removed.');}
  function updateSelected(){
   if(!selected)return;
-  const t=$('mfProSelText'),sz=$('mfProSelSize'),col=$('mfProSelColor'),x=$('mfProSelX'),y=$('mfProSelY'),rot=$('mfProSelRotation');
+  const t=$('mfProSelText'),sz=$('mfProSelSize'),col=$('mfProSelColor'),x=$('mfProSelX'),y=$('mfProSelY'),rot=$('mfProSelRotation'),opacity=$('mfProSelOpacity'),font=$('mfProSelFont'),weight=$('mfProSelWeight'),brightness=$('mfProSelBrightness'),contrast=$('mfProSelContrast'),saturation=$('mfProSelSaturation');
   if(selected.type==='text'&&t)selected.text=t.value;
   if(selected.type==='text'&&sz)selected.size=Number(sz.value)||90;
   if(selected.type!=='text'&&selected.type!=='path'&&sz){const ratio=(selected.h||1)/(selected.w||1);selected.w=Math.max(24,Number(sz.value)||100);selected.h=selected.w*ratio;}
   if(selected.type==='path'&&sz)selected.size=Number(sz.value)||12;
-  if(col)selected.color=col.value;if(x)selected.x=Number(x.value)||0;if(y)selected.y=Number(y.value)||0;if(rot)selected.rotation=Number(rot.value)||0;
+  if(col)selected.color=col.value;if(x)selected.x=Number(x.value)||0;if(y)selected.y=Number(y.value)||0;if(rot)selected.rotation=Number(rot.value)||0;if(opacity)selected.opacity=Number(opacity.value)||100;if(font&&selected.type==='text')selected.font=font.value;if(weight&&selected.type==='text')selected.weight=Number(weight.value)||700;if(brightness)selected.brightness=Number(brightness.value)||100;if(contrast)selected.contrast=Number(contrast.value)||100;if(saturation)selected.saturation=Number(saturation.value)||100;
   redraw();
  }
  document.addEventListener('click',e=>{
@@ -2290,6 +2303,11 @@ bindProfileVideoActions();
   if(a==='upload')$('mfProUpload')?.click();
   if(a==='text'||a==='addtext')addText();
   if(a==='shape'){snap();selected={type:'rect',x:canvas.width*.3,y:canvas.height*.3,w:canvas.width*.4,h:canvas.height*.25,color:$('mfProColor')?.value||'#7137f5',rotation:0};objects.push(selected);redraw();refreshInspector();status('Rectangle added. Tap it on the preview to edit.');}
+  if(a==='ellipse'||a==='triangle'||a==='line'){snap();selected={type:a==='ellipse'?'ellipse':a==='triangle'?'triangle':'line',x:canvas.width*.3,y:canvas.height*.3,w:canvas.width*.35,h:canvas.height*.25,color:$('mfProColor')?.value||'#7137f5',rotation:0,opacity:100};objects.push(selected);redraw();refreshInspector();status((a==='ellipse'?'Circle':a==='triangle'?'Triangle':'Line')+' added. Tap it on the preview to edit.');}
+  if(a==='flip'&&selected&&selected.type==='image'){snap();selected.flipX=!selected.flipX;redraw();status('Image flipped horizontally.');}
+  if(a==='bring-front'&&selected){snap();objects=objects.filter(o=>o!==selected);objects.push(selected);redraw();status('Element brought to front.');}
+  if(a==='send-back'&&selected){snap();objects=objects.filter(o=>o!==selected);objects.unshift(selected);redraw();status('Element moved backward.');}
+  if(a==='deselect'){selected=null;redraw();refreshInspector();status('Selection cleared.');}
   if(a==='clear'){if(confirm('Clear the canvas?')){snap();objects=[];selected=null;bg=$('mfProBg')?.value||'#ffffff';redraw();refreshInspector();status('Canvas cleared');}}
   if(a==='undo'){if(history.length){redo.push(JSON.stringify({objects:objects.map(o=>({...o,img:undefined})),bg}));const s=JSON.parse(history.pop());objects=s.objects;selected=null;bg=s.bg;redraw();refreshInspector();status('Undo complete');}}
   if(a==='redo'){if(redo.length){history.push(JSON.stringify({objects:objects.map(o=>({...o,img:undefined})),bg}));const s=JSON.parse(redo.pop());objects=s.objects;selected=null;bg=s.bg;redraw();refreshInspector();status('Redo complete');}}
@@ -2299,7 +2317,7 @@ bindProfileVideoActions();
   if(a==='ai'){const endpoint=window.MEETFEED_AI_ENDPOINT,prompt=$('mfProPrompt')?.value?.trim(),n=$('mfProAIStatus');if(!prompt){if(n)n.textContent='Enter a description first.';return;}if(!endpoint){if(n)n.textContent='AI is ready for connection, but no secure Meetfeed AI endpoint is configured yet. No generation request was sent.';return;}if(n)n.textContent='Sending your prompt to Meetfeed AI…';fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'creative.generate',type:'image',prompt,style:$('mfProStyle')?.value||'Photorealistic',aspectRatio:'1:1',userId:window.meetfeedAuth?.currentUser?.uid||''})}).then(r=>r.json().then(d=>({ok:r.ok,d}))).then(({ok,d})=>{if(!ok)throw new Error(d.error||d.message||'AI request failed');const url=d.url||d.imageUrl||d.output?.url;if(!url)throw new Error('AI response did not include an image URL.');const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{snap();selected={type:'image',img:im,x:0,y:0,w:canvas.width,h:canvas.height,src:url};objects.push(selected);redraw();refreshInspector();};im.src=url;if(n)n.textContent='AI image received and added to canvas.';}).catch(err=>{if(n)n.textContent=err.message||'AI request failed. Check the secure Worker endpoint.';});}
   if(a==='duplicate')duplicate();if(a==='delete-selected')removeSelected();
  });
- document.addEventListener('input',e=>{if(['mfProSelText','mfProSelSize','mfProSelColor','mfProSelX','mfProSelY','mfProSelRotation'].includes(e.target.id))updateSelected();if(e.target.id==='mfProWallpaperSearch'){const q=e.target.value.toLowerCase();document.querySelectorAll('[data-mf-wall]').forEach(b=>b.hidden=!((b.dataset.mfName||'').toLowerCase().includes(q)));}});
+ document.addEventListener('input',e=>{if(['mfProSelText','mfProSelSize','mfProSelColor','mfProSelX','mfProSelY','mfProSelRotation','mfProSelOpacity','mfProSelFont','mfProSelWeight','mfProSelBrightness','mfProSelContrast','mfProSelSaturation'].includes(e.target.id))updateSelected();if(e.target.id==='mfProWallpaperSearch'){const q=e.target.value.toLowerCase();document.querySelectorAll('[data-mf-wall]').forEach(b=>b.hidden=!((b.dataset.mfName||'').toLowerCase().includes(q)));}});
  document.addEventListener('change',e=>{
   if(e.target.id==='mfProUpload'){const f=e.target.files?.[0];if(!f)return;const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{init();snap();const scale=Math.min(canvas.width*.8/im.width,canvas.height*.8/im.height);selected={type:'image',img:im,x:(canvas.width-im.width*scale)/2,y:(canvas.height-im.height*scale)/2,w:im.width*scale,h:im.height*scale,src:u};objects.push(selected);redraw();refreshInspector();status('Photo added. Tap it on the preview to move or resize.');};im.src=u;}
   if(e.target.id==='mfProBg'){init();snap();bg=e.target.value;redraw();}
@@ -2344,6 +2362,42 @@ bindProfileVideoActions();
  .mf-pro-rail button{padding:8px 1px!important}
 }
 </style>
+
+
+<style id="mfProStudioV63FixedPreview">
+/* V63: true viewport-pinned preview. It no longer relies on sticky inside nested app scroll containers. */
+.mf-creative-studio .mf-pro-stage{position:fixed!important;inset:0 0 auto 0!important;top:0!important;left:0!important;right:0!important;width:100vw!important;max-width:none!important;max-height:none!important;height:auto!important;margin:0!important;z-index:12000!important;border-radius:0 0 13px 13px!important;padding:8px 10px 7px!important;box-shadow:0 12px 32px #000b!important;background:#101722!important;overflow:visible!important;}
+.mf-creative-studio .mf-pro-previewbar{padding-bottom:6px!important;min-height:28px!important}
+.mf-creative-studio .mf-pro-canvas-wrap{height:clamp(150px,31vw,340px)!important;max-height:calc(100dvh - 75px)!important;min-height:145px!important}
+.mf-creative-studio .mf-pro-canvas-wrap canvas{max-width:100%!important;max-height:100%!important;width:auto!important;height:auto!important;object-fit:contain!important}
+.mf-creative-studio .mf-pro-lower{padding-top:clamp(230px,36vw,370px)!important;scroll-margin-top:10px!important}
+.mf-creative-studio .mf-pro-inspector{min-width:0!important}
+.mf-creative-studio .mf-pro-selection label{margin:10px 0!important}
+.mf-creative-studio .mf-pro-selection input[type=range]{accent-color:#a66bff!important}
+@media(max-width:760px){
+ .mf-creative-studio .mf-pro-stage{padding:6px 7px!important}
+ .mf-creative-studio .mf-pro-canvas-wrap{height:clamp(145px,43vw,245px)!important;min-height:140px!important;max-height:38dvh!important}
+ .mf-creative-studio .mf-pro-lower{padding-top:260px!important}
+ .mf-creative-studio .mf-pro-wallpapers{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-height:560px){.mf-creative-studio .mf-pro-canvas-wrap{height:125px!important;min-height:115px!important}.mf-creative-studio .mf-pro-lower{padding-top:205px!important}}
+</style>
+<script id="mfProStudioV63FixedPreviewRuntime">
+(function(){
+ function apply(){
+  const root=document.querySelector('.mf-creative-studio');if(!root)return;
+  const stage=root.querySelector('.mf-pro-stage');if(!stage)return;
+  // A fixed preview must not inherit a transform or overflow clipping from the app's scroll panels.
+  stage.style.position='fixed';stage.style.top='0px';stage.style.left='0px';stage.style.right='0px';stage.style.width='100vw';stage.style.zIndex='12000';
+  const lower=root.querySelector('.mf-pro-lower');if(lower){const h=Math.ceil(stage.getBoundingClientRect().height||240);lower.style.paddingTop=Math.max(window.innerWidth<=760?260:230,h+18)+'px';}
+ }
+ document.addEventListener('DOMContentLoaded',apply);
+ const mo=new MutationObserver(()=>{if(document.querySelector('.mf-creative-studio .mf-pro-stage'))apply();});
+ mo.observe(document.documentElement,{childList:true,subtree:true});
+ window.addEventListener('resize',apply,{passive:true});
+ setTimeout(apply,250);setTimeout(apply,900);setTimeout(apply,1800);
+})();
+</script>
 
 </body>
 </html>
