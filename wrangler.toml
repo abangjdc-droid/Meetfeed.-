@@ -7,3 +7,4 @@ compatibility_date = "2026-12-21"
 binding = "MEETFEED_DB"
 database_name = "meetfeed-database"
 database_id = "52df2fd2-5158-47fd-a22e-e2c6b0b7bcae"
+// Meetfeed deployment trigger
