@@ -1,4 +1,3 @@
-JavaScript
 /**
  * Meetfeed Secure API - Cloudflare Worker
  * Connects the existing D1 database through env.MEETFEED_DB.
