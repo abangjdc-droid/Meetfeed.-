@@ -1,3 +1,4 @@
+JavaScript
 /**
  * Meetfeed Secure API - Cloudflare Worker
  * Connects the existing D1 database through env.MEETFEED_DB.
@@ -529,4 +530,150 @@ async function mfVerifyAndFulfill(env, txRef, transactionId, expectedUid = null)
     env.MEETFEED_DB.prepare(
       `INSERT OR IGNORE INTO mf_ai_credit_ledger (id,user_uid,payment_id,credits)
        SELECT ?,user_uid,id,? FROM mf_payments WHERE id=? AND status='paid'`
-    ).bind(crypto.randomUUID(), item.credits
+    ).bind(crypto.randomUUID(), item.credits, txRef),
+    env.MEETFEED_DB.prepare(
+      "UPDATE mf_payment_events SET processed=1 WHERE event_reference=?"
+    ).bind(eventRef)
+  ]);
+
+  const ledger = await env.MEETFEED_DB.prepare(
+    "SELECT credits FROM mf_ai_credit_ledger WHERE payment_id=?"
+  ).bind(txRef).first();
+
+  return {
+    status:"successful",
+    txRef,
+    credits:Number(ledger?.credits || 0),
+    alreadyProcessed:Number(ledger?.credits || 0) === 0
+  };
+}
+
+async function mfVerifyRoute(request, env) {
+  const claims = await requireUser(request, env);
+  const body = await readJson(request);
+  if (!body.txRef || !body.transactionId) {
+    return json({ ok:false, error:"Missing payment reference or Flutterwave transaction ID." }, 400);
+  }
+  return json(await mfVerifyAndFulfill(env, String(body.txRef), String(body.transactionId), claims.sub));
+}
+
+async function mfWebhook(request, env) {
+  const signature = request.headers.get("verif-hash");
+  if (!env.FLW_WEBHOOK_SECRET_HASH || !signature || signature !== env.FLW_WEBHOOK_SECRET_HASH) {
+    return json({ ok:false, error:"Invalid webhook signature." }, 401);
+  }
+  const body = await readJson(request);
+  const data = body.data || {};
+  if (data.id && data.tx_ref) {
+    try {
+      await mfVerifyAndFulfill(env, String(data.tx_ref), String(data.id));
+    } catch (error) {
+      return json({ received:true, processed:false, message:error.message }, 200);
+    }
+  }
+  return json({ received:true, processed:true });
+}
+
+async function mfPaymentAccount(request, env) {
+  await ensurePaymentSchema(env);
+  const claims = await requireUser(request, env);
+  const [credit, payments, earnings, payouts] = await Promise.all([
+    env.MEETFEED_DB.prepare(
+      "SELECT COALESCE(SUM(credits),0) AS credits FROM mf_ai_credit_ledger WHERE user_uid=?"
+    ).bind(claims.sub).first(),
+    env.MEETFEED_DB.prepare(
+      "SELECT id,amount_minor,currency,status,service_type,created_at,metadata_json FROM mf_payments WHERE user_uid=? ORDER BY created_at DESC LIMIT 50"
+    ).bind(claims.sub).all(),
+    env.MEETFEED_DB.prepare(
+      "SELECT currency,COALESCE(SUM(amount_minor),0) AS total FROM mf_creator_earnings WHERE creator_uid=? AND status='available' GROUP BY currency ORDER BY total DESC LIMIT 1"
+    ).bind(claims.sub).first(),
+    env.MEETFEED_DB.prepare(
+      "SELECT currency,COALESCE(SUM(amount_minor),0) AS total FROM mf_creator_payouts WHERE creator_uid=? AND status IN ('pending','processing') GROUP BY currency ORDER BY total DESC LIMIT 1"
+    ).bind(claims.sub).first()
+  ]);
+
+  const transactions = (payments.results || []).map(row => {
+    let meta = {};
+    try {
+      meta = JSON.parse(row.metadata_json || "{}");
+    } catch {}
+    return {
+      txRef:row.id,
+      sku:meta.sku || row.service_type,
+      title:meta.title || "Meetfeed payment",
+      amount:mfFromMinor(row.amount_minor,row.currency),
+      currency:row.currency,
+      status:row.status,
+      createdAt:row.created_at
+    };
+  });
+
+  const currency = earnings?.currency || payouts?.currency || "NGN";
+  return json({
+    credits:Number(credit?.credits || 0),
+    totalPurchased:Number(credit?.credits || 0),
+    walletBalance:0,
+    pendingBalance:payouts?.currency===currency ? mfFromMinor(payouts.total,currency) : 0,
+    totalEarnings:earnings?.currency===currency ? mfFromMinor(earnings.total,currency) : 0,
+    currency,
+    transactions
+  });
+}
+
+export default {
+  async fetch(request, env) {
+    const cors = corsHeaders(request, env);
+    const url = new URL(request.url);
+    const path = url.pathname.replace(/\/+$/, "") || "/";
+
+    if (request.method === "OPTIONS") {
+      return new Response(null, { status: 204, headers: cors });
+    }
+
+    let response;
+    try {
+      if (request.method === "GET" && (path === "/" || path === "/health")) {
+        response = await health(env);
+      } else if (request.method === "GET" && path === "/v1/payment/account") {
+        response = await mfPaymentAccount(request, env);
+      } else if (request.method === "POST" && path === "/v1/payment/quote") {
+        response = await mfQuote(request, env);
+      } else if (request.method === "POST" && path === "/v1/payment/create") {
+        response = await mfCreateCheckout(request, env);
+      } else if (request.method === "POST" && path === "/v1/payment/verify") {
+        response = await mfVerifyRoute(request, env);
+      } else if (request.method === "POST" && path === "/v1/flutterwave/webhook") {
+        response = await mfWebhook(request, env);
+      } else if (request.method === "GET" && path === "/api/me/finance") {
+        const claims = await requireUser(request, env);
+        response = await userFinance(claims, env);
+      } else if (request.method === "POST" && path === "/api/creator/payouts") {
+        const claims = await requireUser(request, env);
+        response = await requestCreatorPayout(request, claims, env);
+      } else if (request.method === "GET" && path === "/api/admin/finance") {
+        await requireAdmin(request, env);
+        response = await adminSummary(env);
+      } else if (request.method === "POST" && path === "/api/admin/expenses") {
+        await requireAdmin(request, env);
+        response = await addBusinessExpense(request, env);
+      } else {
+        response = json({ ok: false, error: "Route not found." }, 404);
+      }
+    } catch (error) {
+      const status = error.status || (/sign[- ]in|token|session/i.test(error.message || "") ? 401 : 500);
+      response = json({
+        ok: false,
+        error: status === 500 ? "The request could not be completed." : error.message
+      }, status);
+    }
+
+    const headers = new Headers(response.headers);
+    for (const [key, value] of Object.entries(cors)) headers.set(key, value);
+    return new Response(response.body, {
+      status: response.status,
+      statusText: response.statusText,
+      headers
+    });
+  }
+};
+// Meetfeed correct repository deployment
