@@ -522,7 +522,7 @@ export default {
     let response;
     try {
       if (request.method === "GET" && (path === "/" || path === "/health")) {
-        response = await health(env);
+      const status = error.status || (/sign[- ]in|token|session/i.test(error.message || "") ? 401 : 500);
       } else if (request.method === "GET" && path === "/v1/payment/account") {
         response = await mfPaymentAccount(request, env);
       } else if (request.method === "POST" && path === "/v1/payment/quote") {
