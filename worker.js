@@ -355,6 +355,7 @@ const MF_CATALOG = {
 const MF_COUNTRY_CURRENCY = { NG:"NGN", GH:"GHS", KE:"KES", UG:"UGX", RW:"RWF", TZ:"TZS", ZA:"ZAR", MW:"MWK", EG:"EGP", CM:"XAF", SN:"XOF", CI:"XOF", GB:"GBP", US:"USD", FR:"EUR", DE:"EUR", IT:"EUR", ES:"EUR", NL:"EUR", BE:"EUR", IE:"EUR", PT:"EUR" };
 const MF_SUPPORTED_CURRENCIES = new Set(["NGN","USD","EUR","GBP","GHS","XAF","XOF","ZAR","MWK","KES","UGX","RWF","TZS","EGP"]);
 let mfSchemaReady = false;
+
 async function ensurePaymentSchema(env) {
   if (mfSchemaReady) return;
   await env.MEETFEED_DB.batch([
@@ -366,21 +367,35 @@ async function ensurePaymentSchema(env) {
   ]);
   mfSchemaReady = true;
 }
+
 function mfMinorDigits(currency) {
-  try { return new Intl.NumberFormat("en", { style:"currency", currency }).resolvedOptions().maximumFractionDigits; }
-  catch { throw new Error("Unsupported payment currency."); }
+  try {
+    return new Intl.NumberFormat("en", { style:"currency", currency }).resolvedOptions().maximumFractionDigits;
+  } catch {
+    throw new Error("Unsupported payment currency.");
+  }
 }
-function mfToMinor(amount, currency) { return Math.ceil((Number(amount) - 1e-10) * (10 ** mfMinorDigits(currency))); }
-function mfFromMinor(amount, currency) { return Number(amount) / (10 ** mfMinorDigits(currency)); }
+
+function mfToMinor(amount, currency) {
+  return Math.ceil((Number(amount) - 1e-10) * (10 ** mfMinorDigits(currency)));
+}
+
+function mfFromMinor(amount, currency) {
+  return Number(amount) / (10 ** mfMinorDigits(currency));
+}
+
 async function mfFxRate(currency) {
   if (currency === "USD") return 1;
   const response = await fetch("https://open.er-api.com/v6/latest/USD", { cf: { cacheTtl: 900 } });
   if (!response.ok) throw new Error("Currency conversion is temporarily unavailable. Please try again.");
   const data = await response.json();
   const rate = Number(data.rates?.[currency]);
-  if (data.result !== "success" || !Number.isFinite(rate) || rate <= 0) throw new Error(`Currency conversion for ${currency} is unavailable.`);
+  if (data.result !== "success" || !Number.isFinite(rate) || rate <= 0) {
+    throw new Error(`Currency conversion for ${currency} is unavailable.`);
+  }
   return rate;
 }
+
 async function mfFreshPaymentUser(request, env) {
   const claims = await requireUser(request, env);
   const now = Math.floor(Date.now() / 1000);
@@ -396,6 +411,7 @@ async function mfFreshPaymentUser(request, env) {
   }
   return claims;
 }
+
 async function mfQuote(request, env) {
   await requireUser(request, env);
   const body = await readJson(request);
@@ -410,10 +426,13 @@ async function mfQuote(request, env) {
   const amount = Math.ceil((item.usd * rate - 1e-10) * (10 ** mfMinorDigits(currency))) / (10 ** mfMinorDigits(currency));
   return json({ ok:true, sku, title:item.title, usdBase:item.usd, country, suggestedCurrency, currency, amount, fxRate:rate, fxQuotedAt:new Date().toISOString() });
 }
+
 async function mfCreateCheckout(request, env) {
   await ensurePaymentSchema(env);
   const user = await mfFreshPaymentUser(request, env);
-  if (!env.FLW_SECRET_KEY || !env.FLW_SECRET_KEY.startsWith("FLWSECK_TEST-")) throw new Error("Only a Flutterwave TEST secret (FLWSECK_TEST-...) is accepted by this Worker.");
+  if (!env.FLW_SECRET_KEY || !env.FLW_SECRET_KEY.startsWith("FLWSECK_TEST-")) {
+    throw new Error("Only a Flutterwave TEST secret (FLWSECK_TEST-...) is accepted by this Worker.");
+  }
   const body = await readJson(request);
   const sku = String(body.sku || "");
   const item = MF_CATALOG[sku];
@@ -427,142 +446,87 @@ async function mfCreateCheckout(request, env) {
   const amountMinor = mfToMinor(amount, currency);
   const txRef = `MF-${user.sub}-${crypto.randomUUID()}`;
   const metadata = JSON.stringify({ sku, title:item.title, credits:item.credits, usd_base:item.usd, fx_rate:rate, country, mode:"flutterwave_test_until_live_approved" });
+
   await env.MEETFEED_DB.prepare(
     `INSERT INTO mf_payments (id,user_uid,amount_minor,currency,status,provider,provider_reference,service_type,metadata_json)
      VALUES (?,?,?,?,'pending','flutterwave',NULL,?,?)`
   ).bind(txRef, user.sub, amountMinor, currency, item.service, metadata).run();
+
   const returnUrl = (env.APP_RETURN_URL || "https://metfeed-github.pages.dev").replace(/\/$/, "");
   const flw = await fetch("https://api.flutterwave.com/v3/payments", {
-    method:"POST", headers:{ Authorization:`Bearer ${env.FLW_SECRET_KEY}`, "Content-Type":"application/json" },
-    body:JSON.stringify({ tx_ref:txRef, amount, currency, redirect_url:`${returnUrl}/?payment=return`, customer:{ email:user.email, phone_number:user.phone_number }, customizations:{ title:"Meetfeed Payment Center", description:item.title }, meta:{ uid:user.sub, sku, credits:item.credits } })
+    method:"POST",
+    headers:{ Authorization:`Bearer ${env.FLW_SECRET_KEY}`, "Content-Type":"application/json" },
+    body:JSON.stringify({
+      tx_ref:txRef,
+      amount,
+      currency,
+      redirect_url:`${returnUrl}/?payment=return`,
+      customer:{ email:user.email, phone_number:user.phone_number },
+      customizations:{ title:"Meetfeed Payment Center", description:item.title },
+      meta:{ uid:user.sub, sku, credits:item.credits }
+    })
   });
+
   const result = await flw.json().catch(() => ({}));
   if (!flw.ok || result.status !== "success" || !result.data?.link) {
-    await env.MEETFEED_DB.prepare("UPDATE mf_payments SET status='checkout_error', updated_at=CURRENT_TIMESTAMP WHERE id=? AND status='pending'").bind(txRef).run();
+    await env.MEETFEED_DB.prepare(
+      "UPDATE mf_payments SET status='checkout_error', updated_at=CURRENT_TIMESTAMP WHERE id=? AND status='pending'"
+    ).bind(txRef).run();
     return json({ ok:false, error:result.message || "Flutterwave could not create checkout. Check test account currency settings." }, 502);
   }
   return json({ ok:true, checkoutUrl:result.data.link, txRef, amount, currency, usdBase:item.usd, fxRate:rate, title:item.title });
 }
+
 async function mfVerifyAndFulfill(env, txRef, transactionId, expectedUid = null) {
   await ensurePaymentSchema(env);
-  if (!env.FLW_SECRET_KEY || !env.FLW_SECRET_KEY.startsWith("FLWSECK_TEST-")) throw new Error("Only a Flutterwave TEST secret is accepted by this Worker.");
+  if (!env.FLW_SECRET_KEY || !env.FLW_SECRET_KEY.startsWith("FLWSECK_TEST-")) {
+    throw new Error("Only a Flutterwave TEST secret is accepted by this Worker.");
+  }
+
   const payment = await env.MEETFEED_DB.prepare(
     "SELECT id,user_uid,amount_minor,currency,status,provider,service_type,metadata_json FROM mf_payments WHERE id=? LIMIT 1"
   ).bind(txRef).first();
+
   if (!payment) throw new Error("Payment reference was not found.");
-  if (expectedUid && payment.user_uid !== expectedUid) { const e = new Error("This payment does not belong to your account."); e.status = 403; throw e; }
+  if (expectedUid && payment.user_uid !== expectedUid) {
+    const e = new Error("This payment does not belong to your account.");
+    e.status = 403;
+    throw e;
+  }
   if (payment.status === "paid") return { status:"successful", alreadyProcessed:true, txRef };
-  const response = await fetch(`https://api.flutterwave.com/v3/transactions/${encodeURIComponent(String(transactionId))}/verify`, { headers:{ Authorization:`Bearer ${env.FLW_SECRET_KEY}` } });
+
+  const response = await fetch(
+    `https://api.flutterwave.com/v3/transactions/${encodeURIComponent(String(transactionId))}/verify`,
+    { headers:{ Authorization:`Bearer ${env.FLW_SECRET_KEY}` } }
+  );
   const payload = await response.json().catch(() => ({}));
   const tx = payload.data;
   const expectedAmount = mfFromMinor(payment.amount_minor, payment.currency);
+
   if (!response.ok || !tx || tx.status !== "successful" || tx.tx_ref !== txRef || String(tx.currency).toUpperCase() !== payment.currency || Number(tx.amount) < expectedAmount) {
     throw new Error("Flutterwave has not confirmed the expected payment amount and currency. No credits were added.");
   }
+
   const meta = JSON.parse(payment.metadata_json || "{}");
   const item = MF_CATALOG[meta.sku];
-  if (!item || payment.service_type !== "ai_credits" || Number(meta.credits) !== item.credits) throw new Error("This payment has no approved fulfilment rule.");
+  if (!item || payment.service_type !== "ai_credits" || Number(meta.credits) !== item.credits) {
+    throw new Error("This payment has no approved fulfilment rule.");
+  }
+
   const eventRef = `flutterwave:${String(tx.id)}`;
   const eventId = crypto.randomUUID();
+
   // D1 batch is transactional. Unique event_reference and payment_id plus
   // conditional INSERT ensure redirects/webhooks cannot credit twice.
   await env.MEETFEED_DB.batch([
-    env.MEETFEED_DB.prepare(`INSERT OR IGNORE INTO mf_payment_events (id,provider,event_reference,event_type,processed) VALUES (?,'flutterwave',?,'payment_verified',0)`).bind(eventId, eventRef),
-    env.MEETFEED_DB.prepare(`UPDATE mf_payments SET status='paid',provider_reference=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND status!='paid'`).bind(String(tx.id), txRef),
-    env.MEETFEED_DB.prepare(`INSERT OR IGNORE INTO mf_ai_credit_ledger (id,user_uid,payment_id,credits) SELECT ?,user_uid,id,? FROM mf_payments WHERE id=? AND status='paid'`).bind(crypto.randomUUID(), item.credits, txRef),
-    env.MEETFEED_DB.prepare(`UPDATE mf_payment_events SET processed=1 WHERE event_reference=?`).bind(eventRef)
-  ]);
-  const ledger = await env.MEETFEED_DB.prepare("SELECT credits FROM mf_ai_credit_ledger WHERE payment_id=?").bind(txRef).first();
-  return { status:"successful", txRef, credits:Number(ledger?.credits || 0), alreadyProcessed:Number(ledger?.credits || 0) === 0 };
-}
-async function mfVerifyRoute(request, env) {
-  const claims = await requireUser(request, env);
-  const body = await readJson(request);
-  if (!body.txRef || !body.transactionId) return json({ ok:false, error:"Missing payment reference or Flutterwave transaction ID." }, 400);
-  return json(await mfVerifyAndFulfill(env, String(body.txRef), String(body.transactionId), claims.sub));
-}
-async function mfWebhook(request, env) {
-  const signature = request.headers.get("verif-hash");
-  if (!env.FLW_WEBHOOK_SECRET_HASH || !signature || signature !== env.FLW_WEBHOOK_SECRET_HASH) return json({ ok:false, error:"Invalid webhook signature." }, 401);
-  const body = await readJson(request);
-  const data = body.data || {};
-  if (data.id && data.tx_ref) {
-    try { await mfVerifyAndFulfill(env, String(data.tx_ref), String(data.id)); }
-    catch (error) { return json({ received:true, processed:false, message:error.message }, 200); }
-  }
-  return json({ received:true, processed:true });
-}
-async function mfPaymentAccount(request, env) {
-  await ensurePaymentSchema(env);
-  const claims = await requireUser(request, env);
-  const [credit, payments, earnings, payouts] = await Promise.all([
-    env.MEETFEED_DB.prepare("SELECT COALESCE(SUM(credits),0) AS credits FROM mf_ai_credit_ledger WHERE user_uid=?").bind(claims.sub).first(),
-    env.MEETFEED_DB.prepare("SELECT id,amount_minor,currency,status,service_type,created_at,metadata_json FROM mf_payments WHERE user_uid=? ORDER BY created_at DESC LIMIT 50").bind(claims.sub).all(),
-    env.MEETFEED_DB.prepare("SELECT currency,COALESCE(SUM(amount_minor),0) AS total FROM mf_creator_earnings WHERE creator_uid=? AND status='available' GROUP BY currency ORDER BY total DESC LIMIT 1").bind(claims.sub).first(),
-    env.MEETFEED_DB.prepare("SELECT currency,COALESCE(SUM(amount_minor),0) AS total FROM mf_creator_payouts WHERE creator_uid=? AND status IN ('pending','processing') GROUP BY currency ORDER BY total DESC LIMIT 1").bind(claims.sub).first()
-  ]);
-  const transactions = (payments.results || []).map(row => {
-    let meta = {}; try { meta = JSON.parse(row.metadata_json || "{}"); } catch {}
-    return { txRef:row.id, sku:meta.sku || row.service_type, title:meta.title || "Meetfeed payment", amount:mfFromMinor(row.amount_minor,row.currency), currency:row.currency, status:row.status, createdAt:row.created_at };
-  });
-  const currency = earnings?.currency || payouts?.currency || "NGN";
-  return json({ credits:Number(credit?.credits || 0), totalPurchased:Number(credit?.credits || 0), walletBalance:0, pendingBalance:payouts?.currency===currency ? mfFromMinor(payouts.total,currency) : 0, totalEarnings:earnings?.currency===currency ? mfFromMinor(earnings.total,currency) : 0, currency, transactions });
-}
-
-export default {
-  async fetch(request, env) {
-    const cors = corsHeaders(request, env);
-    const url = new URL(request.url);
-    const path = url.pathname.replace(/\/+$/, "") || "/";
-
-    if (request.method === "OPTIONS") {
-      return new Response(null, { status: 204, headers: cors });
-    }
-
-    let response;
-    try {
-      if (request.method === "GET" && (path === "/" || path === "/health")) {
-      const status = error.status || (/sign[- ]in|token|session/i.test(error.message || "") ? 401 : 500);
-      } else if (request.method === "GET" && path === "/v1/payment/account") {
-        response = await mfPaymentAccount(request, env);
-      } else if (request.method === "POST" && path === "/v1/payment/quote") {
-        response = await mfQuote(request, env);
-      } else if (request.method === "POST" && path === "/v1/payment/create") {
-        response = await mfCreateCheckout(request, env);
-      } else if (request.method === "POST" && path === "/v1/payment/verify") {
-        response = await mfVerifyRoute(request, env);
-      } else if (request.method === "POST" && path === "/v1/flutterwave/webhook") {
-        response = await mfWebhook(request, env);
-      } else if (request.method === "GET" && path === "/api/me/finance") {
-        const claims = await requireUser(request, env);
-        response = await userFinance(claims, env);
-      } else if (request.method === "POST" && path === "/api/creator/payouts") {
-        const claims = await requireUser(request, env);
-        response = await requestCreatorPayout(request, claims, env);
-      } else if (request.method === "GET" && path === "/api/admin/finance") {
-        await requireAdmin(request, env);
-        response = await adminSummary(env);
-      } else if (request.method === "POST" && path === "/api/admin/expenses") {
-        await requireAdmin(request, env);
-        response = await addBusinessExpense(request, env);
-      } else {
-        response = json({ ok: false, error: "Route not found." }, 404);
-      }
-    } catch (error) {
-      const status = error.status || (error.message && error.message.includes("sign-in") ? 401 : 500);
-      response = json({
-        ok: false,
-        error: status === 500 ? "The request could not be completed." : error.message
-      }, status);
-    }
-
-    const headers = new Headers(response.headers);
-    for (const [key, value] of Object.entries(cors)) headers.set(key, value);
-    return new Response(response.body, {
-      status: response.status,
-      statusText: response.statusText,
-      headers
-    });
-  }
-};
-// Meetfeed correct repository deployment
+    env.MEETFEED_DB.prepare(
+      `INSERT OR IGNORE INTO mf_payment_events (id,provider,event_reference,event_type,processed)
+       VALUES (?,'flutterwave',?,'payment_verified',0)`
+    ).bind(eventId, eventRef),
+    env.MEETFEED_DB.prepare(
+      "UPDATE mf_payments SET status='paid',provider_reference=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND status!='paid'"
+    ).bind(String(tx.id), txRef),
+    env.MEETFEED_DB.prepare(
+      `INSERT OR IGNORE INTO mf_ai_credit_ledger (id,user_uid,payment_id,credits)
+       SELECT ?,user_uid,id,? FROM mf_payments WHERE id=? AND status='paid'`
+    ).bind(crypto.randomUUID(), item.credits
