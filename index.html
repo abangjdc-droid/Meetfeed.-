@@ -1511,7 +1511,7 @@ case"verification":html=`<section class="page">${pageHead("Account verification"
 case"edit-profile":html=`<section class="page">${pageHead("Edit profile","Update the details shown on your profile.")}<div class="panel"><label>First name</label><input id="editName" class="field" value="${escapeHtml(userName())}"><label>Bio</label><textarea id="editBio" class="composer-input" placeholder="Tell people about yourself">${escapeHtml(state.user?.bio||"")}</textarea><label>Location</label><input id="editLocation" class="field" value="${escapeHtml(state.user?.location||"")}" placeholder="Your city or area"><label>Website</label><input id="editWebsite" class="field" value="${escapeHtml(state.user?.website||"")}" placeholder="https://example.com"><button class="primary" id="saveProfile">Save changes</button></div></section>`;break;
 case"settings":html=`<section class="page">${pageHead("App Settings","Manage your Meetfeed account and app preferences.")}
 <div class="panel"><h2>Appearance</h2><p class="muted">Choose a background picture from your phone gallery or change the app theme.</p><button class="primary" id="chooseBackground">＋ Choose background picture</button>${state.background?`<img class="preview-bg" src="${state.background}" alt="Your selected background"><button class="outline" id="removeBackground" style="margin-top:8px">Remove background</button>`:""}<div class="setting-row"><span>Colour theme</span><select id="mfThemeChoice" class="field" style="max-width:150px"><option value="normal">Normal</option><option value="black">Black</option><option value="white">White</option></select></div><div class="setting-row" style="margin-top:14px"><span>Light appearance</span><input type="checkbox" id="lightModeToggle" ${state.preferences.lightMode?"checked":""}></div><div class="setting-row"><span>Language</span><select id="languageChoice" class="field" style="max-width:180px"><option ${state.preferences.language==="English"?"selected":""}>English</option><option ${state.preferences.language==="French"?"selected":""}>French</option><option ${state.preferences.language==="Hausa"?"selected":""}>Hausa</option><option ${state.preferences.language==="Yoruba"?"selected":""}>Yoruba</option><option ${state.preferences.language==="Igbo"?"selected":""}>Igbo</option></select></div><div class="font-settings"><h3>Font style</h3><p class="muted tiny">Choose how text appears across Meetfeed on this device.</p><label>Font family</label><select class="field" id="fontFamilyChoice"><option value="Arial, sans-serif">Arial</option><option value="Georgia, serif">Serif (Georgia)</option><option value="system-ui, sans-serif">Sans-serif</option><option value="cursive">Cursive handwriting</option><option value="monospace">Monospace</option></select><label>Text size: <b id="fontSizeLabel">100%</b></label><input id="fontSizeChoice" type="range" min="85" max="125" step="5" value="${state.preferences.fontSize||100}"><label>Font weight</label><select class="field" id="fontWeightChoice"><option value="400">Normal</option><option value="600">Semi-bold</option><option value="700">Bold</option></select><div class="setting-row"><span>Italic text</span><input type="checkbox" id="fontItalicChoice" ${state.preferences.fontItalic?"checked":""}></div><div class="font-preview" id="fontPreview">Meetfeed — Connect. Share. Inspire.</div><button class="outline" id="resetFonts">Reset font settings</button></div></div>
-<div class="panel"><h2>Account</h2><div class="setting-row"><span>Personal information</span><button data-page="edit-profile">Manage →</button></div><div class="setting-row"><span>Password & security</span><button id="securityInfo">Manage →</button></div><div class="setting-row"><span>Two-factor authentication</span><input type="checkbox" id="twoFactorToggle" ${state.preferences.twoFactor?"checked":""}></div><div class="setting-row"><span>Login alerts</span><input type="checkbox" id="loginAlertsToggle" ${state.preferences.loginAlerts!==false?"checked":""}></div></div>
+<div class="panel"><h2>Account</h2><div class="setting-row"><span>Personal information</span><button data-page="edit-profile">Manage →</button></div><div class="setting-row"><span>Password & security</span><button id="securityInfo">Manage →</button></div><div class="mf-phone-verify" style="margin-top:16px;padding:15px;border:1px solid var(--line);border-radius:13px;background:var(--panel2)"><h3 style="margin:0 0 6px">Phone number verification</h3><p class="muted tiny" style="margin:0 0 12px">Link and verify your phone number to protect your account and enable Meetfeed AI-credit checkout.</p><p id="mfPhoneCurrentStatus" class="muted tiny">${window.meetfeedAuth?.currentUser?.phoneNumber?"Verified phone: "+escapeHtml(window.meetfeedAuth.currentUser.phoneNumber):"No verified phone number linked yet."}</p><label for="mfPhoneNumber">Phone number with country code</label><input id="mfPhoneNumber" class="field" type="tel" autocomplete="tel" inputmode="tel" placeholder="+2348012345678" value="${escapeHtml(window.meetfeedAuth?.currentUser?.phoneNumber||state.user?.phone||"")}"><button type="button" class="primary" id="mfPhoneSendCode" style="margin-top:10px">Send SMS code</button><div id="mfPhoneCodeArea" hidden style="margin-top:12px"><label for="mfPhoneSmsCode">6-digit SMS verification code</label><input id="mfPhoneSmsCode" class="field" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Enter 6-digit code"><button type="button" class="primary" id="mfPhoneConfirmCode" style="margin-top:10px">Verify and link phone</button></div><div id="mfPhoneRecaptcha"></div><p id="mfPhoneVerifyMessage" class="muted tiny" aria-live="polite" style="margin:10px 0 0"></p></div><div class="setting-row"><span>Two-factor authentication</span><input type="checkbox" id="twoFactorToggle" ${state.preferences.twoFactor?"checked":""}></div><div class="setting-row"><span>Login alerts</span><input type="checkbox" id="loginAlertsToggle" ${state.preferences.loginAlerts!==false?"checked":""}></div></div>
 <div class="panel"><h2>Notifications</h2><div class="setting-row"><span>Push notifications</span><input type="checkbox" id="pushToggle" ${state.preferences.push!==false?"checked":""}></div><div class="setting-row"><span>Email notifications</span><input type="checkbox" id="emailToggle" ${state.preferences.email!==false?"checked":""}></div><div class="setting-row"><span>Likes and comments</span><input type="checkbox" id="activityToggle" ${state.preferences.activity!==false?"checked":""}></div></div>
 <div class="panel"><h2>Privacy & visibility</h2><div class="setting-row"><span>Private account</span><input type="checkbox" id="privateToggle" ${state.preferences.privateAccount?"checked":""}></div><div class="setting-row"><span>Allow message requests</span><input type="checkbox" id="messageRequestsToggle" ${state.preferences.messageRequests!==false?"checked":""}></div><div class="setting-row"><span>Show activity status</span><input type="checkbox" id="activityStatusToggle" ${state.preferences.activityStatus!==false?"checked":""}></div><div class="setting-row"><span>More privacy controls</span><button data-page="privacy">Open →</button></div></div>
 <div class="panel mf-danger-zone"><h2>Delete account</h2><p class="muted">Permanently close your Meetfeed account and request removal of account data. This needs a secure Firebase account-deletion backend before it can be safely activated.</p><button type="button" class="danger" id="mfDeleteAccount">Delete my Meetfeed account</button><p class="muted tiny">This control will not pretend to delete your account until the secure server-side cleanup is connected.</p></div><div class="panel"><h2>Data & support</h2><div class="setting-row"><span>Download a copy of your data</span><button id="downloadData">Download →</button></div><div class="setting-row"><span>Help & Support</span><button data-page="help">Open →</button></div><div class="setting-row"><span>Report a problem</span><button data-page="report">Open →</button></div><div class="setting-row"><span>Log out of Meetfeed</span><button id="settingsLogout" class="danger">Log out</button></div></div></section>`;break;
@@ -2048,6 +2048,8 @@ $("#shareProfile")?.addEventListener("click",shareProfileLink);$("#shareProfile2
 $("#saveProfile")?.addEventListener("click",()=>{state.user.firstName=$("#editName")?.value.trim()||state.user.firstName;state.user.bio=$("#editBio")?.value.trim()||"";state.user.location=$("#editLocation")?.value.trim()||"";state.user.website=$("#editWebsite")?.value.trim()||"";localStorage.setItem("meetfeedUser",JSON.stringify(state.user));localStorage.setItem("meetfeedProfile",JSON.stringify(state.user));publishMeetfeedPublicProfile(state.user).catch(err=>console.warn("Profile discovery sync:",err));toast("Profile updated.");go("profile")});
 $("#requestVerify")?.addEventListener("click",()=>toast("Verification request is a demo. Connect a secure verification provider."));
 $("#securityInfo")?.addEventListener("click",()=>toast("Secure password management will be connected to the authentication service."));
+$("#mfPhoneSendCode")?.addEventListener("click",mfPhoneSendVerificationCode);
+$("#mfPhoneConfirmCode")?.addEventListener("click",mfPhoneConfirmVerificationCode);
 $("#chooseBackground")?.addEventListener("click",()=>$("#backgroundPicker").click());
 const fontFamily=$("#fontFamilyChoice"),fontSize=$("#fontSizeChoice"),fontWeight=$("#fontWeightChoice"),fontItalic=$("#fontItalicChoice");if(fontFamily){fontFamily.value=state.preferences.fontFamily||"Inter, system-ui, sans-serif";if(![...fontFamily.options].some(o=>o.value===fontFamily.value))fontFamily.value="Arial, sans-serif";fontFamily.addEventListener("change",applyFontPreferences)}if(fontSize){fontSize.value=state.preferences.fontSize||100;fontSize.addEventListener("input",()=>{$("#fontSizeLabel").textContent=fontSize.value+"%";applyFontPreferences(false)});fontSize.addEventListener("change",()=>applyFontPreferences(true))}if(fontWeight){fontWeight.value=state.preferences.fontWeight||"400";fontWeight.addEventListener("change",applyFontPreferences)}if(fontItalic)fontItalic.addEventListener("change",applyFontPreferences);if($("#resetFonts"))$("#resetFonts").onclick=()=>{if(fontFamily)fontFamily.value="Arial, sans-serif";if(fontSize)fontSize.value=100;if(fontWeight)fontWeight.value="400";if(fontItalic)fontItalic.checked=false;applyFontPreferences();toast("Font settings reset.");};if($("#fontSizeLabel"))$("#fontSizeLabel").textContent=(state.preferences.fontSize||100)+"%";const themeChoice=$("#mfThemeChoice");if(themeChoice){themeChoice.value=state.preferences.theme||"normal";themeChoice.addEventListener("change",()=>{state.preferences.theme=themeChoice.value;localStorage.setItem("meetfeedPreferences",JSON.stringify(state.preferences));document.documentElement.dataset.mfTheme=themeChoice.value;mfSaveAccountSettings();});}document.documentElement.dataset.mfTheme=state.preferences.theme||"normal";bindPreference("lightModeToggle","lightMode");bindPreference("languageChoice","language");bindPreference("twoFactorToggle","twoFactor");bindPreference("loginAlertsToggle","loginAlerts");bindPreference("pushToggle","push");bindPreference("emailToggle","email");bindPreference("activityToggle","activity");bindPreference("privateToggle","privateAccount");bindPreference("messageRequestsToggle","messageRequests");bindPreference("activityStatusToggle","activityStatus");bindPreference("privacyPrivateToggle","privateAccount");bindPreference("privacyActivityToggle","activityStatus");bindPreference("privacyMessagesToggle","messageRequests");bindPreference("privacy2faToggle","twoFactor");bindPreference("privacyLoginAlertsToggle","loginAlerts");
 $("#lightModeToggle")?.addEventListener("change",e=>document.body.classList.toggle("light-mode",e.target.checked));
@@ -2208,60 +2210,91 @@ window.meetfeedAuth.onAuthStateChanged(user=>{if(user){const saved=JSON.parse(lo
 
   
 /* ===== V43 secure Payment Center connection ===== */
+let mfPhoneVerificationId = null;
+let mfPhoneRecaptchaVerifier = null;
+function mfPhoneVerifyMessage(message, isError=false){
+  const el=document.getElementById("mfPhoneVerifyMessage");
+  if(el){el.textContent=message;el.style.color=isError?"#ff8b9b":"";}
+}
+async function mfPhoneSendVerificationCode(){
+  const user=window.meetfeedAuth?.currentUser;
+  const input=document.getElementById("mfPhoneNumber");
+  const button=document.getElementById("mfPhoneSendCode");
+  const phone=(input?.value||"").trim().replace(/[\s()-]/g,"");
+  if(!user){mfPhoneVerifyMessage("Please sign in to Meetfeed first.",true);return;}
+  if(user.phoneNumber===phone){mfPhoneVerifyMessage("This phone number is already verified on your Meetfeed account.");return;}
+  if(!/^\+[1-9]\d{7,14}$/.test(phone)){mfPhoneVerifyMessage("Enter a valid phone number with country code, for example +2348012345678.",true);return;}
+  if(button){button.disabled=true;button.textContent="Sending SMS…";}
+  try{
+    if(mfPhoneRecaptchaVerifier){try{await mfPhoneRecaptchaVerifier.clear();}catch(_){}mfPhoneRecaptchaVerifier=null;}
+    mfPhoneRecaptchaVerifier=new firebase.auth.RecaptchaVerifier("mfPhoneRecaptcha",{size:"invisible"},window.meetfeedAuth);
+    await mfPhoneRecaptchaVerifier.render();
+    const provider=new firebase.auth.PhoneAuthProvider();
+    mfPhoneVerificationId=await provider.verifyPhoneNumber(phone,mfPhoneRecaptchaVerifier);
+    const area=document.getElementById("mfPhoneCodeArea");if(area)area.hidden=false;
+    mfPhoneVerifyMessage("SMS code sent to "+phone+". Enter the 6-digit code here. Do not share it with anyone.");
+    const code=document.getElementById("mfPhoneSmsCode");code?.focus();
+  }catch(err){
+    console.error("Meetfeed phone SMS verification:",err);
+    let message=err.code==="auth/invalid-phone-number"?"That phone number is invalid. Check the country code.":err.code==="auth/too-many-requests"?"Too many attempts. Please wait before trying again.":err.code==="auth/captcha-check-failed"?"The security check failed. Refresh Meetfeed and try again.":(err.message||"Could not send the SMS code.");
+    mfPhoneVerifyMessage(message,true);
+    if(mfPhoneRecaptchaVerifier){try{await mfPhoneRecaptchaVerifier.clear();}catch(_){}mfPhoneRecaptchaVerifier=null;}
+  }finally{if(button){button.disabled=false;button.textContent="Send SMS code";}}
+}
+async function mfPhoneConfirmVerificationCode(){
+  const user=window.meetfeedAuth?.currentUser;
+  const code=(document.getElementById("mfPhoneSmsCode")?.value||"").trim();
+  const button=document.getElementById("mfPhoneConfirmCode");
+  if(!user){mfPhoneVerifyMessage("Please sign in to Meetfeed first.",true);return;}
+  if(!mfPhoneVerificationId){mfPhoneVerifyMessage("Send an SMS code first.",true);return;}
+  if(!/^\d{6}$/.test(code)){mfPhoneVerifyMessage("Enter the 6-digit code sent to your phone.",true);return;}
+  if(button){button.disabled=true;button.textContent="Verifying…";}
+  try{
+    const credential=firebase.auth.PhoneAuthProvider.credential(mfPhoneVerificationId,code);
+    const hasPhoneProvider=(user.providerData||[]).some(p=>p.providerId==="phone");
+    if(hasPhoneProvider){await user.updatePhoneNumber(credential);}else{await user.linkWithCredential(credential);}
+    await user.reload();
+    const verifiedPhone=window.meetfeedAuth.currentUser?.phoneNumber||user.phoneNumber;
+    const status=document.getElementById("mfPhoneCurrentStatus");if(status)status.textContent="Verified phone: "+verifiedPhone;
+    const input=document.getElementById("mfPhoneNumber");if(input)input.value=verifiedPhone||"";
+    const area=document.getElementById("mfPhoneCodeArea");if(area)area.hidden=true;
+    const codeInput=document.getElementById("mfPhoneSmsCode");if(codeInput)codeInput.value="";
+    mfPhoneVerificationId=null;
+    mfPhoneVerifyMessage("Your phone number is now verified and linked to this Meetfeed account. You can return to Wallet and try Buy 10 AI Credits.");
+    if(mfPhoneRecaptchaVerifier){try{await mfPhoneRecaptchaVerifier.clear();}catch(_){}mfPhoneRecaptchaVerifier=null;}
+  }catch(err){
+    console.error("Meetfeed phone linking failed:",err);
+    const message=err.code==="auth/credential-already-in-use"?"This phone number is already linked to another Firebase account.":err.code==="auth/invalid-verification-code"?"That SMS code is incorrect or expired. Request a new code.":err.code==="auth/requires-recent-login"?"For security, sign out and sign in again, then repeat phone verification.":(err.message||"Phone verification could not be completed.");
+    mfPhoneVerifyMessage(message,true);
+  }finally{if(button){button.disabled=false;button.textContent="Verify and link phone";}}
+}
+
 const MF_PAYMENT_API="https://meetfeed-secure-api.abangjdc.workers.dev";
 async function mfPaymentRequest(path, method = "GET", body = null) {
   const user = window.meetfeedAuth?.currentUser;
-
-  if (!user) {
-    throw new Error("Please sign in to Meetfeed first.");
-  }
-
-  // Refresh the Firebase ID token before contacting the payment Worker.
+  if (!user) throw new Error("Please sign in to Meetfeed first.");
   const token = await user.getIdToken(true);
-
-  const headers = {
-    Authorization: "Bearer " + token
-  };
-
-  const options = {
-    method,
-    mode: "cors",
-    headers
-  };
-
-  // GET requests do not need a JSON Content-Type header.
+  const headers = { Authorization: "Bearer " + token };
+  const options = { method, mode: "cors", headers };
   if (body !== null && body !== undefined) {
     headers["Content-Type"] = "application/json";
     options.body = JSON.stringify(body);
   }
-
   let response;
-
   try {
     response = await fetch(MF_PAYMENT_API + path, options);
   } catch (error) {
-    console.error("Meetfeed payment Worker connection failed:", error);
-    throw new Error(
-      "Cannot connect to Meetfeed payment server. Please check the website connection and Worker CORS settings."
-    );
+    console.error("Meetfeed Worker connection failed:", error);
+    throw new Error("Cannot connect to Meetfeed payment server. Please check the server connection and allowed website address.");
   }
-
   const responseText = await response.text();
   let data = {};
-
-  try {
-    data = responseText ? JSON.parse(responseText) : {};
-  } catch (error) {
-    console.error("Invalid Meetfeed Worker response:", responseText);
+  try { data = responseText ? JSON.parse(responseText) : {}; }
+  catch (error) {
+    console.error("Invalid Worker response:", responseText);
     throw new Error("Meetfeed payment server returned an invalid response.");
   }
-
-  if (!response.ok || data.ok === false) {
-    throw new Error(
-      data.error || "Payment service could not complete this request. Error: " + response.status
-    );
-  }
-
+  if (!response.ok || data.ok === false) throw new Error(data.error || "Payment service could not complete this request. Error: " + response.status);
   return data;
 }
 async function mfPaymentLoadAccount(){
