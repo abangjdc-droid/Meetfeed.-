@@ -2208,12 +2208,61 @@ window.meetfeedAuth.onAuthStateChanged(user=>{if(user){const saved=JSON.parse(lo
 
   
 /* ===== V43 secure Payment Center connection ===== */
-const MF_PAYMENT_API="https://meetfeed-payment-test.onrender.com";
-async function mfPaymentRequest(path,method="GET",body=null){
-  const user=window.meetfeedAuth?.currentUser;if(!user)throw new Error("Please sign in to Meetfeed first.");
-  const token=await user.getIdToken();
-  const response=await fetch(MF_PAYMENT_API+path,{method,headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},...(body?{body:JSON.stringify(body)}:{})});
-  const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||"Payment service could not complete this request.");return data;
+const MF_PAYMENT_API="https://meetfeed-secure-api.abangjdc.workers.dev";
+async function mfPaymentRequest(path, method = "GET", body = null) {
+  const user = window.meetfeedAuth?.currentUser;
+
+  if (!user) {
+    throw new Error("Please sign in to Meetfeed first.");
+  }
+
+  // Refresh the Firebase ID token before contacting the payment Worker.
+  const token = await user.getIdToken(true);
+
+  const headers = {
+    Authorization: "Bearer " + token
+  };
+
+  const options = {
+    method,
+    mode: "cors",
+    headers
+  };
+
+  // GET requests do not need a JSON Content-Type header.
+  if (body !== null && body !== undefined) {
+    headers["Content-Type"] = "application/json";
+    options.body = JSON.stringify(body);
+  }
+
+  let response;
+
+  try {
+    response = await fetch(MF_PAYMENT_API + path, options);
+  } catch (error) {
+    console.error("Meetfeed payment Worker connection failed:", error);
+    throw new Error(
+      "Cannot connect to Meetfeed payment server. Please check the website connection and Worker CORS settings."
+    );
+  }
+
+  const responseText = await response.text();
+  let data = {};
+
+  try {
+    data = responseText ? JSON.parse(responseText) : {};
+  } catch (error) {
+    console.error("Invalid Meetfeed Worker response:", responseText);
+    throw new Error("Meetfeed payment server returned an invalid response.");
+  }
+
+  if (!response.ok || data.ok === false) {
+    throw new Error(
+      data.error || "Payment service could not complete this request. Error: " + response.status
+    );
+  }
+
+  return data;
 }
 async function mfPaymentLoadAccount(){
   const balance=document.getElementById("mfPaymentCreditBalance"),list=document.getElementById("mfPaymentTransactions"),cash=document.getElementById("mfWalletCashBalance");if(!balance&&!list&&!cash)return;
