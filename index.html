@@ -2227,7 +2227,7 @@ async function mfPhoneSendVerificationCode(){
   if(button){button.disabled=true;button.textContent="Sending SMS…";}
   try{
     if(mfPhoneRecaptchaVerifier){try{await mfPhoneRecaptchaVerifier.clear();}catch(_){}mfPhoneRecaptchaVerifier=null;}
-    mfPhoneRecaptchaVerifier=new firebase.auth.RecaptchaVerifier("mfPhoneRecaptcha",{size:"invisible"},window.meetfeedAuth);
+    mfPhoneRecaptchaVerifier=new firebase.auth.RecaptchaVerifier("mfPhoneRecaptcha",{size:"invisible"});
     await mfPhoneRecaptchaVerifier.render();
     const provider=new firebase.auth.PhoneAuthProvider();
     mfPhoneVerificationId=await provider.verifyPhoneNumber(phone,mfPhoneRecaptchaVerifier);
