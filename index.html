@@ -2723,11 +2723,64 @@ bindProfileVideoActions();
  .mf-creative-studio .mf-pro-actions{gap:4px!important;}
 }
 @media(max-width:380px){.mf-creative-studio .mf-pro-proj,.mf-creative-studio .mf-pro-actions button{font-size:10px!important;padding:6px!important}.mf-creative-studio .mf-pro-effect-grid{grid-template-columns:1fr;}}
+
+/* Meetfeed V70: cleaner pages, remove floating overlay panels, stronger typography */
+:root { --mf-type-strong: 750; }
+body, button, input, select, textarea { font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+h1, h2, h3, h4, .page-head, .home-create-title, .section-title,
+.panel-title, .mf-hub-copy b, .wallet-title, .wallet-balance,
+button, .primary, .outline, .text-btn, .nav-item, .bottom-nav button,
+label, .tab, .chip, .badge {
+  font-weight: 700 !important;
+  letter-spacing: -0.025em;
+}
+h1, .page-head h1, .home-create-title { letter-spacing: -0.04em; }
+h2, h3, h4 { letter-spacing: -0.03em; }
+/* Hide/remove full-screen pop-up overlays; normal page content and navigation remain. */
+.mf-media-viewer,
+.mf-home-video-viewer,
+.mf-call-room,
+.mf-photo-lightbox,
+.mf-profile-video-viewer,
+#mfMediaViewer,
+#mfIncomingWebCall,
+#mfProfilePhotoLightbox,
+[aria-modal="true"],
+body > [role="dialog"] {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
 </style>
 <script id="mfProStudioV65FixedPreviewRuntime">
 (function(){
  function apply(){const root=document.querySelector('.mf-creative-studio');if(!root)return;const stage=root.querySelector('.mf-pro-stage'),lower=root.querySelector('.mf-pro-lower');if(!stage||!lower)return;const mobile=window.matchMedia('(max-width:760px)').matches;const top=mobile?58:84;const h=Math.ceil(stage.getBoundingClientRect().height||220);lower.style.paddingTop=(h+22)+'px';stage.style.top=top+'px';}
  document.addEventListener('DOMContentLoaded',apply);window.addEventListener('resize',apply,{passive:true});window.addEventListener('scroll',apply,{passive:true});const mo=new MutationObserver(()=>apply());mo.observe(document.documentElement,{childList:true,subtree:true});setTimeout(apply,300);setTimeout(apply,1000);setTimeout(apply,2200);
+})();
+</script>
+
+
+<script>
+/* Remove overlay panels if a feature attempts to create them dynamically. */
+(function(){
+  const selectors = [
+    '.mf-media-viewer', '.mf-home-video-viewer', '.mf-call-room',
+    '.mf-photo-lightbox', '.mf-profile-video-viewer',
+    '#mfMediaViewer', '#mfIncomingWebCall', '#mfProfilePhotoLightbox'
+  ].join(',');
+  function removeOverlays(root){
+    if (!root || root.nodeType !== 1) return;
+    if (root.matches && root.matches(selectors)) { root.remove(); return; }
+    root.querySelectorAll?.(selectors).forEach(el => el.remove());
+  }
+  document.addEventListener('DOMContentLoaded', function(){
+    removeOverlays(document.body);
+    const observer = new MutationObserver(records => {
+      for (const record of records) for (const node of record.addedNodes) removeOverlays(node);
+    });
+    observer.observe(document.body, {childList:true, subtree:true});
+  }, {once:true});
 })();
 </script>
 
