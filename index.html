@@ -786,6 +786,32 @@ html[data-mf-theme="white"]{--bg:#f5f5f7;--panel:#fff;--panel2:#eeeef2;--line:#d
 @media(max-width:700px){.mf-wallet-top-grid,.mf-wallet-main-grid,.mf-wallet-bottom-grid{grid-template-columns:1fr}.mf-wallet-top-grid{gap:10px}.mf-wallet-balance-card{min-height:165px}.mf-wallet-big-art{font-size:58px;right:14px;top:48px}.mf-wallet-shortcut-strip{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:14px}.mf-wallet-icon{width:52px;height:52px;font-size:24px}.mf-wallet-services-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:13px 4px}.mf-wallet-service-icon{width:48px;height:48px;font-size:22px}.mf-wallet-promo{padding:12px}.mf-wallet-promo>span{font-size:27px}}
 </style>
 
+<style id="mf-v77-repair-layout-media">
+/* Keep the V75 sizing rules inside the document head. */
+.home-feed-list{max-height:none!important;min-height:0!important;overflow:visible!important;scroll-snap-type:none!important;margin:0!important}
+.home-video-card{scroll-snap-align:none!important;scroll-snap-stop:normal!important;margin:12px 0!important}
+.home-video-wrap{height:auto!important;min-height:0!important;max-height:520px!important;aspect-ratio:16/10!important;display:grid!important;place-items:center!important;overflow:hidden!important;border-radius:14px!important}
+.home-feed-video{width:100%!important;height:100%!important;max-height:520px!important;aspect-ratio:auto!important;object-fit:contain!important;background:#050509!important}
+.home-feed-image{width:100%!important;height:auto!important;max-height:520px!important;object-fit:contain!important}
+.post video.post-media,.post img.post-media{max-height:420px!important;width:100%!important;object-fit:contain!important}
+/* Marketplace and Digital Marketing feed cards should occupy normal post proportions. */
+.mf-business-home-post{max-width:100%;margin:10px 0 14px!important;border-radius:14px!important}
+.mf-business-home-post .mf-business-feed-copy{padding:10px 12px!important}
+.mf-business-home-post .mf-business-home-media{display:block;width:100%!important;height:auto!important;max-height:280px!important;object-fit:contain!important;background:#080711}
+.mf-business-home-post h3{font-size:16px!important;margin:5px 0!important}
+.mf-business-home-post p{font-size:13px!important;line-height:1.4!important}
+.mf-business-home-post .mf-business-feed-actions{padding:0 12px 12px!important}
+@media(max-width:650px){
+ .home-video-wrap{max-height:390px!important;aspect-ratio:4/5!important}
+ .home-feed-video{max-height:390px!important}
+ .home-feed-image{max-height:390px!important}
+ .mf-business-home-post .mf-business-home-media{max-height:220px!important}
+ .mf-business-home-post h3{font-size:15px!important}
+ .mf-business-home-post .mf-business-feed-copy{padding:9px 11px!important}
+}
+/* The home video viewer is a working feature, not a decorative popup. */
+.mf-home-video-viewer{display:block!important;visibility:visible!important;pointer-events:auto!important}
+</style>
 </head>
 <body>
 
@@ -2640,74 +2666,7 @@ bindProfileVideoActions();
   if(a==='reset-all'){if(confirm('Reset the entire design and all effects?')){snap();objects=[];selected=null;bg='#ffffff';fx.bgBlur=0;fx.light='none';fx.lightIntensity=35;const b=$('mfProBgColor');if(b)b.value=bg;const bl=$('mfProBgBlur');if(bl)bl.value=0;const li=$('mfProLightIntensity');if(li)li.value=35;redraw();refreshInspector();status('Design and effects reset.');}}
   if(a==='ai'){const endpoint=window.MEETFEED_AI_ENDPOINT,prompt=$('mfProPrompt')?.value?.trim(),n=$('mfProAIStatus');if(!prompt){if(n)n.textContent='Enter a description first.';return;}if(!endpoint){if(n)n.textContent='AI is ready for connection, but no secure Meetfeed AI endpoint is configured yet. No generation request was sent.';return;}if(n)n.textContent='Sending your prompt to Meetfeed AI…';fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'creative.generate',type:'image',prompt,style:$('mfProStyle')?.value||'Photorealistic',aspectRatio:'1:1',userId:window.meetfeedAuth?.currentUser?.uid||''})}).then(r=>r.json().then(d=>({ok:r.ok,d}))).then(({ok,d})=>{if(!ok)throw new Error(d.error||d.message||'AI request failed');const url=d.url||d.imageUrl||d.output?.url;if(!url)throw new Error('AI response did not include an image URL.');const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{snap();selected={type:'image',img:im,x:0,y:0,w:canvas.width,h:canvas.height,src:url};objects.push(selected);redraw();refreshInspector();};im.src=url;if(n)n.textContent='AI image received and added to canvas.';}).catch(err=>{if(n)n.textContent=err.message||'AI request failed. Check the secure Worker endpoint.';});}
   if(a==='export-jpg'){try{const link=document.createElement('a');link.download='meetfeed-design.jpg';link.href=canvas.toDataURL('image/jpeg',.94);link.click();status('JPG export prepared.');}catch(err){status('JPG export failed. Try using uploaded images or wallpaper assets that allow export.');}}
-  if(a==='export-pdf'){try{const url=canvas.toDataURL('image/png');const w=window.open('','_blank');if(!w){status('Allow pop-ups to create a PDF.');return;}w.document.write('<!doctype html><html><head><title>Meetfeed Design</title><style>@page{size:auto;margin:8mm}body{margin:0;display:grid;place-items:center}img{max-width:100%;max-height:95vh;object-fit:contain}</style>
-<style id="mf-business-pages-native-home-posts">
-/* Marketplace shops and Digital Marketing pages appear as ordinary Home feed posts. */
-.mf-business-home-post{display:block;margin:0 0 16px;background:var(--panel,#11111d);border:1px solid var(--line,#29283a);border-radius:18px;overflow:hidden;min-width:0}
-.mf-business-home-post .mf-business-feed-copy{padding:13px 15px}
-.mf-business-home-post .mf-business-home-label{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;letter-spacing:.07em;color:#d9b4ff}
-.mf-business-home-post h3{font-size:18px;margin:7px 0}
-.mf-business-home-post p{margin:5px 0;color:#d0cadc;line-height:1.5;white-space:pre-wrap}
-.mf-business-home-post .mf-business-home-media{display:block;width:100%;max-height:560px;object-fit:contain;background:#080711}
-.mf-business-home-post .mf-business-feed-actions{padding:0 15px 15px;display:flex;gap:9px;flex-wrap:wrap}
-.mf-business-home-post .mf-business-feed-actions button{border-radius:11px;padding:10px 14px;font-weight:700}
-@media(max-width:650px){.mf-business-home-post{border-radius:15px;margin-bottom:13px}.mf-business-home-post .mf-business-home-media{max-height:65vh}}
-</style>
-</head><body><img src="'+url+'" onload="setTimeout(()=>window.print(),250)">
-<script id="mf-v75-product-inquiry">
-(function(){
- if(window.__mfV75InquiryBound)return;window.__mfV75InquiryBound=true;
- document.addEventListener('click',function(ev){
-  const b=ev.target.closest('[data-mf-product-inquire]');if(!b)return;
-  const title=b.getAttribute('data-mf-product-title')||'Product';
-  const price=Number(b.getAttribute('data-mf-product-price')||0);
-  const page=b.getAttribute('data-mf-page-name')||'Marketplace';
-  const detail='Hello, I am interested in this product: '+title+(price>0?' (₦'+price.toLocaleString()+')':'')+'. Page: '+page+'. Is it still available?';
-  try{localStorage.setItem('meetfeedPendingChatMessage',detail);localStorage.setItem('meetfeedPendingChatContext',JSON.stringify({type:'product',title,price,page,createdAt:Date.now()}));}catch(_){}
-  const chatNav=document.querySelector('[data-page="chat"], [data-nav="chat"], a[href="#chat"]');
-  if(chatNav){chatNav.click();}
-  else if(typeof window.navigate==='function'){window.navigate('chat');}
-  else if(typeof window.showPage==='function'){window.showPage('chat');}
-  else{alert('Product details saved. Open Messages and send this enquiry: '+detail);return;}
-  setTimeout(function(){const input=document.querySelector('#messageInput, #chatInput, #messageText, textarea[name="message"]');if(input){input.value=detail;input.dispatchEvent(new Event('input',{bubbles:true}));input.focus();}},450);
- });
- // Ensure feed videos remain user-playable with native controls and inline playback.
- document.querySelectorAll('.home-feed-video, video.post-video-playable, .post video, .mf-product-card video').forEach(function(v){v.setAttribute('playsinline','');v.setAttribute('controls','');if(!v.hasAttribute('preload'))v.setAttribute('preload','metadata');});
- const mo=new MutationObserver(function(records){records.forEach(function(r){r.addedNodes.forEach(function(n){if(n.nodeType!==1)return;const vids=n.matches?.('video')?[n]:Array.from(n.querySelectorAll?.('video')||[]);vids.forEach(v=>{v.setAttribute('playsinline','');v.setAttribute('controls','');if(!v.hasAttribute('preload'))v.setAttribute('preload','metadata');});});});});
- mo.observe(document.body,{childList:true,subtree:true});
-})();
-</script>
-
-
-<script id="mf-v76-language-runtime-fix">
-(function(){
- if(window.__mfV76LanguageFix)return;window.__mfV76LanguageFix=true;
- const dict={
- French:{Home:'Accueil',Explore:'Explorer',Reels:'Réels',Create:'Créer',Live:'En direct',Inbox:'Boîte de réception',Chat:'Discussion',Messages:'Messages',Profile:'Profil',Wallet:'Portefeuille',Settings:'Paramètres',Notifications:'Notifications',Search:'Rechercher',Friends:'Amis',Groups:'Groupes',Marketplace:'Marché',Save:'Enregistrer',Cancel:'Annuler',Close:'Fermer',Back:'Retour',Continue:'Continuer',Submit:'Soumettre',Post:'Publier',Share:'Partager',Like:'J’aime',Comment:'Commenter',Send:'Envoyer',Upload:'Téléverser',Language:'Langue',Logout:'Déconnexion',Login:'Connexion',Register:'S’inscrire',Followers:'Abonnés',Following:'Abonnements',Help:'Aide',Privacy:'Confidentialité'},
- Hausa:{Home:'Gida',Explore:'Bincika',Reels:'Gajerun bidiyo',Create:'Ƙirƙira',Live:'Kai tsaye',Inbox:'Saƙonni',Chat:'Hira',Messages:'Saƙonni',Profile:'Bayanan martaba',Wallet:'Wallet',Settings:'Saituna',Notifications:'Sanarwa',Search:'Bincika',Friends:'Abokai',Groups:'Ƙungiyoyi',Marketplace:'Kasuwanni',Save:'Ajiye',Cancel:'Soke',Close:'Rufe',Back:'Koma baya',Continue:'Ci gaba',Submit:'Aika',Post:'Wallafa',Share:'Raba',Like:'So',Comment:'Sharhi',Send:'Aika',Upload:'Loda',Language:'Harshe',Logout:'Fita',Login:'Shiga',Register:'Yi rajista',Followers:'Masu bi',Following:'Wadanda ake bi',Help:'Taimako',Privacy:'Sirri'},
- Yoruba:{Home:'Ilé',Explore:'Ṣàwárí',Reels:'Fídíò kúkúrú',Create:'Ṣẹ̀dá',Live:'Lójú-ọ̀nà',Inbox:'Àpótí ìfiránṣẹ́',Chat:'Ìfọ̀rọ̀wérọ̀',Messages:'Ìfiránṣẹ́',Profile:'Àkọọ́lẹ̀',Wallet:'Apamọ́ owó',Settings:'Ètò',Notifications:'Ìfitónilétí',Search:'Wá kiri',Friends:'Ọ̀rẹ́',Groups:'Àwọn ẹgbẹ́',Marketplace:'Ọjà',Save:'Fipamọ́',Cancel:'Fagilé',Close:'Pa',Back:'Padà',Continue:'Tẹ̀síwájú',Submit:'Firanṣẹ́',Post:'Tẹ̀ jáde',Share:'Pín',Like:'Fẹ́ràn',Comment:'Ọ̀rọ̀ìdáhùn',Send:'Firanṣẹ́',Upload:'Gbé sókè',Language:'Èdè',Logout:'Jáde',Login:'Wọlé',Register:'Forúkọ sílẹ̀',Followers:'Àwọn tó ń tẹ̀lé',Following:'Tó ń tẹ̀lé',Help:'Ìrànlọ́wọ́',Privacy:'Ìpamọ́'},
- Igbo:{Home:'Ụlọ',Explore:'Chọpụta',Reels:'Vidiyo dị mkpụmkpụ',Create:'Mepụta',Live:'Na ndụ',Inbox:'Igbe ozi',Chat:'Mkparịta ụka',Messages:'Ozi',Profile:'Profaịlụ',Wallet:'Akpa ego',Settings:'Ntọala',Notifications:'Ọkwa',Search:'Chọọ',Friends:'Enyi',Groups:'Otu',Marketplace:'Ahịa',Save:'Chekwaa',Cancel:'Kagbuo',Close:'Mechie',Back:'Laghachi',Continue:'Gaa n’ihu',Submit:'Zipu',Post:'Bipute',Share:'Kekọrịta',Like:'Masị',Comment:'Okwu',Send:'Zipu',Upload:'Bulite',Language:'Asụsụ',Logout:'Pụọ',Login:'Banye',Register:'Debanye aha',Followers:'Ndị na-eso',Following:'Na-eso',Help:'Enyemaka',Privacy:'Nzuzo'},
- Arabic:{Home:'الرئيسية',Explore:'استكشاف',Reels:'ريلز',Create:'إنشاء',Live:'مباشر',Inbox:'الوارد',Chat:'محادثة',Messages:'الرسائل',Profile:'الملف الشخصي',Wallet:'المحفظة',Settings:'الإعدادات',Notifications:'الإشعارات',Search:'بحث',Friends:'الأصدقاء',Groups:'المجموعات',Marketplace:'السوق',Save:'حفظ',Cancel:'إلغاء',Close:'إغلاق',Back:'رجوع',Continue:'متابعة',Submit:'إرسال',Post:'منشور',Share:'مشاركة',Like:'إعجاب',Comment:'تعليق',Send:'إرسال',Upload:'رفع',Language:'اللغة',Logout:'تسجيل الخروج',Login:'تسجيل الدخول',Register:'إنشاء حساب',Followers:'المتابعون',Following:'المتابَعون',Help:'مساعدة',Privacy:'الخصوصية'},
- Spanish:{Home:'Inicio',Explore:'Explorar',Reels:'Reels',Create:'Crear',Live:'En vivo',Inbox:'Bandeja de entrada',Chat:'Chat',Messages:'Mensajes',Profile:'Perfil',Wallet:'Billetera',Settings:'Configuración',Notifications:'Notificaciones',Search:'Buscar',Friends:'Amigos',Groups:'Grupos',Marketplace:'Mercado',Save:'Guardar',Cancel:'Cancelar',Close:'Cerrar',Back:'Atrás',Continue:'Continuar',Submit:'Enviar',Post:'Publicar',Share:'Compartir',Like:'Me gusta',Comment:'Comentar',Send:'Enviar',Upload:'Subir',Language:'Idioma',Logout:'Cerrar sesión',Login:'Iniciar sesión',Register:'Registrarse',Followers:'Seguidores',Following:'Siguiendo',Help:'Ayuda',Privacy:'Privacidad'},
- Portuguese:{Home:'Início',Explore:'Explorar',Reels:'Reels',Create:'Criar',Live:'Ao vivo',Inbox:'Caixa de entrada',Chat:'Conversa',Messages:'Mensagens',Profile:'Perfil',Wallet:'Carteira',Settings:'Configurações',Notifications:'Notificações',Search:'Pesquisar',Friends:'Amigos',Groups:'Grupos',Marketplace:'Mercado',Save:'Salvar',Cancel:'Cancelar',Close:'Fechar',Back:'Voltar',Continue:'Continuar',Submit:'Enviar',Post:'Publicar',Share:'Compartilhar',Like:'Curtir',Comment:'Comentar',Send:'Enviar',Upload:'Carregar',Language:'Idioma',Logout:'Sair',Login:'Entrar',Register:'Cadastrar',Followers:'Seguidores',Following:'Seguindo',Help:'Ajuda',Privacy:'Privacidade'},
- Swahili:{Home:'Nyumbani',Explore:'Gundua',Reels:'Video fupi',Create:'Unda',Live:'Moja kwa moja',Inbox:'Kikasha',Chat:'Soga',Messages:'Ujumbe',Profile:'Wasifu',Wallet:'Pochi',Settings:'Mipangilio',Notifications:'Arifa',Search:'Tafuta',Friends:'Marafiki',Groups:'Vikundi',Marketplace:'Soko',Save:'Hifadhi',Cancel:'Ghairi',Close:'Funga',Back:'Rudi',Continue:'Endelea',Submit:'Wasilisha',Post:'Chapisha',Share:'Shiriki',Like:'Penda',Comment:'Maoni',Send:'Tuma',Upload:'Pakia',Language:'Lugha',Logout:'Toka',Login:'Ingia',Register:'Jisajili',Followers:'Wafuasi',Following:'Unafuata',Help:'Msaada',Privacy:'Faragha'},
- Hindi:{Home:'होम',Explore:'खोजें',Reels:'रील्स',Create:'बनाएँ',Live:'लाइव',Inbox:'इनबॉक्स',Chat:'चैट',Messages:'संदेश',Profile:'प्रोफ़ाइल',Wallet:'वॉलेट',Settings:'सेटिंग्स',Notifications:'सूचनाएँ',Search:'खोजें',Friends:'दोस्त',Groups:'समूह',Marketplace:'बाज़ार',Save:'सहेजें',Cancel:'रद्द करें',Close:'बंद करें',Back:'वापस',Continue:'जारी रखें',Submit:'जमा करें',Post:'पोस्ट',Share:'शेयर',Like:'पसंद',Comment:'टिप्पणी',Send:'भेजें',Upload:'अपलोड',Language:'भाषा',Logout:'लॉग आउट',Login:'लॉग इन',Register:'रजिस्टर',Followers:'फ़ॉलोअर्स',Following:'फ़ॉलो कर रहे हैं',Help:'मदद',Privacy:'गोपनीयता'},
- Chinese:{Home:'首页',Explore:'发现',Reels:'短视频',Create:'创建',Live:'直播',Inbox:'收件箱',Chat:'聊天',Messages:'消息',Profile:'个人资料',Wallet:'钱包',Settings:'设置',Notifications:'通知',Search:'搜索',Friends:'好友',Groups:'群组',Marketplace:'市场',Save:'保存',Cancel:'取消',Close:'关闭',Back:'返回',Continue:'继续',Submit:'提交',Post:'发布',Share:'分享',Like:'点赞',Comment:'评论',Send:'发送',Upload:'上传',Language:'语言',Logout:'退出登录',Login:'登录',Register:'注册',Followers:'粉丝',Following:'关注',Help:'帮助',Privacy:'隐私'}
- };
- const code={English:'en',French:'fr',Hausa:'ha',Yoruba:'yo',Igbo:'ig',Arabic:'ar',Spanish:'es',Portuguese:'pt',Swahili:'sw',Hindi:'hi',Chinese:'zh'};
- const original=new WeakMap();let active='English';
- function translate(){const d=dict[active]||{};document.documentElement.lang=code[active]||'en';document.documentElement.dir=active==='Arabic'?'rtl':'ltr';const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=walker.nextNode()){if(!original.has(n))original.set(n,n.nodeValue);const raw=original.get(n),key=raw.trim();if(!key)continue;const val=d[key];if(val){n.nodeValue=raw.replace(key,val)}else if(active==='English'){n.nodeValue=raw}}
- document.querySelectorAll('[placeholder]').forEach(el=>{if(!el.dataset.mfV76Placeholder)el.dataset.mfV76Placeholder=el.placeholder;el.placeholder=d[el.dataset.mfV76Placeholder]||el.dataset.mfV76Placeholder});
- }
- function set(lang){active=dict[lang]?lang:'English';try{localStorage.setItem('meetfeedLanguage',active);const p=JSON.parse(localStorage.getItem('meetfeedPreferences')||'{}');p.language=active;localStorage.setItem('meetfeedPreferences',JSON.stringify(p));}catch(_){}translate();}
- document.addEventListener('change',e=>{if(e.target&&e.target.id==='languageChoice')set(e.target.value);},true);
- function init(){let saved='English';try{const p=JSON.parse(localStorage.getItem('meetfeedPreferences')||'{}');saved=localStorage.getItem('meetfeedLanguage')||p.language||'English'}catch(_){};set(saved);const sel=document.getElementById('languageChoice');if(sel)sel.value=active;}
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
- let queued=false;new MutationObserver(()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;const sel=document.getElementById('languageChoice');if(sel&&sel.value!==active)sel.value=active;translate();});}).observe(document.body,{childList:true,subtree:true});
-})();
-</script>
-
-</body></html>');w.document.close();status('Print dialog opened. Choose Save as PDF.');}catch(err){status('PDF export could not be opened.');}}
+  if(a==='export-pdf'){try{const url=canvas.toDataURL('image/png');const w=window.open('','_blank');if(!w){status('Allow pop-ups to create a PDF.');return;}w.document.write('<!doctype html><html><head><title>Meetfeed Design</title><style>@page{size:auto;margin:8mm}body{margin:0;display:grid;place-items:center}img{max-width:100%;max-height:95vh;object-fit:contain}</style></head><body><img src="'+url+'" onload="setTimeout(()=>window.print(),250)"></body></html>');w.document.close();status('Print dialog opened. Choose Save as PDF.');}catch(err){status('PDF export could not be opened.');}}
   if(a==='project-backup'){try{const serial=objects.map(o=>{const c={...o,img:undefined};if(o.type==='image')c.src=o.src||'';return c;});const blob=new Blob([JSON.stringify({version:1,bg,bg2,objects:serial,fx},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='meetfeed-project-backup.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1500);status('Editable project backup downloaded.');}catch(err){status('Could not create project backup.');}}
   if(a==='project-import'){$('mfProProjectImport')?.click();}
   if(a==='duplicate')duplicate();if(a==='delete-selected')removeSelected();
@@ -2849,7 +2808,6 @@ h1, .page-head h1, .home-create-title { letter-spacing: -0.04em; }
 h2, h3, h4 { letter-spacing: -0.03em; }
 /* Hide/remove full-screen pop-up overlays; normal page content and navigation remain. */
 .mf-media-viewer,
-.mf-home-video-viewer,
 .mf-call-room,
 .mf-photo-lightbox,
 .mf-profile-video-viewer,
@@ -2876,7 +2834,7 @@ body > [role="dialog"] {
 /* Remove overlay panels if a feature attempts to create them dynamically. */
 (function(){
   const selectors = [
-    '.mf-media-viewer', '.mf-home-video-viewer', '.mf-call-room',
+    '.mf-media-viewer', '.mf-call-room',
     '.mf-photo-lightbox', '.mf-profile-video-viewer',
     '#mfMediaViewer', '#mfIncomingWebCall', '#mfProfilePhotoLightbox'
   ].join(',');
@@ -2972,18 +2930,24 @@ body > [role="dialog"] {
 })();
 </script>
 
+<script id="mf-v77-product-inquiry-runtime">
+(function(){
+ if(window.__mfV77InquiryBound)return;window.__mfV77InquiryBound=true;
+ document.addEventListener('click',function(ev){
+  const b=ev.target.closest('[data-mf-product-inquire]');if(!b)return;
+  const title=b.getAttribute('data-mf-product-title')||'Product';
+  const price=Number(b.getAttribute('data-mf-product-price')||0);
+  const page=b.getAttribute('data-mf-page-name')||'Marketplace';
+  const detail='Hello, I am interested in this product: '+title+(price>0?' (₦'+price.toLocaleString()+')':'')+'. Page: '+page+'. Is it still available?';
+  try{localStorage.setItem('meetfeedPendingChatMessage',detail);localStorage.setItem('meetfeedPendingChatContext',JSON.stringify({type:'product',title,price,page,createdAt:Date.now()}));}catch(_){}
+  const chatNav=document.querySelector('[data-page="chat"], [data-nav="chat"], a[href="#chat"]');
+  if(chatNav){chatNav.click();}
+  else if(typeof window.navigate==='function'){window.navigate('chat');}
+  else if(typeof window.showPage==='function'){window.showPage('chat');}
+  else{alert('Product details saved. Open Messages and send this enquiry: '+detail);return;}
+  setTimeout(function(){const input=document.querySelector('#messageInput, #chatInput, #messageText, textarea[name="message"]');if(input){input.value=detail;input.dispatchEvent(new Event('input',{bubbles:true}));input.focus();}},450);
+ });
+})();
+</script>
 </body>
 </html>
-
-
-
-<style id="mf-v75-home-media-sizing">
-/* V75: normal homepage post sizing */
-.home-feed-list{max-height:none!important;min-height:0!important;overflow:visible!important;scroll-snap-type:none!important;margin:0!important}
-.home-video-card{scroll-snap-align:none!important;scroll-snap-stop:normal!important;margin:12px 0!important}
-.home-video-wrap{height:auto!important;min-height:0!important;max-height:520px!important;aspect-ratio:16/10!important;display:grid!important;place-items:center!important;overflow:hidden!important;border-radius:14px!important}
-.home-feed-video{width:100%!important;height:100%!important;max-height:520px!important;aspect-ratio:auto!important;object-fit:contain!important;background:#050509!important}
-.home-feed-image{width:100%!important;height:auto!important;max-height:520px!important;object-fit:contain!important}
-.post video.post-media,.post img.post-media{max-height:420px!important;width:100%!important;object-fit:contain!important}
-@media(max-width:650px){.home-video-wrap{max-height:390px!important;aspect-ratio:4/5!important}.home-feed-video{max-height:390px!important}.home-feed-image{max-height:390px!important}}
-</style>
