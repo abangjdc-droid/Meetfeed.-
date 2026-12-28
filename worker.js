@@ -619,6 +619,81 @@ async function mfPaymentAccount(request, env) {
   });
 }
 
+
+// ---- NGN Market read-only market data integration --------------------------
+// The API key is stored only as the Cloudflare Worker secret:
+// NGNMARKET_API_KEY. Never expose it to browser code.
+async function ngnMarketGet(env, endpoint, cacheTtl) {
+  const apiKey = env.NGNMARKET_API_KEY;
+  if (!apiKey) {
+    return json({ ok:false, error:"NGN Market API key is not configured." }, 503);
+  }
+
+  const upstream = await fetch(`https://api.ngnmarket.com/v1${endpoint}`, {
+    method:"GET",
+    headers:{
+      Authorization:`Bearer ${apiKey}`,
+      Accept:"application/json"
+    },
+    cf:{ cacheTtl }
+  });
+  const payload = await upstream.json().catch(() => null);
+
+  if (!upstream.ok || !payload || payload.success !== true) {
+    const status = [401, 403, 429].includes(upstream.status) ? upstream.status : 502;
+    const message = upstream.status === 401
+      ? "NGN Market rejected the API key. Check the Cloudflare secret."
+      : upstream.status === 403
+        ? "This NGN Market endpoint is not available on the current API plan or key restrictions."
+        : upstream.status === 429
+          ? "NGN Market API quota or rate limit reached. Please try again later."
+          : "NGN Market data is temporarily unavailable.";
+    return json({
+      ok:false,
+      error:message,
+      provider_status:upstream.status,
+      provider_code:payload?.error?.code || null
+    }, status);
+  }
+
+  return json({
+    ok:true,
+    data:payload.data,
+    meta:payload.meta || null,
+    source:"NGN Market",
+    retrieved_at:new Date().toISOString()
+  });
+}
+
+async function ngnMarketCompanies(request, env) {
+  const url = new URL(request.url);
+  const page = Number(url.searchParams.get("page") || 1);
+  const limit = Number(url.searchParams.get("limit") || 50);
+  if (!Number.isInteger(page) || page < 1 || page > 1000 ||
+      !Number.isInteger(limit) || limit < 1 || limit > 100) {
+    return json({ ok:false, error:"Use page 1–1000 and limit 1–100." }, 400);
+  }
+
+  const params = new URLSearchParams({ page:String(page), limit:String(limit) });
+  const search = (url.searchParams.get("search") || "").trim().slice(0, 60);
+  const sector = (url.searchParams.get("sector") || "").trim().slice(0, 80);
+  const allowedSort = new Set([
+    "symbol","company_name","sector","current_price","market_cap","volume",
+    "price_change_percent","shares_outstanding","change_7d_percent","change_52w_percent"
+  ]);
+  const sort = url.searchParams.get("sort") || "market_cap";
+  const order = (url.searchParams.get("order") || "desc").toLowerCase();
+  if (!allowedSort.has(sort) || !["asc","desc"].includes(order)) {
+    return json({ ok:false, error:"Invalid stock-list sorting option." }, 400);
+  }
+  if (search) params.set("search", search);
+  if (sector) params.set("sector", sector);
+  params.set("sort", sort);
+  params.set("order", order);
+
+  return ngnMarketGet(env, `/companies?${params.toString()}`, 900);
+}
+
 export default {
   async fetch(request, env) {
     const cors = corsHeaders(request, env);
@@ -643,6 +718,15 @@ export default {
         response = await mfVerifyRoute(request, env);
       } else if (request.method === "POST" && path === "/v1/flutterwave/webhook") {
         response = await mfWebhook(request, env);
+      } else if (request.method === "GET" && path === "/api/market/snapshot") {
+        await requireUser(request, env);
+        response = await ngnMarketGet(env, "/market/snapshot", 900);
+      } else if (request.method === "GET" && path === "/api/market/stocks") {
+        await requireUser(request, env);
+        response = await ngnMarketCompanies(request, env);
+      } else if (request.method === "GET" && path === "/api/market/forex") {
+        await requireUser(request, env);
+        response = await ngnMarketGet(env, "/forex/current", 3600);
       } else if (request.method === "GET" && path === "/api/me/finance") {
         const claims = await requireUser(request, env);
         response = await userFinance(claims, env);
