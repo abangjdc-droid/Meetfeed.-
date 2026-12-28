@@ -816,7 +816,24 @@ html[data-mf-theme="white"]{--bg:#f5f5f7;--panel:#fff;--panel2:#eeeef2;--line:#d
 <style id="mf-v82-marketplace-card-actions">
 .mf-business-home-label{display:inline-flex;align-items:center;gap:5px;padding:0;border:0;background:transparent;color:inherit;font:inherit;font-weight:800;text-align:left;cursor:pointer;text-decoration:none}.mf-business-home-label:active{text-decoration:underline}.mf-contact-price{display:inline-flex;margin:7px 0 2px;padding:7px 11px;border:1px solid #7137f5;border-radius:8px;background:#171126;color:#e8d9ff;font-weight:700;cursor:pointer}.mf-business-home-post .mf-business-feed-copy{min-width:0}
 </style>
-</head>
+\n<style id="mf-finance-market-dashboard-css">
+.mf-finance-page .mf-market-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.mf-finance-page .mf-market-metric{min-width:0;padding:13px;border:1px solid rgba(160,140,220,.18);border-radius:13px;background:rgba(255,255,255,.035);display:flex;flex-direction:column;gap:6px}
+.mf-finance-page .mf-market-metric small,.mf-finance-page .mf-market-metric em{color:var(--muted,#aaa);font-size:11px;font-style:normal}
+.mf-finance-page .mf-market-metric b{font-size:clamp(15px,3vw,21px);overflow-wrap:anywhere}
+.mf-finance-page .mf-market-stamp,.mf-finance-page .mf-market-footnote{font-size:11px;color:var(--muted,#aaa);margin:8px 0}
+.mf-finance-page .mf-market-up{color:#32c98b!important}.mf-finance-page .mf-market-down{color:#f07886!important}
+.mf-finance-page .mf-market-table-wrap{width:100%;overflow-x:auto;border:1px solid rgba(160,140,220,.16);border-radius:12px}
+.mf-finance-page .mf-market-table{width:100%;border-collapse:collapse;font-size:12px;min-width:350px}
+.mf-finance-page .mf-market-table th,.mf-finance-page .mf-market-table td{padding:10px 8px;text-align:left;border-bottom:1px solid rgba(160,140,220,.13);vertical-align:top}
+.mf-finance-page .mf-market-table th{color:var(--muted,#aaa);font-weight:600;background:rgba(255,255,255,.035)}
+.mf-finance-page .mf-market-table td b{display:block}.mf-finance-page .mf-market-table td small{display:block;color:var(--muted,#aaa);margin-top:3px}
+.mf-finance-page .mf-market-table tr:last-child td{border-bottom:0}
+.mf-finance-page .mf-market-detail-row td{padding-top:0}.mf-finance-page .mf-market-detail-row summary{font-size:11px;color:var(--muted,#aaa);cursor:pointer}
+.mf-finance-page .mf-market-company-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:10px 0;font-size:11px;color:var(--muted,#aaa)}
+.mf-finance-page .mf-market-search-label{display:block;font-size:12px;margin:12px 0 8px}.mf-finance-page .mf-market-search-label input{margin-top:5px}
+@media(max-width:520px){.mf-finance-page .mf-market-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.mf-finance-page .mf-market-metric{padding:10px}.mf-finance-page .mf-market-company-details{grid-template-columns:1fr}}
+</style>\n</head>
 <body>
 
   <div id="mfOnboarding" class="mf-onboarding">
@@ -3144,8 +3161,33 @@ body > #mfProfileVideoViewer.mf-profile-video-viewer{display:flex!important;visi
       const host=document.getElementById(item.id);if(host)host.textContent="Loading…";
       try{
         const result=await mfPaymentRequest(item.path);
-        const raw=JSON.stringify({data:result.data,meta:result.meta,source:result.source,retrieved_at:result.retrieved_at},null,2);
-        if(host)host.innerHTML='<pre style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow:auto;font-size:12px">'+escapeHtml(raw.length>14000?raw.slice(0,14000)+"\\n… response shortened":raw)+'</pre>';
+        if(host){
+          const envelope=result.data||result;
+          const payload=envelope.data||envelope;
+          const stamp=envelope.retrieved_at||result.retrieved_at||"";
+          const dateLabel=value=>{if(!value)return "Date unavailable";const d=new Date(value);return Number.isNaN(d.getTime())?"Date unavailable":d.toLocaleString("en-NG",{dateStyle:"medium",timeStyle:"short"});};
+          const money=(value,decimals=2)=>Number.isFinite(Number(value))?"₦"+Number(value).toLocaleString("en-NG",{minimumFractionDigits:decimals,maximumFractionDigits:decimals}):"—";
+          const metric=(label,value,note="")=>'<div class="mf-market-metric"><small>'+label+'</small><b>'+value+'</b>'+(note?'<em>'+note+'</em>':"")+'</div>';
+          if(item.id==="mfFinanceSnapshotResult"){
+            const x=payload.data||payload.snapshot||payload;
+            const change=Number(x.asi_change_percent||0), sign=change>0?"+":"";
+            host.innerHTML='<div class="mf-market-stamp">Market date: '+escapeHtml(dateLabel(x.date))+'</div><div class="mf-market-metrics">'+
+              metric("All Share Index",Number(x.asi||0).toLocaleString("en-NG",{maximumFractionDigits:2}),'<span class="'+(change>=0?"mf-market-up":"mf-market-down")+'">'+sign+change.toFixed(2)+'% today</span>')+
+              metric("Market capitalisation",money(x.market_cap?.total,0))+
+              metric("Value traded",money(x.value_traded,0))+
+              metric("Listed securities",Number(x.total_listed_securities||0).toLocaleString())+
+              metric("Trading volume",Number(x.volume||0).toLocaleString())+
+              metric("Deals",Number(x.deals||0).toLocaleString())+'</div><p class="mf-market-footnote">Source: NGN Market · Retrieved '+escapeHtml(dateLabel(stamp))+'</p>';
+          }else if(item.id==="mfFinanceStocksResult"){
+            let rows=payload.data?.data||payload.data||payload.companies||payload.items||[];
+            if(!Array.isArray(rows)&&Array.isArray(payload.results))rows=payload.results;
+            if(!Array.isArray(rows))rows=[];
+            host.innerHTML='<div class="mf-market-stamp">'+rows.length+' companies in this result · sorted by market capitalisation</div><label class="mf-market-search-label">Find a listed company<input id="mfFinanceStockSearch" class="field" type="search" placeholder="Search company or ticker…"></label><div class="mf-market-table-wrap"><table class="mf-market-table"><thead><tr><th>Company</th><th>Price</th><th>Change</th></tr></thead><tbody>'+rows.map((x,i)=>{const pct=Number(x.price_change_percent||0),up=pct>=0;return '<tr data-mf-stock-row data-search="'+escapeHtml((x.name||"")+" "+(x.symbol||"")+" "+(x.sector||"").toLowerCase())+'"><td><b>'+escapeHtml(x.name||x.symbol||"Company")+'</b><small>'+escapeHtml(x.symbol||"")+' · '+escapeHtml(x.sector||"")+'</small></td><td>'+money(x.price)+'</td><td class="'+(up?"mf-market-up":"mf-market-down")+'">'+(up?"+":"")+pct.toFixed(2)+'%</td></tr><tr class="mf-market-detail-row" data-mf-stock-row data-search="'+escapeHtml((x.name||"")+" "+(x.symbol||"")+" "+(x.sector||"").toLowerCase())+'"><td colspan="3"><details><summary>View company details</summary><div class="mf-market-company-details"><span>Previous close: '+money(x.prev_close)+'</span><span>Day high: '+money(x.day_high)+'</span><span>Day low: '+money(x.day_low)+'</span><span>Volume: '+Number(x.volume||0).toLocaleString()+'</span><span>Market cap: '+money(x.market_cap,0)+'</span><span>Last updated: '+escapeHtml(dateLabel(x.last_updated))+'</span></div></details></td></tr>';}).join("")+'</tbody></table></div><p class="mf-market-footnote">Prices are provider data, not an offer to buy or sell. Retrieved '+escapeHtml(dateLabel(stamp))+'</p>';
+          }else if(item.id==="mfFinanceForexResult"){
+            const rates=payload.rates||payload.data?.rates||[];
+            host.innerHTML='<div class="mf-market-stamp">Rates dated '+escapeHtml(dateLabel(payload.date))+' · Target currency: NGN</div><div class="mf-market-table-wrap"><table class="mf-market-table"><thead><tr><th>Currency</th><th>NGN per 1 unit</th><th>Daily change</th></tr></thead><tbody>'+rates.map(x=>{const pct=Number(x.daily_change_percent||0);return '<tr><td><b>'+escapeHtml(x.currency||"")+'</b></td><td>'+money(x.rate)+'</td><td class="'+(pct>=0?"mf-market-up":"mf-market-down")+'">'+(pct>0?"+":"")+pct.toFixed(2)+'%</td></tr>';}).join("")+'</tbody></table></div><p class="mf-market-footnote">Source: NGN Market · Retrieved '+escapeHtml(dateLabel(stamp))+'</p>';
+          }
+        }
         successes++;return {ok:true};
       }catch(error){
         if(host)host.textContent=error.message||"Could not load this data.";
@@ -3163,7 +3205,7 @@ body > #mfProfileVideoViewer.mf-profile-video-viewer{display:flex!important;visi
   if(trade){const symbol=(document.getElementById("mfDemoSymbol")?.value||"").trim().toUpperCase(),price=Number(document.getElementById("mfDemoPrice")?.value||0);if(!symbol||!Number.isFinite(price)||price<=0){alert("Enter a symbol and a valid demo price.");return;}let items=[];try{items=JSON.parse(localStorage.getItem("mfFinanceDemoTrades")||"[]")}catch(_){}items.unshift({side:trade.dataset.mfFinanceTrade,symbol,price,at:Date.now()});localStorage.setItem("mfFinanceDemoTrades",JSON.stringify(items.slice(0,50)));const host=document.getElementById("mfFinanceTradeList");if(host)host.innerHTML=items.slice(0,8).map(t=>`<div class="list-row"><b>${escapeHtml(t.side)} · ${escapeHtml(t.symbol)}</b><span>${Number(t.price).toLocaleString()}</span></div>`).join("");return;}
   if(e.target.closest("[data-mf-finance-safety]")){const box=document.getElementById("mfFinanceSafetyText");if(box)box.hidden=!box.hidden;}
  });
- document.addEventListener("input",function(e){if(!["mfFxAmount","mfFxRate"].includes(e.target?.id))return;const amount=Number(document.getElementById("mfFxAmount")?.value||0),rate=Number(document.getElementById("mfFxRate")?.value||0),out=document.getElementById("mfFxResult");if(out)out.textContent=rate>0&&amount>=0?(amount*rate).toLocaleString(undefined,{maximumFractionDigits:4}):"Enter an amount and rate.";});
+ document.addEventListener("input",function(e){if(e.target?.id==="mfFinanceStockSearch"){const q=e.target.value.trim().toLowerCase();document.querySelectorAll("[data-mf-stock-row]").forEach(row=>{row.hidden=!!q&&!((row.dataset.search||"").toLowerCase().includes(q));});return;}if(!["mfFxAmount","mfFxRate"].includes(e.target?.id))return;const amount=Number(document.getElementById("mfFxAmount")?.value||0),rate=Number(document.getElementById("mfFxRate")?.value||0),out=document.getElementById("mfFxResult");if(out)out.textContent=rate>0&&amount>=0?(amount*rate).toLocaleString(undefined,{maximumFractionDigits:4}):"Enter an amount and rate.";});
 })();
 </script>
 
