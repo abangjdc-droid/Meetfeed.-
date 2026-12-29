@@ -3308,9 +3308,10 @@ body > #mfProfileVideoViewer.mf-profile-video-viewer{display:flex!important;visi
  function setVisible(){
   const signedIn=!!window.meetfeedAuth?.currentUser;
   const appVisible=$("appView")&&!$("appView").classList.contains("hidden");
+  const onHome=window.state?.page==="home";
   const launcher=$("mfAiLauncher"),panel=$("mfAiPanel");
-  if(launcher)launcher.style.display=signedIn&&appVisible?"grid":"none";
-  if(!signedIn||!appVisible){panel?.classList.remove("open");}
+  if(launcher)launcher.style.display=signedIn&&appVisible&&!onHome?"grid":"none";
+  if(!signedIn||!appVisible||onHome){panel?.classList.remove("open");}
  }
  function mount(){
   if(!$("mfAiLauncher")){
