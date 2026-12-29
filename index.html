@@ -3275,5 +3275,85 @@ body > #mfProfileVideoViewer.mf-profile-video-viewer{display:flex!important;visi
  const observer=new MutationObserver(()=>{if(document.getElementById("mfPaperChart")&&!timer)start();});if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>observer.observe(document.body,{childList:true,subtree:true}),{once:true});else observer.observe(document.body,{childList:true,subtree:true});
 })();
 </script>
+
+
+<style id="mf-universal-ai-chat">
+#mfAiLauncher{position:fixed;right:22px;bottom:26px;z-index:9998;width:58px;height:58px;border-radius:50%;background:linear-gradient(135deg,#7137f5,#b52bd2 55%,#ed329b);color:#fff;font-size:25px;font-weight:800;box-shadow:0 8px 28px #0008;border:1px solid #ffffff35;display:none}
+#mfAiPanel{position:fixed;right:22px;bottom:96px;z-index:9999;width:min(390px,calc(100vw - 28px));height:min(570px,calc(100dvh - 130px));background:#10101c;border:1px solid #49305e;border-radius:19px;box-shadow:0 18px 65px #000b;display:none;overflow:hidden;flex-direction:column}
+#mfAiPanel.open{display:flex}#mfAiPanel .mf-ai-head{padding:14px 15px;background:linear-gradient(110deg,#32165c,#4b1d59);display:flex;align-items:center;justify-content:space-between}
+#mfAiPanel .mf-ai-head b{font-size:15px}#mfAiPanel .mf-ai-head small{display:block;color:#e2c9f4;font-size:11px;margin-top:3px}
+#mfAiPanel .mf-ai-close{background:#ffffff18;border-radius:9px;width:34px;height:34px;font-size:22px}
+#mfAiMessages{padding:14px;display:flex;flex:1;min-height:0;overflow:auto;flex-direction:column;gap:10px}
+.mf-ai-msg{max-width:88%;padding:10px 12px;border-radius:14px;background:#202030;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.5}
+.mf-ai-msg.user{align-self:flex-end;background:linear-gradient(120deg,#6433d9,#a42bc4)}
+.mf-ai-msg.assistant{align-self:flex-start}
+#mfAiStatus{padding:0 14px 8px;font-size:11px;color:#aaa4bd;min-height:20px}
+#mfAiForm{display:flex;gap:8px;padding:11px;border-top:1px solid #29283a;background:#0c0c16}
+#mfAiInput{flex:1;min-width:0;max-height:100px;resize:none;border:1px solid #383449;border-radius:12px;background:#191827;color:white;padding:11px;font:inherit;font-size:13px}
+#mfAiSend{background:linear-gradient(110deg,#7137f5,#b52bd2,#ed329b);border-radius:12px;padding:0 15px;font-weight:700}
+@media(max-width:600px){#mfAiLauncher{right:14px;bottom:82px;width:52px;height:52px}#mfAiPanel{right:8px;bottom:140px;width:calc(100vw - 16px);height:min(560px,calc(100dvh - 165px))}}
+</style>
+<script id="mf-universal-ai-chat-runtime">
+(function(){
+ if(window.__mfUniversalAiInstalled)return;window.__mfUniversalAiInstalled=true;
+ const API="https://meetfeed-secure-api.abangjdc.workers.dev";
+ let history=[],busy=false,usageLabel="Free daily chat";
+ const $=id=>document.getElementById(id);
+ function addMessage(role,content){
+  const host=$("mfAiMessages");if(!host)return;
+  const el=document.createElement("div");el.className="mf-ai-msg "+role;el.textContent=content;
+  host.appendChild(el);host.scrollTop=host.scrollHeight;
+ }
+ function status(text){const el=$("mfAiStatus");if(el)el.textContent=text;}
+ function setVisible(){
+  const signedIn=!!window.meetfeedAuth?.currentUser;
+  const appVisible=$("appView")&&!$("appView").classList.contains("hidden");
+  const launcher=$("mfAiLauncher"),panel=$("mfAiPanel");
+  if(launcher)launcher.style.display=signedIn&&appVisible?"grid":"none";
+  if(!signedIn||!appVisible){panel?.classList.remove("open");}
+ }
+ function mount(){
+  if(!$("mfAiLauncher")){
+   const button=document.createElement("button");button.id="mfAiLauncher";button.type="button";button.title="Ask Meetfeed AI";button.setAttribute("aria-label","Open Meetfeed AI assistant");button.textContent="✦";
+   const panel=document.createElement("section");panel.id="mfAiPanel";panel.setAttribute("role","dialog");panel.setAttribute("aria-label","Meetfeed AI assistant");
+   panel.innerHTML='<div class="mf-ai-head"><div><b>Meetfeed AI</b><small>Ask anything · Free daily chat</small></div><button type="button" class="mf-ai-close" id="mfAiClose" aria-label="Close">×</button></div><div id="mfAiMessages"><div class="mf-ai-msg assistant">Hi! I’m Meetfeed AI. How can I help you today?</div></div><div id="mfAiStatus">Your chat is separate from Creative Studio credits.</div><form id="mfAiForm"><textarea id="mfAiInput" rows="1" maxlength="4000" placeholder="Message Meetfeed AI…"></textarea><button id="mfAiSend" type="submit">Send</button></form>';
+   document.body.append(button,panel);
+   button.addEventListener("click",()=>{panel.classList.toggle("open");if(panel.classList.contains("open"))$("mfAiInput")?.focus();});
+   $("mfAiClose").addEventListener("click",()=>panel.classList.remove("open"));
+   panel.addEventListener("click",e=>e.stopPropagation());
+   $("mfAiForm").addEventListener("submit",send);
+   $("mfAiInput").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("mfAiForm").requestSubmit();}});
+  }
+  setVisible();
+ }
+ async function send(event){
+  event.preventDefault();if(busy)return;
+  const input=$("mfAiInput"),text=(input?.value||"").trim();if(!text)return;
+  const user=window.meetfeedAuth?.currentUser;if(!user){status("Please sign in to use Meetfeed AI.");return;}
+  busy=true;$("mfAiSend").disabled=true;input.value="";addMessage("user",text);history.push({role:"user",content:text});status("Meetfeed AI is thinking…");
+  try{
+   const token=await user.getIdToken();
+   const response=await fetch(API+"/v1/ai/chat",{method:"POST",headers:{"Authorization":"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({messages:history.slice(-12),page:window.state?.page||"Meetfeed"})});
+   const data=await response.json().catch(()=>({}));
+   if(!response.ok||!data.ok){
+    if(data.code==="DAILY_LIMIT")status("Daily free limit reached · Try again tomorrow.");
+    else status(data.error||"Could not connect. Please try again.");
+    if(response.status!==429)history.pop();
+    return;
+   }
+   history.push({role:"assistant",content:data.answer});addMessage("assistant",data.answer);
+   status((data.remaining??0)+" free messages remaining today");
+  }catch(error){console.error("Meetfeed AI chat:",error);status("Connection problem. Please try again.");history.pop();}
+  finally{busy=false;if($("mfAiSend"))$("mfAiSend").disabled=false;input?.focus();}
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mount,{once:true});else mount();
+ const auth=window.meetfeedAuth;
+ if(auth?.onAuthStateChanged)auth.onAuthStateChanged(()=>{mount();});
+ const observer=new MutationObserver(()=>setVisible());
+ if(document.body)observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});
+ setTimeout(mount,500);setTimeout(mount,1600);
+})();
+</script>
+
 </body>
 </html>
