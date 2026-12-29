@@ -694,6 +694,70 @@ async function ngnMarketCompanies(request, env) {
   return ngnMarketGet(env, `/companies?${params.toString()}`, 900);
 }
 
+
+// ---- Meetfeed universal AI assistant (separate from Creative Studio credits) ----
+const MF_AI_DAILY_LIMIT = 20;
+async function mfAiChat(request, env) {
+  const user = await requireUser(request, env);
+  if (!env.OPENAI_API_KEY) throw new Error("Meetfeed AI is not configured yet.");
+  const body = await readJson(request);
+  const messages = Array.isArray(body.messages) ? body.messages.slice(-12) : [];
+  if (!messages.length || messages[messages.length - 1]?.role !== "user") {
+    return json({ ok:false, error:"Send a message to start the conversation." }, 400);
+  }
+  const safeMessages = [];
+  for (const item of messages) {
+    if (!item || !["user","assistant"].includes(item.role) || typeof item.content !== "string") continue;
+    const content = item.content.trim().slice(0, 4000);
+    if (content) safeMessages.push({ role:item.role, content });
+  }
+  if (!safeMessages.length || safeMessages[safeMessages.length - 1].role !== "user") {
+    return json({ ok:false, error:"Your message could not be read. Please try again." }, 400);
+  }
+  await env.MEETFEED_DB.prepare(`CREATE TABLE IF NOT EXISTS mf_ai_daily_usage (
+    user_uid TEXT NOT NULL, usage_day TEXT NOT NULL, messages_used INTEGER NOT NULL DEFAULT 0,
+    updated_at TEXT DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY(user_uid, usage_day)
+  )`).run();
+  const day = new Date().toISOString().slice(0,10);
+  const usage = await env.MEETFEED_DB.prepare(
+    `INSERT INTO mf_ai_daily_usage(user_uid,usage_day,messages_used)
+     VALUES(?,?,1)
+     ON CONFLICT(user_uid,usage_day) DO UPDATE SET
+       messages_used=messages_used+1, updated_at=CURRENT_TIMESTAMP
+     WHERE messages_used < ?
+     RETURNING messages_used`
+  ).bind(user.sub, day, MF_AI_DAILY_LIMIT).first();
+  if (!usage) {
+    const current = await env.MEETFEED_DB.prepare(
+      "SELECT messages_used FROM mf_ai_daily_usage WHERE user_uid=? AND usage_day=?"
+    ).bind(user.sub, day).first();
+    return json({ ok:false, code:"DAILY_LIMIT", error:"You have used today's free AI chat allowance. Please come back tomorrow.", used:Number(current?.messages_used || MF_AI_DAILY_LIMIT), limit:MF_AI_DAILY_LIMIT }, 429);
+  }
+  const response = await fetch("https://api.openai.com/v1/chat/completions", {
+    method:"POST",
+    headers:{ Authorization:`Bearer ${env.OPENAI_API_KEY}`, "Content-Type":"application/json" },
+    body:JSON.stringify({
+      model:"gpt-4.1-mini",
+      max_tokens:900,
+      messages:[
+        { role:"system", content:"You are Meetfeed AI, the helpful assistant inside the Meetfeed social app. Be friendly, clear, concise, and practical. Help with Meetfeed features, writing, learning, planning, and general questions. Never claim to perform actions you cannot perform. Do not claim to place trades, move money, make payments, change account settings, or access private user data. Meetfeed general AI chat is a free daily service and is completely separate from paid Creative Studio design-generation credits. Never ask for or reveal passwords, OTPs, API keys, or payment secrets." },
+        ...safeMessages
+      ]
+    })
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    console.error("Meetfeed AI provider error:", response.status, result?.error?.type || "");
+    const message = response.status === 429
+      ? "Meetfeed AI is busy right now. Please wait a moment and try again."
+      : "Meetfeed AI could not answer just now. Please try again.";
+    return json({ ok:false, error:message, used:Number(usage.messages_used), limit:MF_AI_DAILY_LIMIT }, 502);
+  }
+  const answer = result.choices?.[0]?.message?.content?.trim();
+  if (!answer) return json({ ok:false, error:"Meetfeed AI returned an empty answer. Please try again.", used:Number(usage.messages_used), limit:MF_AI_DAILY_LIMIT }, 502);
+  return json({ ok:true, answer, used:Number(usage.messages_used), remaining:Math.max(0,MF_AI_DAILY_LIMIT-Number(usage.messages_used)), limit:MF_AI_DAILY_LIMIT });
+}
+
 export default {
   async fetch(request, env) {
     const cors = corsHeaders(request, env);
@@ -708,6 +772,8 @@ export default {
     try {
       if (request.method === "GET" && (path === "/" || path === "/health")) {
         response = await health(env);
+      } else if (request.method === "POST" && path === "/v1/ai/chat") {
+        response = await mfAiChat(request, env);
       } else if (request.method === "GET" && path === "/v1/payment/account") {
         response = await mfPaymentAccount(request, env);
       } else if (request.method === "POST" && path === "/v1/payment/quote") {
