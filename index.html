@@ -2807,42 +2807,7 @@ bindProfileVideoActions();
 })();
 </script>
 
-<style id="mf-marketplace-marketing-preview-v84">
-.mf-v84-preview-overlay{position:fixed;inset:0;z-index:2147483000;background:#05050be8;display:flex;align-items:center;justify-content:center;padding:14px;box-sizing:border-box}
-.mf-v84-preview-dialog{width:min(560px,100%);max-height:92vh;overflow:auto;background:#11111d;color:#f7f4ff;border:1px solid #554079;border-radius:16px;padding:16px;box-shadow:0 20px 70px #000b}
-.mf-v84-preview-dialog h2{font-size:20px;margin:0 0 7px}.mf-v84-preview-dialog .muted{color:#bcb6ce;font-size:13px}
-.mf-v84-preview-media{display:block;width:100%;max-height:330px;object-fit:contain;background:#080811;border-radius:11px;margin:12px 0}
-.mf-v84-preview-actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:18px}
-.mf-v84-preview-actions button{border:0;border-radius:9px;padding:11px 16px;font-weight:700;cursor:pointer;color:white}
-.mf-v84-edit{background:#302b40}.mf-v84-publish{background:linear-gradient(110deg,#7137f5,#b52bd2,#ed329b)}
-</style>
-<script id="mf-marketplace-marketing-preview-v84">
-(function(){
- if(window.__mfV84UploadPreviewInstalled)return;window.__mfV84UploadPreviewInstalled=true;
- let objectUrl=null,approvedForm=null;
- function removePreview(){const el=document.getElementById('mfV84PreviewOverlay');if(el)el.remove();if(objectUrl){URL.revokeObjectURL(objectUrl);objectUrl=null;}}
- function safeText(v){return String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
- function openPreview(form){
-  const isMarket=form.id==='mfListingForm';
-  const file=document.getElementById(isMarket?'mfListingMedia':'mfMarketingMedia')?.files?.[0];
-  const title=document.getElementById(isMarket?'mfListingTitle':'mfMarketingTitle')?.value.trim()||'';
-  const description=document.getElementById(isMarket?'mfListingDescription':'mfMarketingCaption')?.value.trim()||'';
-  const price=Number(document.getElementById('mfListingPrice')?.value||0);
-  if(!title||!file){if(typeof toast==='function')toast('Add a title and choose a photo or video first.');else alert('Add a title and choose a photo or video first.');return;}
-  removePreview();objectUrl=URL.createObjectURL(file);
-  let media='';
-  if(file.type.startsWith('image/'))media='<img class="mf-v84-preview-media" src="'+objectUrl+'" alt="Selected product or promotion preview">';
-  else if(file.type.startsWith('video/'))media='<video class="mf-v84-preview-media" src="'+objectUrl+'" controls playsinline></video>';
-  else media='<div class="mf-v84-preview-media" style="padding:22px;box-sizing:border-box">📎 '+safeText(file.name)+'<br><small>'+safeText(file.type||'Document')+'</small></div>';
-  const overlay=document.createElement('div');overlay.id='mfV84PreviewOverlay';overlay.className='mf-v84-preview-overlay';
-  overlay.innerHTML='<section class="mf-v84-preview-dialog" role="dialog" aria-modal="true" aria-labelledby="mfV84PreviewTitle"><h2 id="mfV84PreviewTitle">'+(isMarket?'Preview your product':'Preview your promotion')+'</h2><p class="muted">Check everything before publishing. Your selected file has not been uploaded yet.</p>'+media+'<h3>'+safeText(title)+'</h3><p>'+safeText(description||'No description added.')+'</p>'+(isMarket?'<strong>'+(price>0?'₦'+price.toLocaleString():'Contact for price')+'</strong>':'')+'<p class="muted">'+safeText(file.name)+' · '+(file.size/1024/1024).toFixed(2)+' MB</p><div class="mf-v84-preview-actions"><button type="button" class="mf-v84-edit" id="mfV84Edit">Edit</button><button type="button" class="mf-v84-publish" id="mfV84Confirm">'+(isMarket?'Publish Product':'Publish Promotion')+'</button></div></section>';
-  document.body.appendChild(overlay);
-  overlay.querySelector('#mfV84Edit').onclick=removePreview;
-  overlay.querySelector('#mfV84Confirm').onclick=function(){approvedForm=form;removePreview();form.requestSubmit?form.requestSubmit():form.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));};
- }
- document.addEventListener('submit',function(e){const form=e.target;if(!form||!['mfListingForm','mfMarketingPostForm'].includes(form.id))return;if(approvedForm===form){approvedForm=null;return;}e.preventDefault();e.stopImmediatePropagation();openPreview(form);},true);
-})();
-</script>
+
 
 
 <style id="mfProStudioPinnedInteractiveV62">
@@ -3173,34 +3138,11 @@ body > #mfProfileVideoViewer.mf-profile-video-viewer{display:flex!important;visi
 </script>
 
 
-<style id="mf-v83-preview-finance">
-.mf-upload-preview-backdrop{position:fixed;inset:0;z-index:100000;background:#05050bdc;display:grid;place-items:center;padding:16px;box-sizing:border-box}
-.mf-upload-preview{width:min(560px,100%);max-height:90vh;overflow:auto;background:#11111d;color:#f5f4ff;border:1px solid #51416f;border-radius:16px;padding:16px;box-shadow:0 18px 60px #000b}
-.mf-upload-preview h2{margin:0 0 6px;font-size:20px}.mf-upload-preview p{color:#b9b5ca;font-size:13px}.mf-upload-preview-media{width:100%;max-height:330px;object-fit:contain;background:#080811;border-radius:10px;margin:10px 0}.mf-upload-preview-file{padding:18px;border-radius:10px;background:#1c1a2b;margin:10px 0;overflow-wrap:anywhere}.mf-upload-preview-actions{display:flex;gap:9px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px}.mf-upload-preview-actions button{border:0;border-radius:8px;padding:11px 16px;font-weight:700;cursor:pointer}.mf-upload-preview-cancel{background:#292638;color:#fff}.mf-upload-preview-publish{background:linear-gradient(110deg,#7137f5,#b52bd2,#ed329b);color:#fff}.mf-finance-hero{display:flex;justify-content:space-between;align-items:center;gap:16px;background:linear-gradient(120deg,#15152a,#202044);border:1px solid #39345d}.mf-finance-kicker{font-size:10px;letter-spacing:2px;color:#c69aff;font-weight:800}.mf-finance-hero h2{margin:8px 0}.mf-finance-hero-icon{font-size:54px}.mf-finance-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}.mf-finance-tile>span{font-size:27px}.mf-finance-tile h3{margin:8px 0}.mf-finance-tile ul{padding-left:19px;color:#c8c5d5;font-size:13px}.mf-finance-tile label{display:grid;gap:6px;margin:10px 0;color:#c9c4d8;font-size:12px}.mf-finance-result{font-weight:800;color:#d6b8ff}.mf-finance-disclaimer{margin:14px 2px}.mf-finance-safety-text{margin-top:12px;padding:12px;background:#1b1a29;border-radius:9px;color:#d6d1e2;font-size:13px;line-height:1.7}.mf-finance-trade-list{margin-top:12px}@media(max-width:620px){.mf-finance-grid{grid-template-columns:1fr}.mf-finance-hero-icon{font-size:38px}}
-</style>
+
 <script id="mf-v83-upload-preview-and-finance-actions">
 (function(){
  if(window.__mfV83PreviewFinance)return;window.__mfV83PreviewFinance=true;
- let previewUrl="";
- function closePreview(){const old=document.getElementById("mfUploadPreviewBackdrop");if(old)old.remove();if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl="";}}
- function showPreview(form){
-  const market=form.id==="mfListingForm",file=form.querySelector('input[type="file"]')?.files?.[0];
-  const title=form.querySelector(market?"#mfListingTitle":"#mfMarketingTitle")?.value.trim()||"";
-  const desc=form.querySelector(market?"#mfListingDescription":"#mfMarketingCaption")?.value.trim()||"";
-  const price=market?Number(form.querySelector("#mfListingPrice")?.value||0):0;
-  if(!file||!title){if(typeof window.toast==="function")toast(market?"Add a product name and choose a file.":"Add a promotion title and choose a file.");else alert("Add a title and choose a photo or video.");return;}
-  closePreview();previewUrl=URL.createObjectURL(file);
-  const media=file.type.startsWith("video/")?`<video class="mf-upload-preview-media" src="${previewUrl}" controls playsinline></video>`:file.type.startsWith("image/")?`<img class="mf-upload-preview-media" src="${previewUrl}" alt="Selected upload preview">`:`<div class="mf-upload-preview-file">📎 ${file.name}<br><small>${file.type||"File"} · ${(file.size/1024/1024).toFixed(2)} MB</small></div>`;
-  const backdrop=document.createElement("div");backdrop.id="mfUploadPreviewBackdrop";backdrop.className="mf-upload-preview-backdrop";backdrop.innerHTML=`<section class="mf-upload-preview" role="dialog" aria-modal="true" aria-labelledby="mfUploadPreviewTitle"><h2 id="mfUploadPreviewTitle">${market?"Preview your product":"Preview your promotion"}</h2><p>Check everything below. Your file has not been uploaded yet.</p>${media}<h3>${escapeHtml(title)}</h3><p>${escapeHtml(desc||"No description added.")}</p>${market?`<b>${price>0?"₦"+price.toLocaleString():"Contact for price"}</b>`:""}<p><small>${escapeHtml(file.name)}</small></p><div class="mf-upload-preview-actions"><button type="button" class="mf-upload-preview-cancel" id="mfUploadPreviewEdit">Edit</button><button type="button" class="mf-upload-preview-publish" id="mfUploadPreviewConfirm">${market?"Publish Product":"Publish Promotion"}</button></div></section>`;
-  document.body.appendChild(backdrop);
-  backdrop.querySelector("#mfUploadPreviewEdit").onclick=closePreview;
-  backdrop.querySelector("#mfUploadPreviewConfirm").onclick=()=>{closePreview();form.dataset.mfPreviewConfirmed="yes";form.dispatchEvent(new Event("submit",{bubbles:true,cancelable:true}));};
- }
- document.addEventListener("submit",function(e){
-  const form=e.target;if(!form||!["mfListingForm","mfMarketingPostForm"].includes(form.id))return;
-  if(form.dataset.mfPreviewConfirmed==="yes"){delete form.dataset.mfPreviewConfirmed;return;}
-  e.preventDefault();e.stopImmediatePropagation();showPreview(form);
- },true);
+
  async function mfFinanceLoadMarketData(){
   const button=document.getElementById("mfFinanceLoadMarkets"),status=document.getElementById("mfFinanceMarketStatus");
   if(!button||!status)return;
