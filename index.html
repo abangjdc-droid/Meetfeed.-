@@ -2781,6 +2781,50 @@ bindProfileVideoActions();
 }
 </style>
 
+
+<style id="mf-homepage-no-floating-obstruction-20261231">
+/* Keep the floating AI launcher from covering homepage feature cards.
+   AI Agents remains available from the homepage shortcut card. */
+@media (max-width: 760px) {
+  body:has(#pageContent .home-page) #mfAiLauncher {
+    display: none !important;
+  }
+  #pageContent .home-page .home-create-tools {
+    gap: 5px !important;
+  }
+  #pageContent .home-page .home-tool-circle {
+    width: 42px !important;
+    height: 42px !important;
+    font-size: 17px !important;
+  }
+  #pageContent .home-page .home-create-tool small {
+    font-size: 9px !important;
+    line-height: 1.15 !important;
+  }
+  #pageContent .home-page .mf-home-hub {
+    gap: 8px !important;
+  }
+  #pageContent .home-page .mf-hub-card {
+    min-height: 84px !important;
+    padding: 8px !important;
+    border-radius: 14px !important;
+    gap: 7px !important;
+  }
+  #pageContent .home-page .mf-hub-icon {
+    width: 38px !important;
+    height: 38px !important;
+    flex: 0 0 38px !important;
+  }
+  #pageContent .home-page .mf-hub-copy b {
+    font-size: 15px !important;
+    line-height: 1.15 !important;
+  }
+  #pageContent .home-page .mf-hub-copy small {
+    font-size: 10px !important;
+    line-height: 1.2 !important;
+  }
+}
+</style>
 </body></html>');w.document.close();status('Print dialog opened. Choose Save as PDF.');}catch(err){status('PDF export could not be opened.');}}
 
 
