@@ -761,7 +761,7 @@ async function mfAiChat(request, env) {
 
 async function mfTurnIceServers(request, env) {
   await requireUser(request, env);
-  const domain = String(env.METERED_APP_DOMAIN || "").trim().replace(/^https?:\\/\\//i, "").replace(/\\/$/, "");
+  const domain = String(env.METERED_APP_DOMAIN || "").trim().replace(/^https?:\/\//i, "").replace(/\/$/, "");
   const apiKey = String(env.METERED_TURN_API_KEY || "").trim();
   if (!domain || !apiKey || !/^[a-z0-9.-]+$/i.test(domain)) {
     const error = new Error("Meetfeed calling relay is not configured.");
