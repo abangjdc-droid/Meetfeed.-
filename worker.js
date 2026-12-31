@@ -758,6 +758,33 @@ async function mfAiChat(request, env) {
   return json({ ok:true, answer, used:Number(usage.messages_used), remaining:Math.max(0,MF_AI_DAILY_LIMIT-Number(usage.messages_used)), limit:MF_AI_DAILY_LIMIT });
 }
 
+
+async function mfTurnIceServers(request, env) {
+  await requireUser(request, env);
+  const domain = String(env.METERED_APP_DOMAIN || "").trim().replace(/^https?:\\/\\//i, "").replace(/\\/$/, "");
+  const apiKey = String(env.METERED_TURN_API_KEY || "").trim();
+  if (!domain || !apiKey || !/^[a-z0-9.-]+$/i.test(domain)) {
+    const error = new Error("Meetfeed calling relay is not configured.");
+    error.status = 503;
+    throw error;
+  }
+  const endpoint = `https://${domain}/api/v1/turn/credentials?apiKey=${encodeURIComponent(apiKey)}`;
+  const upstream = await fetch(endpoint, { method: "GET", headers: { "Accept": "application/json" } });
+  if (!upstream.ok) {
+    const error = new Error("Meetfeed could not retrieve call relay settings.");
+    error.status = 502;
+    throw error;
+  }
+  const payload = await upstream.json();
+  const iceServers = Array.isArray(payload) ? payload : payload?.iceServers;
+  if (!Array.isArray(iceServers) || !iceServers.length) {
+    const error = new Error("The call relay provider returned no ICE servers.");
+    error.status = 502;
+    throw error;
+  }
+  return json({ ok: true, iceServers });
+}
+
 export default {
   async fetch(request, env) {
     const cors = corsHeaders(request, env);
@@ -772,6 +799,8 @@ export default {
     try {
       if (request.method === "GET" && (path === "/" || path === "/health")) {
         response = await health(env);
+      } else if (request.method === "GET" && path === "/api/calls/ice-servers") {
+        response = await mfTurnIceServers(request, env);
       } else if (request.method === "POST" && path === "/v1/ai/chat") {
         response = await mfAiChat(request, env);
       } else if (request.method === "GET" && path === "/v1/payment/account") {
