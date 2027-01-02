@@ -785,6 +785,94 @@ async function mfTurnIceServers(request, env) {
   return json({ ok: true, iceServers });
 }
 
+
+/* ===== Meetfeed Web Push / FCM HTTP v1 ===== */
+let mfPushAccessToken = "";
+let mfPushAccessTokenExpiry = 0;
+function mfB64Url(value){
+  const bytes = value instanceof Uint8Array ? value : new TextEncoder().encode(String(value));
+  let binary = "";
+  for (let i=0;i<bytes.length;i++) binary += String.fromCharCode(bytes[i]);
+  return btoa(binary).replace(/=/g,"").replace(/\\+/g,"-").replace(/\\//g,"_");
+}
+function mfPemBytes(pem){
+  const body=String(pem||"").replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\\s/g,"");
+  const raw=atob(body);
+  return Uint8Array.from(raw,c=>c.charCodeAt(0));
+}
+async function mfPushServiceAccount(env){
+  let account;
+  try{account=JSON.parse(env.FIREBASE_SERVICE_ACCOUNT||"");}catch(_){throw new Error("Meetfeed push service credentials are not configured.");}
+  if(!account?.client_email||!account?.private_key)throw new Error("Meetfeed push service credentials are incomplete.");
+  return account;
+}
+async function mfPushGoogleAccessToken(env){
+  if(mfPushAccessToken&&Date.now()<mfPushAccessTokenExpiry-60000)return mfPushAccessToken;
+  const account=await mfPushServiceAccount(env),now=Math.floor(Date.now()/1000);
+  const header=mfB64Url(JSON.stringify({alg:"RS256",typ:"JWT"}));
+  const claims=mfB64Url(JSON.stringify({iss:account.client_email,scope:"https://www.googleapis.com/auth/datastore https://www.googleapis.com/auth/firebase.messaging",aud:"https://oauth2.googleapis.com/token",iat:now,exp:now+3600}));
+  const unsigned=header+"."+claims;
+  const key=await crypto.subtle.importKey("pkcs8",mfPemBytes(account.private_key),{name:"RSASSA-PKCS1-v1_5",hash:"SHA-256"},false,["sign"]);
+  const signature=new Uint8Array(await crypto.subtle.sign("RSASSA-PKCS1-v1_5",key,new TextEncoder().encode(unsigned)));
+  const assertion=unsigned+"."+mfB64Url(signature);
+  const response=await fetch("https://oauth2.googleapis.com/token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Ajwt-bearer&assertion="+encodeURIComponent(assertion)});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok||!data.access_token)throw new Error("Meetfeed could not authenticate its push service.");
+  mfPushAccessToken=data.access_token;mfPushAccessTokenExpiry=Date.now()+Number(data.expires_in||3600)*1000;
+  return mfPushAccessToken;
+}
+async function mfPushFirestore(env,path,options={}){
+  const projectId=env.FIREBASE_PROJECT_ID||"meetfeed-1fde1";
+  const token=await mfPushGoogleAccessToken(env);
+  const response=await fetch("https://firestore.googleapis.com/v1/projects/"+encodeURIComponent(projectId)+"/databases/(default)/documents/"+path,{...options,headers:{"Authorization":"Bearer "+token,"Content-Type":"application/json",...(options.headers||{})}});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok){const error=new Error("Meetfeed could not access push notification records.");error.status=response.status===404?404:502;throw error;}
+  return data;
+}
+async function mfPushHash(value){
+  const digest=new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value)));
+  return [...digest].map(x=>x.toString(16).padStart(2,"0")).join("").slice(0,48);
+}
+async function mfPushRegister(request,env){
+  const claims=await requireUser(request,env),body=await readJson(request);
+  const token=String(body.token||"").trim();
+  if(token.length<40||token.length>4096)throw Object.assign(new Error("The browser notification token is invalid."),{status:400});
+  const id=await mfPushHash(token);
+  await mfPushFirestore(env,"users/"+encodeURIComponent(claims.sub)+"/pushTokens/"+id,{method:"PATCH",body:JSON.stringify({fields:{token:{stringValue:token},updatedAt:{timestampValue:new Date().toISOString()}}})});
+  return json({ok:true,registered:true});
+}
+async function mfPushSendMessage(request,env){
+  const claims=await requireUser(request,env),body=await readJson(request);
+  const chatId=String(body.chatId||"").trim(),messageId=String(body.messageId||"").trim();
+  if(!/^[A-Za-z0-9_-]{1,160}$/.test(chatId)||!/^[A-Za-z0-9_-]{1,160}$/.test(messageId))throw Object.assign(new Error("The chat message reference is invalid."),{status:400});
+  const chat=await mfPushFirestore(env,"chats/"+encodeURIComponent(chatId));
+  const message=await mfPushFirestore(env,"chats/"+encodeURIComponent(chatId)+"/messages/"+encodeURIComponent(messageId));
+  const fields=chat.fields||{},m=message.fields||{};
+  const participants=(fields.participantUids?.arrayValue?.values||[]).map(x=>x.stringValue).filter(Boolean);
+  const sender=m.senderUid?.stringValue||"";
+  if(!participants.includes(claims.sub)||sender!==claims.sub)throw Object.assign(new Error("You cannot send a notification for this chat message."),{status:403});
+  const recipient=participants.find(uid=>uid!==claims.sub);
+  if(!recipient) return json({ok:true,sent:0});
+  const token=await mfPushGoogleAccessToken(env),projectId=env.FIREBASE_PROJECT_ID||"meetfeed-1fde1";
+  const queryUrl="https://firestore.googleapis.com/v1/projects/"+encodeURIComponent(projectId)+"/databases/(default)/documents/users/"+encodeURIComponent(recipient)+":runQuery";
+  const queryResponse=await fetch(queryUrl,{method:"POST",headers:{"Authorization":"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({structuredQuery:{from:[{collectionId:"pushTokens"}]}})});
+  const rows=await queryResponse.json().catch(()=>[]);
+  if(!queryResponse.ok)throw new Error("Meetfeed could not find the recipient's notification devices.");
+  const tokens=(Array.isArray(rows)?rows:[]).map(row=>row.document?.fields?.token?.stringValue).filter(Boolean);
+  if(!tokens.length)return json({ok:true,sent:0});
+  const senderName=String(m.senderName?.stringValue||"Meetfeed message").slice(0,80);
+  const rawText=String(m.text?.stringValue||"");
+  const preview=(rawText||"Sent you an attachment").slice(0,180);
+  const appOrigin=(allowedOrigins(env)[0]||"https://metfeed-github.pages.dev").replace(/\\/$/,"");
+  const link=appOrigin+"/?mfChatId="+encodeURIComponent(chatId);
+  let sent=0;
+  for(const deviceToken of tokens){
+    const fcm=await fetch("https://fcm.googleapis.com/v1/projects/"+encodeURIComponent(projectId)+"/messages:send",{method:"POST",headers:{"Authorization":"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({message:{token:deviceToken,notification:{title:senderName,body:preview},data:{chatId,messageId,senderUid:claims.sub},webpush:{fcmOptions:{link},notification:{title:senderName,body:preview,tag:"meetfeed-chat-"+chatId,renotify:true}}}})});
+    if(fcm.ok)sent++;
+  }
+  return json({ok:true,sent});
+}
+
 export default {
   async fetch(request, env) {
     const cors = corsHeaders(request, env);
@@ -801,6 +889,10 @@ export default {
         response = await health(env);
       } else if (request.method === "GET" && path === "/api/calls/ice-servers") {
         response = await mfTurnIceServers(request, env);
+      } else if (request.method === "POST" && path === "/api/push/register") {
+        response = await mfPushRegister(request, env);
+      } else if (request.method === "POST" && path === "/api/push/message") {
+        response = await mfPushSendMessage(request, env);
       } else if (request.method === "POST" && path === "/v1/ai/chat") {
         response = await mfAiChat(request, env);
       } else if (request.method === "GET" && path === "/v1/payment/account") {
