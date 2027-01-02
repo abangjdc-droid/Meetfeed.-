@@ -793,7 +793,7 @@ function mfB64Url(value){
   const bytes = value instanceof Uint8Array ? value : new TextEncoder().encode(String(value));
   let binary = "";
   for (let i=0;i<bytes.length;i++) binary += String.fromCharCode(bytes[i]);
-  return btoa(binary).replace(/=/g,"").replace(/\\+/g,"-").replace(/\\//g,"_");
+  return btoa(binary).replace(/=/g,"").replace(/\+/g,"-").replace(/\//g,"_");
 }
 function mfPemBytes(pem){
   const body=String(pem||"").replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\\s/g,"");
@@ -860,14 +860,14 @@ async function mfPushSendMessage(request,env){
   if(!queryResponse.ok)throw new Error("Meetfeed could not find the recipient's notification devices.");
   const tokens=(Array.isArray(rows)?rows:[]).map(row=>row.document?.fields?.token?.stringValue).filter(Boolean);
   if(!tokens.length)return json({ok:true,sent:0});
-  const senderName=String(m.senderName?.stringValue||"Meetfeed message").slice(0,80);
+  const senderName=String(fields.participantLabels?.mapValue?.fields?.[claims.sub]?.stringValue||"Meetfeed member").slice(0,80);
   const rawText=String(m.text?.stringValue||"");
   const preview=(rawText||"Sent you an attachment").slice(0,180);
-  const appOrigin=(allowedOrigins(env)[0]||"https://metfeed-github.pages.dev").replace(/\\/$/,"");
+  const appOrigin=(allowedOrigins(env)[0]||"https://metfeed-github.pages.dev").replace(/\/$/,"");
   const link=appOrigin+"/?mfChatId="+encodeURIComponent(chatId);
   let sent=0;
   for(const deviceToken of tokens){
-    const fcm=await fetch("https://fcm.googleapis.com/v1/projects/"+encodeURIComponent(projectId)+"/messages:send",{method:"POST",headers:{"Authorization":"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({message:{token:deviceToken,notification:{title:senderName,body:preview},data:{chatId,messageId,senderUid:claims.sub},webpush:{fcmOptions:{link},notification:{title:senderName,body:preview,tag:"meetfeed-chat-"+chatId,renotify:true}}}})});
+    const fcm=await fetch("https://fcm.googleapis.com/v1/projects/"+encodeURIComponent(projectId)+"/messages:send",{method:"POST",headers:{"Authorization":"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({message:{token:deviceToken,data:{title:senderName,body:preview,chatId,messageId,senderUid:claims.sub},webpush:{fcmOptions:{link}}}})});
     if(fcm.ok)sent++;
   }
   return json({ok:true,sent});
