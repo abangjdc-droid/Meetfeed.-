@@ -796,7 +796,7 @@ function mfB64Url(value){
   return btoa(binary).replace(/=/g,"").replace(/\+/g,"-").replace(/\//g,"_");
 }
 function mfPemBytes(pem){
-  const body=String(pem||"").replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\\s/g,"");
+  const body=String(pem||"").replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\s/g,"");
   const raw=atob(body);
   return Uint8Array.from(raw,c=>c.charCodeAt(0));
 }
